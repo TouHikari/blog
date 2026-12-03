@@ -1,28 +1,38 @@
 /* 本文件为纯 mixin（零 CSS 输出），供组件 @use 取用；全局 CSS 输出（扫描线 / flicker 关键帧 / .icon）见 _scanlines.scss。 */
 
+@use './variables' as *;
+
 @mixin flicker-effect {
   animation: flicker 3s infinite alternate;
 }
 
 @mixin glow-text-sm-1 {
+  --glow-cast-k: #{$light-cast-k-sm};
+  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 5px currentcolor;
   @include flicker-effect();
 }
 
 @mixin glow-text-sm-2 {
+  --glow-cast-k: #{$light-cast-k-sm};
+  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 7px currentcolor;
   @include flicker-effect();
 }
 
 @mixin glow-text-sm-3 {
+  --glow-cast-k: #{$light-cast-k-sm};
+  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 21px currentcolor;
   @include flicker-effect();
 }
 
 @mixin glow-text-md-1 {
+  --glow-cast-k: #{$light-cast-k-md};
+  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 7px currentcolor,
     0 0 21px currentcolor;
@@ -30,6 +40,8 @@
 }
 
 @mixin glow-text-md-2 {
+  --glow-cast-k: #{$light-cast-k-md};
+  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 10px currentcolor,
     0 0 21px currentcolor;
@@ -37,6 +49,8 @@
 }
 
 @mixin glow-text-md-3 {
+  --glow-cast-k: #{$light-cast-k-md};
+  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 7px currentcolor,
     0 0 21px currentcolor;
@@ -44,6 +58,8 @@
 }
 
 @mixin glow-text-lg-1 {
+  --glow-cast-k: #{$light-cast-k-lg};
+  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 6px currentcolor,
     0 0 9px currentcolor,
@@ -53,6 +69,8 @@
 }
 
 @mixin glow-text-lg-2 {
+  --glow-cast-k: #{$light-cast-k-lg};
+  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 9px currentcolor,
     0 0 18px currentcolor,
@@ -62,6 +80,8 @@
 }
 
 @mixin glow-text-lg-3 {
+  --glow-cast-k: #{$light-cast-k-lg};
+  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 18px currentcolor,
     0 0 36px currentcolor,

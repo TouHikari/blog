@@ -155,7 +155,7 @@ JS 侧在白名单容器内读 `getComputedStyle(el).getPropertyValue('--glow-ca
 | 文章正文 | `ArticlePage.vue` 根节点 | `h1~h6`、`strong` |
 | 首页标题 | `home/Title.vue` 的 `.home-title-container` | `h1.title`、`.slogan-container` |
 
-容器内候选集常量（仅一处）：`h1,h2,h3,h4,h5,h6,strong`。首页 `.heart-icon` 用 `data-glow-cast="off"` 排除（图标本身走 `drop-shadow` + heartbeat，再叠投影会糊）。
+容器内候选集常量（仅一处）：`h1,h2,h3,h4,h5,h6,strong`。首页 `.heart-icon` 不是候选元素（`Icon` 渲染为 `span.icon`），天然不参与。
 
 不用 `.content-prose` 当 scope 的原因：归档页 `blog/index.vue` 的 `h2.year-title` 同样继承正文 `h2` 样式，会被误命中。两个 scope 属性是一次性的模板改动，换来零误伤，且后续扩站点只需加属性。
 
@@ -264,7 +264,7 @@ $light-mouse-settle: 0.15px;
 | 文章内 `Alert` / `Tabs` 中的发光文字 | 容器 `overflow: hidden` | 投影会被裁掉；视觉明显时局部改 `clip`，或对该容器设 `data-glow-cast="off"` |
 | 首页 `h1.title` | `.title` 有 `opacity: 0.1` + `bootup` 动画 | 动画只作用于 host，不影响子层；`bootup` 期间投影同步淡入，无需特殊处理 |
 | 首页 `.slogan-container` | 内部是打字机文本，长度持续变化 | 缓存需在文本变更后失效（先靠 host 的 `ResizeObserver`，不够再加事件） |
-| 首页 `.heart-icon` | `.icon` 强制 `text-shadow: none`，且自带 `drop-shadow` + heartbeat | 设 `data-glow-cast="off"` |
+| 首页 `.heart-icon` | `.icon` 强制 `text-shadow: none`，且自带 `drop-shadow` + heartbeat | 不是候选元素，天然不参与 |
 | 页脚 / 侧栏 / 归档列表 | 首期不参与 | 无需处理 |
 
 **水平滚动条**：`html` 已有 `overflow-y: scroll`，新增 `overflow-x: clip` 于三个布局的最外层容器（而非 `html`）。`clip` 不创建滚动容器、不破坏 `position: fixed` 的 `AppHeader`；`hidden` 会有此风险。
