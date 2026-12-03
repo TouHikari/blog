@@ -92,6 +92,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       };
 
       const targets: CastTarget[] = [];
+      const hosts = new Set<HTMLElement>();
       let cursorX = window.innerWidth / 2;
       let cursorY = window.innerHeight / 2;
       // 光源相对视口中心的偏移：由光标驱动，逐帧阻尼收敛
@@ -197,72 +198,97 @@ export default defineNuxtPlugin((nuxtApp) => {
         render();
       };
 
-      const clearTargets = () => {
-        resizeObserver?.disconnect();
-        resizeObserver = null;
-        for (const target of targets) {
-          target.layer.remove();
-          target.el.classList.remove(HOST_CLASS);
-          target.el.removeAttribute(BAND_ATTR);
-        }
-        targets.length = 0;
+      const detach = (target: CastTarget) => {
+        target.layer.remove();
+        target.el.classList.remove(HOST_CLASS);
+        target.el.removeAttribute(BAND_ATTR);
+        resizeObserver?.unobserve(target.el);
+        hosts.delete(target.el);
       };
 
-      const collect = () => {
-        const observer = new ResizeObserver((entries) => {
-          for (const entry of entries) {
-            const target = targets.find((item) => item.el === entry.target);
-            if (target) measure(target);
-          }
-          schedule();
-        });
-        resizeObserver = observer;
+      const pruneTargets = () => {
+        for (let index = targets.length - 1; index >= 0; index -= 1) {
+          const target = targets[index];
+          if (!target || target.el.isConnected) continue;
+          detach(target);
+          targets.splice(index, 1);
+        }
+      };
+
+      const attach = (el: HTMLElement, ratio: number) => {
+        const layer = document.createElement("div");
+        layer.className = LAYER_CLASS;
+        layer.setAttribute("aria-hidden", "true");
+        layer.setAttribute("inert", "");
+        // 只复制文字：光斑是单色的，内联结构无意义，反而带来重复链接与 id 冲突；
+        // 排版属性（字体、字号、行高、对齐、折行）全部从宿主继承，折行结果与原文一致
+        layer.textContent = el.textContent;
+
+        el.classList.add(HOST_CLASS);
+        el.appendChild(layer);
+        hosts.add(el);
+        resizeObserver?.observe(el);
+
+        const target: CastTarget = {
+          el,
+          layer,
+          k: ratio,
+          pageLeft: 0,
+          pageTop: 0,
+          width: 0,
+          height: 0,
+          band: null,
+          lastX: Number.NaN,
+          lastY: Number.NaN,
+        };
+        measure(target);
+        targets.push(target);
+      };
+
+      const syncTargets = () => {
+        pruneTargets();
 
         for (const scope of document.querySelectorAll<HTMLElement>(SCOPE_SELECTOR)) {
           for (const el of scope.querySelectorAll<HTMLElement>(CANDIDATE_SELECTOR)) {
-            if (el.closest(OFF_SELECTOR)) continue;
+            if (hosts.has(el) || el.closest(OFF_SELECTOR)) continue;
 
             const ratio = readCastRatio(el);
             if (ratio === null) continue;
 
-            const layer = document.createElement("div");
-            layer.className = LAYER_CLASS;
-            layer.setAttribute("aria-hidden", "true");
-            layer.setAttribute("inert", "");
-            // 只复制文字：光斑是单色的，内联结构无意义，反而带来重复链接与 id 冲突；
-            // 排版属性（字体、字号、行高、对齐、折行）全部从宿主继承，折行结果与原文一致
-            layer.textContent = el.textContent;
-
-            el.classList.add(HOST_CLASS);
-            el.appendChild(layer);
-
-            const target: CastTarget = {
-              el,
-              layer,
-              k: ratio,
-              pageLeft: 0,
-              pageTop: 0,
-              width: 0,
-              height: 0,
-              band: null,
-              lastX: Number.NaN,
-              lastY: Number.NaN,
-            };
-            measure(target);
-            targets.push(target);
-            observer.observe(el);
+            attach(el, ratio);
           }
         }
-      };
 
-      const rebuild = () => {
-        clearTargets();
-        collect();
         // 先完成定位再绘制，避免投影层在原点闪现一帧
         render();
       };
 
-      rebuild();
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const target = targets.find((item) => item.el === entry.target);
+          if (target) measure(target);
+        }
+        schedule();
+      });
+
+      // 正文由查询异步返回，page:finish 时标题可能还不在 DOM 里，只能靠观察 DOM 补齐；
+      // 合并到一次延迟任务，避免大量节点插入时逐条重建
+      let syncTimer: ReturnType<typeof setTimeout> | null = null;
+      const scheduleSync = () => {
+        if (syncTimer !== null) return;
+        syncTimer = setTimeout(() => {
+          syncTimer = null;
+          syncTargets();
+        }, 120);
+      };
+
+      new MutationObserver(scheduleSync).observe(document.body, {
+        childList: true,
+        subtree: true,
+      });
+
+      syncTargets();
+
 
       window.addEventListener(
         "mousemove",
@@ -287,7 +313,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       document.fonts?.ready.then(measureAll);
 
       nuxtApp.hook("page:finish", () => {
-        rebuild();
+        scheduleSync();
       });
     };
 
