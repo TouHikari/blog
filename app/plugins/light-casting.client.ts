@@ -360,11 +360,20 @@ export default defineNuxtPlugin((nuxtApp) => {
       });
     };
 
-    if (window.requestIdleCallback) {
-      // timeout 兜底：页面持续繁忙时也保证初始化
-      window.requestIdleCallback(() => init(), { timeout: 2000 });
-    } else {
-      setTimeout(init, 1000);
-    }
+    // 首次注入必须等 Suspense 解析完，否则会在水合前插节点，触发整个子树的水合不匹配
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      init();
+    };
+
+    nuxtApp.hook("app:suspense:resolve", () => {
+      requestAnimationFrame(start);
+    });
+    nuxtApp.hook("page:finish", () => start());
+
+    // 兜底：上述钩子都未触发（或已在水合前就触发完）时也要初始化
+    setTimeout(start, 1200);
   });
 });
