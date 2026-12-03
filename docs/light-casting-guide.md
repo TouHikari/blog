@@ -3,6 +3,7 @@
 > **状态**：**已实施**。实现是 GPU Gems 3《Volumetric Light Scattering as a Post-Process》的体积光散射后处理，整视口一层 WebGL 画布。
 > **调参结论**：`density 0.1` / `weight 1` / `decay 0.93` / `exposure 2` / 源纹理不模糊。
 > 本文替换了此前「DOM 文字副本 + 模糊」等五版方案的设计稿——那些路线均已被证伪，不再保留。
+> **待办与风险**：已知不足、边缘情况与改进方向见 [light-casting-todo.md](./light-casting-todo.md)。
 
 ## 1. 想要的效果
 
