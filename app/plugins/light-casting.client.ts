@@ -229,6 +229,9 @@ export default defineNuxtPlugin((nuxtApp) => {
             layer.className = LAYER_CLASS;
             layer.setAttribute("aria-hidden", "true");
             layer.setAttribute("inert", "");
+            // 只复制文字：光斑是单色的，内联结构无意义，反而带来重复链接与 id 冲突；
+            // 排版属性（字体、字号、行高、对齐、折行）全部从宿主继承，折行结果与原文一致
+            layer.textContent = el.textContent;
 
             el.classList.add(HOST_CLASS);
             el.appendChild(layer);

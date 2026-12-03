@@ -47,6 +47,8 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  /* 投影层会溢出宿主边框盒，横向裁掉以免撑出滚动条 */
+  overflow-x: clip;
 }
 
 .main-content {

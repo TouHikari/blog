@@ -89,7 +89,7 @@ L     += (target − L) · ease               // 每帧阻尼收敛
 
 ```text
 [host]  真实文字（保留现有静态辉光 + flicker）      ← z-index 自动
-  └ [layer]  投影层（host 的克隆，blur 后作为光）    ← position:absolute; z-index:-1
+  └ [layer]  投影层（host 的文字副本，blur 后作为光）  ← position:absolute; z-index:-1
 ```
 
 - **静态辉光不删除**（叠加保底）：元素走到光源正下方时 `s → 1`，投影消失，但底光仍在，不会「灭灯」。
@@ -99,7 +99,7 @@ L     += (target − L) · ease               // 每帧阻尼收敛
 
 ## 4. 实现路线决策
 
-### 4.1 采用：位似投影层（克隆层 + 单次 transform）
+### 4.1 采用：位似投影层（文字副本层 + 单次 transform）
 
 对每个 host，投影层只需一个仿射变换。设 host 左上角在视口坐标为 `O`，光源点 `L`，则：
 
@@ -126,7 +126,7 @@ ty = k · (Ly − Oy)
 | Canvas / WebGL 覆盖层 | 正文必须可选中、可搜索、可复制；字体回退与 SEO 全部失控 |
 | SVG `feOffset` | `feOffset` 是均匀位移，无法表达径向场 |
 | 全页单一投影层（3 个档位各一层） | 需在页面坐标系里镜像全部布局，内容变更即漂移，脆弱度远高于收益 |
-| `::before { content: attr(...) }` 轻量层 | 无法承载 `h2` 内联的 `code` / `a` 结构；伪元素内容在部分读屏器里仍会被朗读 |
+| `::before { content: attr(...) }` 轻量层 | 需把文本写进属性才能生成，且伪元素内容无法 `aria-hidden`，部分读屏器仍会朗读 |
 
 ### 4.3 视觉差异提示
 
@@ -153,7 +153,7 @@ JS 侧在白名单容器内读 `getComputedStyle(el).getPropertyValue('--glow-ca
 | scope | 位置 | 覆盖元素 |
 | --- | --- | --- |
 | 文章正文 | `ArticlePage.vue` 根节点 | `h1~h6`、`strong` |
-| 首页标题 | `home/Title.vue` 的 `.home-title-container` | `h1.title`、`.slogan-container` |
+| 首页标题 | `home/Title.vue` 的 `.home-title-container` | 仅 `h1.title`；slogan 是 `p > span`，无候选元素 |
 
 容器内候选集常量（仅一处）：`h1,h2,h3,h4,h5,h6,strong`。首页 `.heart-icon` 不是候选元素（`Icon` 渲染为 `span.icon`），天然不参与。
 
@@ -263,7 +263,7 @@ $light-mouse-settle: 0.15px;
 | 文章正文 `h1~h6` / `strong` | `.content-prose` 无 `overflow` | 直接生效；靠布局层 `overflow-x: clip` 兜底 |
 | 文章内 `Alert` / `Tabs` 中的发光文字 | 容器 `overflow: hidden` | 投影会被裁掉；视觉明显时局部改 `clip`，或对该容器设 `data-glow-cast="off"` |
 | 首页 `h1.title` | `.title` 有 `opacity: 0.1` + `bootup` 动画 | 动画只作用于 host，不影响子层；`bootup` 期间投影同步淡入，无需特殊处理 |
-| 首页 `.slogan-container` | 内部是打字机文本，长度持续变化 | 缓存需在文本变更后失效（先靠 host 的 `ResizeObserver`，不够再加事件） |
+| 首页 `.slogan-container` | 打字机文本位于 `p > span`，且行首有心形图标 | 无候选元素，天然不参与；也避开了纯文本副本与图标错位的问题 |
 | 首页 `.heart-icon` | `.icon` 强制 `text-shadow: none`，且自带 `drop-shadow` + heartbeat | 不是候选元素，天然不参与 |
 | 页脚 / 侧栏 / 归档列表 | 首期不参与 | 无需处理 |
 
@@ -274,7 +274,7 @@ $light-mouse-settle: 0.15px;
 - `prefers-reduced-motion: reduce` → **整体不启用**（不建层、不排帧），只保留存量静态辉光。沿用 Lock Marked 的「全有或全无」原则，不做残血版。
 - `pointer: coarse`（触摸设备）→ 整体不启用。
 - `aria-hidden="true"` + `inert` + `user-select: none`：投影层不进入无障碍树、不可聚焦、不可选中。
-- **复制风险**：克隆层内含一份文字，必须验证「全选复制」不会得到重复文本。若不达标，改为在复制时临时移除层（`copy` 事件）——列为阶段 2 的验收项。
+- **复制风险**：投影层内含一份文字，必须验证「全选复制」不会得到重复文本。若不达标，改为在复制时临时移除层（`copy` 事件）——列为阶段 2 的验收项。
 - **无 JS**：不建层，页面与今天完全一致，无布局跳变。
 - 首帧防闪：层插入时先不可见，同帧写入最终 `transform` 后再显示。
 
@@ -284,7 +284,7 @@ $light-mouse-settle: 0.15px;
 | --- | --- | --- |
 | 0 令牌与契约 | `_variables.scss` 新增 `$light-cast-*` / `$light-mouse-*`；`terminal-glow.scss` 9 个 mixin 追加 `--glow-cast-k`；新建 `_light-casting.scss` 并在 `main.scss` 接入；`ArticlePage.vue` 与 `home/Title.vue` 各加一个 `data-light-cast-scope` | mixin 仍是零 CSS 输出，构建产物无新增冗余 CSS |
 | 1 引擎骨架 | `light-casting.client.ts`：目标采集、缓存、帧调度、`transform` 写入、鼠标微扰与阻尼、可见性判定、失效源 | 滚动与鼠标移动时投影正确跟随，DevTools 中滚动期间**无 Repaint** |
-| 2 投影层 | 克隆层构建 + 清洗（去 `id`、去 `href`、`inert`）、裁剪审计、复制验证 | 两个 scope 视觉达标；复制无重复文本 |
+| 2 投影层 | 投影层改为文字副本（`textContent` + 继承排版）、裁剪审计、复制验证 | 两个 scope 视觉达标；复制无重复文本 |
 | 3 调参与分档 | 三档 `k` / blur / opacity 目测定稿；band 迟滞调稳 | 阈值附近无抖动，近中心不「灭灯」 |
 | 4 收口 | 性能与内存测量、文档索引更新（`style-system.md` / `AGENTS.md`） | 验收清单全绿 |
 
@@ -302,7 +302,7 @@ $light-mouse-settle: 0.15px;
 1. 视口中心正好落在某 `h2` 上：该处投影应趋近于零，无「整块被放大」的突兀感。
 2. 长标题横跨视口中心：左右两端的投影方向相反（位似正确性验证）。
 3. 视口最底缘的 `h2`：投向外下方，检查最大位移处是否触发水平滚动条。
-4. `h2` 内含行内 `code` / 链接：克隆层是否保留内联结构与颜色。
+4. `h2` 内含行内 `code` / 链接：文字副本按宿主字体渲染，光斑统一为 `currentColor`（内联配色不参与）。
 5. 首屏 `scrollY = 0` 首次渲染：无投影层在错误位置闪现一帧。
 6. 字体晚到（弱网）：缓存在 `fonts.ready` 后失效并重测，折行不变。
 7. 窗口从 1400px 拖到 600px：跨断点后图层清理干净，无残留层。
@@ -316,7 +316,7 @@ $light-mouse-settle: 0.15px;
 15. 鼠标快速划过标题：阻尼跟随、不抖动；停手后收敛并停止排帧。
 16. 鼠标移出窗口：光源回到视口中心（走阻尼，不瞬跳）。
 17. 滚轮滚动同时移动鼠标：两者叠加时无重复写入、无跳变。
-18. 首页打字机逐字输出：`.slogan-container` 宽度变化能触发重测，投影不漂移。
+18. 首页 `h1.title` 的 `bootup` 动画结束后：投影与文字仍对齐，档位未因透明度动画跳变。
 
 ## 13. 待决事项
 
@@ -327,4 +327,4 @@ $light-mouse-settle: 0.15px;
 1. `_variables.scss` 里的 `$grid-size`、`$grid-color-primary`、`$grid-color-secondary` 目前**没有任何样式引用**（死令牌）。要么删除，要么补上真实网格装饰——若补，再谈是否让网格随光源明暗。
 2. 三档 `k`、blur、opacity 与微扰参数都是初稿，需在浏览器内目测后定稿。
 3. 文章内 `Alert` / `Tabs` 的裁剪策略：局部把 `overflow: hidden` 改为 `clip`，还是让该容器下的文字退出投射。
-4. 首页打字机内容持续变化，先用 `ResizeObserver` 观察 host；若宽度不变而内容变，需打字机组件额外派发变更事件。
+4. 首页打字机文本若要纳入投射，需要为其单独提供宿主（当前 slogan 不是候选元素）。

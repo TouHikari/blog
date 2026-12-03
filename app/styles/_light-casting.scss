@@ -43,15 +43,13 @@
   pointer-events: none;
   user-select: none;
   color: inherit;
+  /* 不继承宿主的静态辉光，避免叠加过曝 */
   text-shadow: none;
   transform-origin: 0 0;
   will-change: transform;
   /* 默认取最低档：未出视口前未写入档位属性时不会突然亮一帧 */
   opacity: $light-cast-opacity-near;
   filter: blur(var(--glow-cast-blur, 6px));
-  /* 阶段 1 的占位形态：整块色块代替字形轮廓，仅用于验证几何与帧率 */
-  background: currentcolor;
-  border-radius: inherit;
 }
 
 @media print {
