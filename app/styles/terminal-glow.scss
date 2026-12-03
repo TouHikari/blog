@@ -8,7 +8,6 @@
 
 @mixin glow-text-sm-1 {
   --glow-cast-k: #{$light-cast-k-sm};
-  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 5px currentcolor;
   @include flicker-effect();
@@ -16,7 +15,6 @@
 
 @mixin glow-text-sm-2 {
   --glow-cast-k: #{$light-cast-k-sm};
-  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 7px currentcolor;
   @include flicker-effect();
@@ -24,7 +22,6 @@
 
 @mixin glow-text-sm-3 {
   --glow-cast-k: #{$light-cast-k-sm};
-  --glow-cast-blur: #{$light-cast-blur-sm};
   text-shadow:
     0 0 21px currentcolor;
   @include flicker-effect();
@@ -32,7 +29,6 @@
 
 @mixin glow-text-md-1 {
   --glow-cast-k: #{$light-cast-k-md};
-  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 7px currentcolor,
     0 0 21px currentcolor;
@@ -41,7 +37,6 @@
 
 @mixin glow-text-md-2 {
   --glow-cast-k: #{$light-cast-k-md};
-  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 10px currentcolor,
     0 0 21px currentcolor;
@@ -50,7 +45,6 @@
 
 @mixin glow-text-md-3 {
   --glow-cast-k: #{$light-cast-k-md};
-  --glow-cast-blur: #{$light-cast-blur-md};
   text-shadow:
     0 0 7px currentcolor,
     0 0 21px currentcolor;
@@ -59,7 +53,6 @@
 
 @mixin glow-text-lg-1 {
   --glow-cast-k: #{$light-cast-k-lg};
-  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 6px currentcolor,
     0 0 9px currentcolor,
@@ -70,7 +63,6 @@
 
 @mixin glow-text-lg-2 {
   --glow-cast-k: #{$light-cast-k-lg};
-  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 9px currentcolor,
     0 0 18px currentcolor,
@@ -81,7 +73,6 @@
 
 @mixin glow-text-lg-3 {
   --glow-cast-k: #{$light-cast-k-lg};
-  --glow-cast-blur: #{$light-cast-blur-lg};
   text-shadow:
     0 0 18px currentcolor,
     0 0 36px currentcolor,
