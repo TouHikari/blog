@@ -47,6 +47,9 @@
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
+  /* 体积光画布固定在 z-index: 0，内容必须抬到它之上 */
+  position: relative;
+  z-index: 1;
 }
 
 .main-content {

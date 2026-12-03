@@ -1,0 +1,32 @@
+@use './variables' as *;
+
+/* 光投射：GPU Gems 3 体积光散射后处理，整个视口一层画布。
+   参数与调参记录见 docs/light-casting-guide.md */
+
+/* JS 需要读取这些标量：SCSS 变量无法跨语言读取，只能在此导出一次 */
+:root {
+  --godrays-density: #{$godrays-density};
+  --godrays-weight: #{$godrays-weight};
+  --godrays-decay: #{$godrays-decay};
+  --godrays-exposure: #{$godrays-exposure};
+  --godrays-outward: #{$godrays-outward};
+}
+
+.god-rays-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media print {
+  .god-rays-canvas {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .god-rays-canvas {
+    display: none;
+  }
+}

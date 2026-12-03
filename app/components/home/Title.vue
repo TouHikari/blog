@@ -1,5 +1,5 @@
 <template>
-  <div class="home-title-container">
+  <div class="home-title-container" data-light-cast-scope>
     <div class="title-container">
       <h1 :class="['title', { 'bootup': isMounted }]">Where shadows dance with data streams.
         <span class="blink-fast"> |</span>

@@ -191,6 +191,17 @@ $ease-linear: linear;
 $animation-scan: 6s;
 
 // ----------------------------------------------------------------------------
+// 光投射（God Rays，见 docs/light-casting-guide.md）
+// ----------------------------------------------------------------------------
+
+// GPU Gems 3《Volumetric Light Scattering as a Post-Process》的五个参数
+$godrays-density: 0.1;
+$godrays-weight: 1;
+$godrays-decay: 0.93;
+$godrays-exposure: 2;
+$godrays-outward: 1;
+
+// ----------------------------------------------------------------------------
 // 网格系统（背景装饰）
 // ----------------------------------------------------------------------------
 $grid-size: 32px;
