@@ -4,6 +4,7 @@
 @use './alimama-shuheiti';
 @use './content' as *;
 @use './scanlines';
+@use './light-casting';
 
 /* 全局 */
 html {

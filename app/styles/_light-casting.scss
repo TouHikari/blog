@@ -1,0 +1,67 @@
+@use './variables' as *;
+
+/* 光投射系统的结构性样式；设计与参数说明见 docs/light-casting-guide.md */
+
+/* JS 需要读取这些标量来驱动光源，SCSS 变量无法跨语言读取，只能在此导出一次 */
+:root {
+  --light-mouse-strength: #{$light-mouse-strength};
+  --light-mouse-radius-ratio: #{$light-mouse-radius-ratio};
+  --light-mouse-ease: #{$light-mouse-ease};
+  --light-mouse-settle: #{$light-mouse-settle};
+  --light-band-near: #{$light-cast-band-near};
+  --light-band-far: #{$light-cast-band-far};
+  --light-band-hysteresis: #{$light-cast-band-hysteresis};
+}
+
+/* 宿主必须自成层叠上下文，投影层才能以 z-index: -1 垫在文字之下而不沉到父级背景之后 */
+.glow-cast-host {
+  position: relative;
+  isolation: isolate;
+
+  &[data-glow-band='near'] .glow-cast-layer {
+    opacity: $light-cast-opacity-near;
+  }
+
+  &[data-glow-band='mid'] .glow-cast-layer {
+    opacity: $light-cast-opacity-mid;
+  }
+
+  &[data-glow-band='far'] .glow-cast-layer {
+    opacity: $light-cast-opacity-far;
+  }
+}
+
+.glow-cast-layer {
+  position: absolute;
+  inset: 0;
+  /* 抵消宿主的 padding，使内容盒与宿主对齐 */
+  padding: inherit;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  color: inherit;
+  text-shadow: none;
+  transform-origin: 0 0;
+  will-change: transform;
+  /* 默认取最低档：未出视口前未写入档位属性时不会突然亮一帧 */
+  opacity: $light-cast-opacity-near;
+  filter: blur(var(--glow-cast-blur, 6px));
+  /* 阶段 1 的占位形态：整块色块代替字形轮廓，仅用于验证几何与帧率 */
+  background: currentcolor;
+  border-radius: inherit;
+}
+
+@media print {
+  .glow-cast-layer {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-cast-layer {
+    display: none;
+  }
+}
