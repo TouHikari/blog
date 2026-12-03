@@ -152,10 +152,10 @@ JS 侧在白名单容器内读 `getComputedStyle(el).getPropertyValue('--glow-ca
 
 | scope | 位置 | 覆盖元素 |
 | --- | --- | --- |
-| 文章正文 | `ArticlePage.vue` 根节点 | `h1~h6`、`strong` |
+| 文章正文 | `ArticlePage.vue` 根节点 | 仅 `h1~h6`；正文内联 `strong` 不参与 |
 | 首页标题 | `home/Title.vue` 的 `.home-title-container` | 仅 `h1.title`；slogan 是 `p > span`，无候选元素 |
 
-容器内候选集常量（仅一处）：`h1,h2,h3,h4,h5,h6,strong`。首页 `.heart-icon` 不是候选元素（`Icon` 渲染为 `span.icon`），天然不参与。
+容器内候选集常量（仅一处）：`h1,h2,h3,h4,h5,h6`。正文中的 `strong` 不算候选元素（需求上只让标题有投射）；首页 `.heart-icon` 同样不是候选元素（`Icon` 渲染为 `span.icon`）。
 
 不用 `.content-prose` 当 scope 的原因：归档页 `blog/index.vue` 的 `h2.year-title` 同样继承正文 `h2` 样式，会被误命中。两个 scope 属性是一次性的模板改动，换来零误伤，且后续扩站点只需加属性。
 
@@ -266,7 +266,7 @@ $light-mouse-settle: 0.15px;
 | 首页 `.slogan-container` | 打字机文本位于 `p > span`，且行首有心形图标 | 无候选元素，天然不参与；也避开了纯文本副本与图标错位的问题 |
 | 首页 `.heart-icon` | `.icon` 强制 `text-shadow: none`，且自带 `drop-shadow` + heartbeat | 不是候选元素，天然不参与 |
 | 页脚 / 侧栏 / 归档列表 | 首期不参与 | 无需处理 |
-| 跨行的内联 `strong` | `getClientRects().length > 1`，`inset: 0` 在跨行内联盒上会塌成零宽 | 直接退出投射（采集与清理两端同判），否则文字会被逐字竖排成一条点状带 |
+| 跨行的内联元素 | `getClientRects().length > 1` 时 `inset: 0` 会塌成零宽 | 采集与清理两端都跳过；当前候选集全是块级标题（恒为 1 个片段），此判定作为以后扩到内联元素时的保险 |
 
 **水平滚动条**：`html` 已有 `overflow-y: scroll`，新增 `overflow-x: clip` 于三个布局的最外层容器（而非 `html`）。`clip` 不创建滚动容器、不破坏 `position: fixed` 的 `AppHeader`；`hidden` 会有此风险。
 

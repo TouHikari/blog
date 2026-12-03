@@ -1,7 +1,8 @@
 // 光投射系统：光源固定在视口中心（可被光标微扰），发光文字按位似模型向外投出投影。
 // 设计与参数说明见 docs/light-casting-guide.md
 const SCOPE_SELECTOR = "[data-light-cast-scope]";
-const CANDIDATE_SELECTOR = "h1,h2,h3,h4,h5,h6,strong";
+// 只投标题：正文字内联元素（`strong`）故意不在候选集里
+const CANDIDATE_SELECTOR = "h1,h2,h3,h4,h5,h6";
 const OFF_SELECTOR = '[data-glow-cast="off"]';
 // 宿主钩子用属性而非 class：Vue 重渲染会重写 class，但不会动它不认识的属性
 const HOST_ATTR = "data-glow-cast";
