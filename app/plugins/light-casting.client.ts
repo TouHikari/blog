@@ -3,7 +3,9 @@
 const SCOPE_SELECTOR = "[data-light-cast-scope]";
 const CANDIDATE_SELECTOR = "h1,h2,h3,h4,h5,h6,strong";
 const OFF_SELECTOR = '[data-glow-cast="off"]';
-const HOST_CLASS = "glow-cast-host";
+// 宿主钩子用属性而非 class：Vue 重渲染会重写 class，但不会动它不认识的属性
+const HOST_ATTR = "data-glow-cast";
+const HOST_VALUE = "on";
 const LAYER_CLASS = "glow-cast-layer";
 const BAND_ATTR = "data-glow-band";
 
@@ -47,6 +49,15 @@ const readCastRatio = (el: HTMLElement) => {
   return Number.isFinite(value) && value > 0 ? value : null;
 };
 
+// 读宿主文字时必须排除投影层自身，否则重连时会把光斑文字再复制一份
+const hostText = (el: HTMLElement, layer: HTMLElement) => {
+  let text = "";
+  for (const node of el.childNodes) {
+    if (node !== layer) text += node.textContent ?? "";
+  }
+  return text;
+};
+
 // 迟滞按当前档位放宽阈值，避免光源在阈值附近来回漂时反复改写属性
 const resolveBand = (u: number, current: Band | null, tokens: LightTokens): Band => {
   if (current === null) {
@@ -75,8 +86,8 @@ export default defineNuxtPlugin((nuxtApp) => {
     const init = () => {
       // dev HMR 重复初始化防护
       document.querySelectorAll(`.${LAYER_CLASS}`).forEach((layer) => layer.remove());
-      document.querySelectorAll(`.${HOST_CLASS}`).forEach((host) => {
-        host.classList.remove(HOST_CLASS);
+      document.querySelectorAll(`[${HOST_ATTR}]`).forEach((host) => {
+        host.removeAttribute(HOST_ATTR);
         host.removeAttribute(BAND_ATTR);
       });
 
@@ -200,7 +211,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 
       const detach = (target: CastTarget) => {
         target.layer.remove();
-        target.el.classList.remove(HOST_CLASS);
+        target.el.removeAttribute(HOST_ATTR);
         target.el.removeAttribute(BAND_ATTR);
         resizeObserver?.unobserve(target.el);
         hosts.delete(target.el);
@@ -224,7 +235,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         // 排版属性（字体、字号、行高、对齐、折行）全部从宿主继承，折行结果与原文一致
         layer.textContent = el.textContent;
 
-        el.classList.add(HOST_CLASS);
+        el.setAttribute(HOST_ATTR, HOST_VALUE);
         el.appendChild(layer);
         hosts.add(el);
         resizeObserver?.observe(el);
@@ -271,6 +282,26 @@ export default defineNuxtPlugin((nuxtApp) => {
         schedule();
       });
 
+      // Vue 重渲染会用 textContent 覆写静态文字子节点，把我们插入的层一并抹掉，
+      // 因此每次 DOM 变化都先同步重连（微任务内完成，不会闪一帧）
+      const repairTargets = () => {
+        for (const target of targets) {
+          if (!target.el.isConnected) continue;
+
+          if (!target.layer.isConnected) {
+            target.el.setAttribute(HOST_ATTR, HOST_VALUE);
+            target.el.appendChild(target.layer);
+          }
+
+          const text = hostText(target.el, target.layer);
+          if (target.layer.textContent !== text) {
+            target.layer.textContent = text;
+            measure(target);
+            schedule();
+          }
+        }
+      };
+
       // 正文由查询异步返回，page:finish 时标题可能还不在 DOM 里，只能靠观察 DOM 补齐；
       // 合并到一次延迟任务，避免大量节点插入时逐条重建
       let syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -282,7 +313,10 @@ export default defineNuxtPlugin((nuxtApp) => {
         }, 120);
       };
 
-      new MutationObserver(scheduleSync).observe(document.body, {
+      new MutationObserver(() => {
+        repairTargets();
+        scheduleSync();
+      }).observe(document.body, {
         childList: true,
         subtree: true,
       });

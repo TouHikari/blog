@@ -13,20 +13,21 @@
   --light-band-hysteresis: #{$light-cast-band-hysteresis};
 }
 
-/* 宿主必须自成层叠上下文，投影层才能以 z-index: -1 垫在文字之下而不沉到父级背景之后 */
-.glow-cast-host {
+/* 用属性做宿主钩子：Vue 重渲染会重写 class 与文字子节点，但不会动它不认识的属性。
+   宿主必须自成层叠上下文，投影层才能以 z-index: -1 垫在文字之下而不沉到父级背景之后 */
+[data-glow-cast='on'] {
   position: relative;
   isolation: isolate;
 
-  &[data-glow-band='near'] .glow-cast-layer {
+  &[data-glow-band='near'] > .glow-cast-layer {
     opacity: $light-cast-opacity-near;
   }
 
-  &[data-glow-band='mid'] .glow-cast-layer {
+  &[data-glow-band='mid'] > .glow-cast-layer {
     opacity: $light-cast-opacity-mid;
   }
 
-  &[data-glow-band='far'] .glow-cast-layer {
+  &[data-glow-band='far'] > .glow-cast-layer {
     opacity: $light-cast-opacity-far;
   }
 }
