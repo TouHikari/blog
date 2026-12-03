@@ -199,15 +199,15 @@ $light-cast-k-sm: 0.06;
 $light-cast-k-md: 0.12;
 $light-cast-k-lg: 0.20;
 
-// 光斑模糊半径（随放大倍数等比增强）
-$light-cast-blur-sm: 4px;
-$light-cast-blur-md: 7px;
-$light-cast-blur-lg: 12px;
+// 光斑模糊半径：必须大于位移量级，否则光斑会被看成重影而不是光
+$light-cast-blur-sm: 10px;
+$light-cast-blur-md: 18px;
+$light-cast-blur-lg: 28px;
 
 // 强度分档：刻意反转物理衰减，远端最亮
-$light-cast-opacity-near: 0.16;
-$light-cast-opacity-mid: 0.30;
-$light-cast-opacity-far: 0.48;
+$light-cast-opacity-near: 0.25;
+$light-cast-opacity-mid: 0.46;
+$light-cast-opacity-far: 0.62;
 
 // 分档阈值（u = 元素到光源的距离 / 视口半对角线）与迟滞
 $light-cast-band-near: 0.35;

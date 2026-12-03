@@ -230,15 +230,15 @@ $light-cast-k-sm: 0.06;
 $light-cast-k-md: 0.12;
 $light-cast-k-lg: 0.20;
 
-// 光斑模糊半径（放大后随 s 等比增强）
-$light-cast-blur-sm: 4px;
-$light-cast-blur-md: 7px;
-$light-cast-blur-lg: 12px;
+// 光斑模糊半径：必须大于位移量级，否则光斑会看成重影而不是光
+$light-cast-blur-sm: 10px;
+$light-cast-blur-md: 18px;
+$light-cast-blur-lg: 28px;
 
 // 强度分档（刻意反转物理衰减：远端最亮）
-$light-cast-opacity-near: 0.16;
-$light-cast-opacity-mid: 0.30;
-$light-cast-opacity-far: 0.48;
+$light-cast-opacity-near: 0.25;
+$light-cast-opacity-mid: 0.46;
+$light-cast-opacity-far: 0.62;
 
 // 分档阈值与迟滞
 $light-cast-band-near: 0.35;
@@ -266,6 +266,7 @@ $light-mouse-settle: 0.15px;
 | 首页 `.slogan-container` | 打字机文本位于 `p > span`，且行首有心形图标 | 无候选元素，天然不参与；也避开了纯文本副本与图标错位的问题 |
 | 首页 `.heart-icon` | `.icon` 强制 `text-shadow: none`，且自带 `drop-shadow` + heartbeat | 不是候选元素，天然不参与 |
 | 页脚 / 侧栏 / 归档列表 | 首期不参与 | 无需处理 |
+| 跨行的内联 `strong` | `getClientRects().length > 1`，`inset: 0` 在跨行内联盒上会塌成零宽 | 直接退出投射（采集与清理两端同判），否则文字会被逐字竖排成一条点状带 |
 
 **水平滚动条**：`html` 已有 `overflow-y: scroll`，新增 `overflow-x: clip` 于三个布局的最外层容器（而非 `html`）。`clip` 不创建滚动容器、不破坏 `position: fixed` 的 `AppHeader`；`hidden` 会有此风险。
 
@@ -303,20 +304,21 @@ $light-mouse-settle: 0.15px;
 2. 长标题横跨视口中心：左右两端的投影方向相反（位似正确性验证）。
 3. 视口最底缘的 `h2`：投向外下方，检查最大位移处是否触发水平滚动条。
 4. `h2` 内含行内 `code` / 链接：文字副本按宿主字体渲染，光斑统一为 `currentColor`（内联配色不参与）。
-5. 首屏 `scrollY = 0` 首次渲染：无投影层在错误位置闪现一帧。
-6. 字体晚到（弱网）：缓存在 `fonts.ready` 后失效并重测，折行不变。
-7. 窗口从 1400px 拖到 600px：跨断点后图层清理干净，无残留层。
-8. SPA 导航：首页 → 文章 → 分类 → 返回，无重复层、无控制台报错。
-9. 全选复制正文：剪贴板文本与页面文字严格一致（不重复、不缺失）。
-10. 屏幕阅读器：标题只朗读一次，投影层不被朗读。
-11. 打印预览：投影层不出现。
-12. 深色底 + `Alert` / `Tabs` 内的发光元素：容器 `overflow: hidden` 是否裁掉投影（按第 8 节结论验收）。
-13. 触屏设备 + `prefers-reduced-motion`：完全不建层，仅存量辉光。
-14. 投影层与 Lock Marked 光标共存：`z-index: -1` 不干扰吸附框层级提升。
-15. 鼠标快速划过标题：阻尼跟随、不抖动；停手后收敛并停止排帧。
-16. 鼠标移出窗口：光源回到视口中心（走阻尼，不瞬跳）。
-17. 滚轮滚动同时移动鼠标：两者叠加时无重复写入、无跳变。
-18. 首页 `h1.title` 的 `bootup` 动画结束后：投影与文字仍对齐，档位未因透明度动画跳变。
+5. 行内 `strong` 折成两行后：该宿主退出投射，页面上不出现零宽竖排的点状带；缩回单行后重新参与。
+6. 首屏 `scrollY = 0` 首次渲染：无投影层在错误位置闪现一帧。
+7. 字体晚到（弱网）：缓存在 `fonts.ready` 后失效并重测，折行不变。
+8. 窗口从 1400px 拖到 600px：跨断点后图层清理干净，无残留层。
+9. SPA 导航：首页 → 文章 → 分类 → 返回，无重复层、无控制台报错。
+10. 全选复制正文：剪贴板文本与页面文字严格一致（不重复、不缺失）。
+11. 屏幕阅读器：标题只朗读一次，投影层不被朗读。
+12. 打印预览：投影层不出现。
+13. 深色底 + `Alert` / `Tabs` 内的发光元素：容器 `overflow: hidden` 是否裁掉投影（按第 8 节结论验收）。
+14. 触屏设备 + `prefers-reduced-motion`：完全不建层，仅存量辉光。
+15. 投影层与 Lock Marked 光标共存：`z-index: -1` 不干扰吸附框层级提升。
+16. 鼠标快速划过标题：阻尼跟随、不抖动；停手后收敛并停止排帧。
+17. 鼠标移出窗口：光源回到视口中心（走阻尼，不瞬跳）。
+18. 滚轮滚动同时移动鼠标：两者叠加时无重复写入、无跳变。
+19. 首页 `h1.title` 的 `bootup` 动画结束后：投影与文字仍对齐，档位未因透明度动画跳变。
 
 ## 13. 待决事项
 

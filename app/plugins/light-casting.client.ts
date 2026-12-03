@@ -146,10 +146,13 @@ export default defineNuxtPlugin((nuxtApp) => {
           // 位似投影：位移 = k × (光源 − 宿主原点)，缩放 = 1 + k
           const x = target.k * (lightX - (target.pageLeft - scrollX));
           const y = target.k * (lightY - top);
-          if (
-            Math.abs(x - target.lastX) > WRITE_EPSILON ||
-            Math.abs(y - target.lastY) > WRITE_EPSILON
-          ) {
+          // 缓存为 NaN 表示尚未写过，不能参与差值比较（NaN 比较恒为 false）
+          const moved =
+            Number.isFinite(target.lastX) && Number.isFinite(target.lastY)
+              ? Math.abs(x - target.lastX) > WRITE_EPSILON ||
+                Math.abs(y - target.lastY) > WRITE_EPSILON
+              : true;
+          if (moved) {
             target.lastX = x;
             target.lastY = y;
             const scale = (1 + target.k).toFixed(3);
@@ -205,8 +208,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       };
 
       const measureAll = () => {
+        pruneTargets();
         for (const target of targets) measure(target);
         render();
+        scheduleSync();
       };
 
       const detach = (target: CastTarget) => {
@@ -220,9 +225,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       const pruneTargets = () => {
         for (let index = targets.length - 1; index >= 0; index -= 1) {
           const target = targets[index];
-          if (!target || target.el.isConnected) continue;
-          detach(target);
-          targets.splice(index, 1);
+          if (!target) continue;
+          // 跨行片段的内联宿主无法在单一线框内复现断行，投影会塌成零宽竖排
+          if (!target.el.isConnected || target.el.getClientRects().length > 1) {
+            detach(target);
+            targets.splice(index, 1);
+          }
         }
       };
 
@@ -262,6 +270,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         for (const scope of document.querySelectorAll<HTMLElement>(SCOPE_SELECTOR)) {
           for (const el of scope.querySelectorAll<HTMLElement>(CANDIDATE_SELECTOR)) {
             if (hosts.has(el) || el.closest(OFF_SELECTOR)) continue;
+            if (el.getClientRects().length > 1) continue;
 
             const ratio = readCastRatio(el);
             if (ratio === null) continue;
