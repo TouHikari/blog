@@ -15,8 +15,11 @@
 .god-rays-canvas {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  /* 内容容器都有不透明的渐变背景，画布必须叠在它们之上；
+     体积光本质是雾中散射的光，用加色混合才不会盖住文字 */
+  z-index: 9000;
   pointer-events: none;
+  mix-blend-mode: screen;
 }
 
 @media print {
