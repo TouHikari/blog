@@ -1,66 +1,36 @@
 @use './variables' as *;
 
-/* 光投射系统的结构性样式；设计与参数说明见 docs/light-casting-guide.md */
+/* 光投射系统：光场由 Canvas 渲染，本文件只承担宿主与画布的结构样式 */
 
-/* JS 需要读取这些标量来驱动光源，SCSS 变量无法跨语言读取，只能在此导出一次 */
+/* JS 驱动光源需要的标量出口：SCSS 变量无法跨语言读取，只能在此导出一次 */
 :root {
   --light-mouse-strength: #{$light-mouse-strength};
   --light-mouse-radius-ratio: #{$light-mouse-radius-ratio};
   --light-mouse-ease: #{$light-mouse-ease};
   --light-mouse-settle: #{$light-mouse-settle};
-  --light-band-near: #{$light-cast-band-near};
-  --light-band-far: #{$light-cast-band-far};
-  --light-band-hysteresis: #{$light-cast-band-hysteresis};
 }
 
-/* 用属性做宿主钩子：Vue 重渲染会重写 class 与文字子节点，但不会动它不认识的属性。
-   宿主必须自成层叠上下文，投影层才能以 z-index: -1 垫在文字之下而不沉到父级背景之后 */
+/* 用属性做宿主钩子：Vue 重渲染会重写 class，但不会动它不认识的属性。
+   宿主必须自成层叠上下文，画布才能以 z-index: -1 垫在文字之下 */
 [data-glow-cast='on'] {
   position: relative;
   isolation: isolate;
-
-  &[data-glow-band='near'] > .glow-cast-layer {
-    opacity: $light-cast-opacity-near;
-  }
-
-  &[data-glow-band='mid'] > .glow-cast-layer {
-    opacity: $light-cast-opacity-mid;
-  }
-
-  &[data-glow-band='far'] > .glow-cast-layer {
-    opacity: $light-cast-opacity-far;
-  }
 }
 
-.glow-cast-layer {
+.glow-cast-beam {
   position: absolute;
-  inset: 0;
-  /* 抵消宿主的 padding，使内容盒与宿主对齐 */
-  padding: inherit;
-  margin: 0;
-  border: 0;
-  box-sizing: border-box;
   z-index: -1;
   pointer-events: none;
-  user-select: none;
-  color: inherit;
-  /* 不继承宿主的静态辉光，避免叠加过曝 */
-  text-shadow: none;
-  transform-origin: 0 0;
-  will-change: transform;
-  /* 默认取最低档：未出视口前未写入档位属性时不会突然亮一帧 */
-  opacity: $light-cast-opacity-near;
-  filter: blur(var(--glow-cast-blur, 6px));
 }
 
 @media print {
-  .glow-cast-layer {
+  .glow-cast-beam {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .glow-cast-layer {
+  .glow-cast-beam {
     display: none;
   }
 }

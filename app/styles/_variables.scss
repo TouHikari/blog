@@ -194,25 +194,10 @@ $animation-scan: 6s;
 // 光投射系统（Light Casting，见 docs/light-casting-guide.md）
 // ----------------------------------------------------------------------------
 
-// 投射比 k：字号即悬浮高度，lg > md > sm
+// 投射比 k：字号即悬浮高度，lg > md > sm；也是光束长度的档位系数
 $light-cast-k-sm: 0.06;
 $light-cast-k-md: 0.12;
 $light-cast-k-lg: 0.20;
-
-// 光斑模糊半径：必须大于位移量级，否则光斑会被看成重影而不是光
-$light-cast-blur-sm: 10px;
-$light-cast-blur-md: 18px;
-$light-cast-blur-lg: 28px;
-
-// 强度分档：刻意反转物理衰减，远端最亮
-$light-cast-opacity-near: 0.25;
-$light-cast-opacity-mid: 0.46;
-$light-cast-opacity-far: 0.62;
-
-// 分档阈值（u = 元素到光源的距离 / 视口半对角线）与迟滞
-$light-cast-band-near: 0.35;
-$light-cast-band-far: 0.70;
-$light-cast-band-hysteresis: 0.05;
 
 // 鼠标微扰：强度、位移上限（视口对角线比例）、阻尼、收敛阈值
 $light-mouse-strength: 0.25;
