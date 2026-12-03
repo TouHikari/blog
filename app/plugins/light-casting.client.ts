@@ -18,6 +18,7 @@ interface RayParams {
   decay: number;
   exposure: number;
   outward: number;
+  mouseStrength: number;
 }
 
 const readNumber = (styles: CSSStyleDeclaration, name: string, fallback: number) => {
@@ -52,6 +53,7 @@ export default defineNuxtPlugin((nuxtApp) => {
         decay: readNumber(rootStyles, "--godrays-decay", 0.93),
         exposure: readNumber(rootStyles, "--godrays-exposure", 2),
         outward: readNumber(rootStyles, "--godrays-outward", 1),
+        mouseStrength: readNumber(rootStyles, "--godrays-mouse-strength", 0.04),
       };
 
       const vertexShader = `
@@ -142,8 +144,11 @@ export default defineNuxtPlugin((nuxtApp) => {
       let needsSource = true;
       let frameId = 0;
 
-      const cursor = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-      const light = { x: cursor.x, y: cursor.y };
+      // 光源锚定视口中心，光标只提供一个很小的偏移（微扰）
+      const centerX = () => window.innerWidth / 2;
+      const centerY = () => window.innerHeight / 2;
+      const target = { x: centerX(), y: centerY() };
+      const light = { x: target.x, y: target.y };
 
       const resize = () => {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -211,15 +216,15 @@ export default defineNuxtPlugin((nuxtApp) => {
         frameId = 0;
 
         let moving = false;
-        const dx = cursor.x - light.x;
-        const dy = cursor.y - light.y;
+        const dx = target.x - light.x;
+        const dy = target.y - light.y;
         if (Math.abs(dx) > LIGHT_SETTLE || Math.abs(dy) > LIGHT_SETTLE) {
           light.x += dx * LIGHT_EASE;
           light.y += dy * LIGHT_EASE;
           moving = true;
         } else if (dx !== 0 || dy !== 0) {
-          light.x = cursor.x;
-          light.y = cursor.y;
+          light.x = target.x;
+          light.y = target.y;
         }
 
         if (needsSource) {
@@ -247,21 +252,25 @@ export default defineNuxtPlugin((nuxtApp) => {
       window.addEventListener(
         "mousemove",
         (event: MouseEvent) => {
-          cursor.x = event.clientX;
-          cursor.y = event.clientY;
+          const cx = centerX();
+          const cy = centerY();
+          target.x = cx + (event.clientX - cx) * params.mouseStrength;
+          target.y = cy + (event.clientY - cy) * params.mouseStrength;
           schedule();
         },
         { passive: true },
       );
 
       document.addEventListener("mouseleave", () => {
-        cursor.x = window.innerWidth / 2;
-        cursor.y = window.innerHeight / 2;
+        target.x = centerX();
+        target.y = centerY();
         schedule();
       });
 
       window.addEventListener("scroll", invalidateSource, { passive: true });
       window.addEventListener("resize", () => {
+        target.x = centerX();
+        target.y = centerY();
         resize();
         schedule();
       });

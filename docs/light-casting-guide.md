@@ -64,7 +64,7 @@ body
 └─ .container               position: relative; z-index: 1   ← 三个布局抬层级
 ```
 
-- **光源**：默认视口中心；光标移动时按 0.12 的阻尼追向光标，移出窗口回中。
+- **光源**：锚定视口中心，光标只按 `$godrays-mouse-strength`（4%）拉开一个很小的偏移，再以 0.12 的阻尼收敛，移出窗口回中。
 - **光源纹理**：每次滚动 / 缩放 / DOM 变化后，把 `[data-light-cast-scope]` 内的 `h1~h6` 用 `fillText` 重绘到 0.6 倍画布。
 - **帧调度**：事件驱动 rAF，只在光源未收敛或纹理失效时跑帧，静止后零开销。
 - **参数来源**：`_variables.scss` 的 `$godrays-*` 令牌，经 `_light-casting.scss` 的 `:root` 一次性导给 JS。
