@@ -32,7 +32,6 @@ h2 {
 }
 
 .links-container {
-  padding: 1rem 0;
   user-select: none;
 }
 
@@ -50,16 +49,14 @@ h2 {
 }
 
 .links-list li::marker {
-  color: $cyberpunk-pink;
+  color: $rose;
 }
 
 .links {
   display: block;
 
   &:hover {
-    color: $cyberpunk-pink;
-    padding-left: 5px;
-    font-weight: bold;
+    color: $rose;
   }
 }
 </style>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 180" fill="none" stroke="white" stroke-width=".9">
+  <defs>
+    <path id="line" d="M-40 155 C138 150 155 6 280 47 S414 202 527 80 Q588 9 670 29"/>
+    <g id="four">
+      <use href="#line"/>
+      <use href="#line" transform="rotate(.68 340 97)"/>
+      <use href="#line" transform="rotate(1.36 340 97)"/>
+      <use href="#line" transform="rotate(2.04 340 97)"/>
+    </g>
+    <g id="fan">
+      <use href="#four"/>
+      <use href="#four" transform="rotate(2.72 340 97)"/>
+      <use href="#four" transform="rotate(5.44 340 97)"/>
+      <use href="#four" transform="rotate(8.16 340 97)"/>
+    </g>
+    <g id="wave">
+      <use href="#fan" transform="rotate(-15 340 97)"/>
+      <use href="#fan" transform="rotate(-4.12 340 97)"/>
+      <use href="#fan" transform="rotate(6.76 340 97)"/>
+    </g>
+    <pattern id="points" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".75" stroke="none" fill="white"/>
+    </pattern>
+  </defs>
+  <rect width="620" height="180" fill="url(#points)" opacity=".19" stroke="none"/>
+  <use href="#wave" transform="translate(0 171) scale(1 -.89)" opacity=".33"/>
+  <use href="#wave"/>
+</svg>

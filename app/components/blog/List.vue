@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Article } from '~/types'
 import { toIsoDate } from '~/utils/date'
+import { articleTags } from '~/composables/useBlog'
 
 // 可选传入筛选后的文章列表（标签/分类展开区复用），缺省时展示全量
 const props = defineProps<{
@@ -18,7 +19,7 @@ const displayArticles = computed(() => props.articles ?? allArticles.value ?? []
         <h2 class="blog-title">
           <NuxtLink :to="article.path">{{ article.title }}</NuxtLink>
         </h2>
-        <div class="blog-date">post @ {{ toIsoDate(article.date) }}</div>
+        <time class="blog-date" :datetime="toIsoDate(article.date)">post @ {{ toIsoDate(article.date) }}</time>
       </div>
       <div
         class="blog-excerpt"
@@ -29,12 +30,15 @@ const displayArticles = computed(() => props.articles ?? allArticles.value ?? []
         <ContentRenderer v-if="article.excerptContent" :value="article.excerptContent" />
         <p v-else>{{ article.description || '暂无摘要' }}</p>
       </div>
-      <div class="blog-tags" v-if="(article.tags || article.meta?.tags)"
+      <div
+        v-if="articleTags(article).length" class="blog-tags"
         data-lock-marked
         data-lock-bg="#FF408020"
         data-lock-border="1px solid #FF408040"
       >
-        <UiTag v-for="tag in (article.tags || article.meta?.tags)" :key="tag">{{ tag }}</UiTag>
+        <UiTag v-for="tag in articleTags(article)" :key="tag" :to="{ path: '/tags', query: { tag } }">
+          {{ tag }}
+        </UiTag>
       </div>
     </div>
   </div>
@@ -43,76 +47,80 @@ const displayArticles = computed(() => props.articles ?? allArticles.value ?? []
 <style scoped lang="scss">
 @use '~/styles/font-stacks' as *;
 @use '~/styles/variables' as *;
-@use '~/styles/terminal-glow' as *;
 
 .blog-list {
-  margin-top: 1em;
   font-family: $font-sans;
+  line-height: 1.75;
 }
 
 .blog-item {
-  margin-bottom: 2em;
-  padding-bottom: 1em;
-  border-bottom: 1px solid white;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid $rule;
 }
 
 .blog-header {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 1em;
+  align-items: baseline;
+  gap: .5rem 1.25rem;
+  margin-bottom: .6rem;
+  text-align: start;
 
   .blog-title {
-    font-family: $font-cyber;
-    font-size: 21px;
-    @include glow-text-sm-2();
-    padding-right: 5px;
-    margin-top: 0;
-    margin-bottom: 0;
+    font: 600 1.3rem/1.5 $font-cyber;
+    margin: 0;
+    min-width: 0;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    a {
+      color: $phosphor;
+
+      &:hover {
+        color: $paper;
+      }
+    }
   }
 
   .blog-date {
-    font-family: $font-sans;
-    color: $cyberpunk-light-yellow;
-    min-width: 150px;
-    padding-left: 5px;
-    margin-top: 0;
-    cursor: default;
-    user-select: none;
+    font: .8rem/1.5 $font-mono;
+    color: $amber;
+    flex: none;
   }
 }
 
 .blog-excerpt {
+  font-size: .96rem;
+  color: $ink;
+
   text-wrap: pretty;
   text-align: justify;
   text-justify: inter-ideograph;
+
+  :deep(p) {
+    margin: .5em 0;
+  }
 }
 
 .blog-tags {
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
-  padding: 5px;
-  gap: 5px;
+  margin-top: .8rem;
+  gap: .25rem .7rem;
   flex-wrap: wrap;
-  // 强制 GPU 加速，避免父容器层级变化影响子元素
-  transform: translateZ(0);
-  z-index: 1;
   position: relative;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  z-index: 1;
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
   .blog-header {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-start;
+    gap: .3rem;
 
-    .blog-date {
-      align-self: flex-end;
+    .blog-title {
+      font-size: 1.15rem;
     }
   }
 }

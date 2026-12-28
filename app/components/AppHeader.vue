@@ -2,7 +2,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 
 const isScrolled = ref(false)
-const scrollThreshold = 100 // 滚动多少像素后触发半透明效果
+const scrollThreshold = 100
 const isMenuOpen = ref(false)
 const headerRef = ref<HTMLElement | null>(null)
 
@@ -28,6 +28,7 @@ const handleDocumentClick = (event: MouseEvent) => {
 const handleKeydown = (event: KeyboardEvent) => {
   if (event.key === 'Escape' && isMenuOpen.value) {
     isMenuOpen.value = false
+    headerRef.value?.querySelector<HTMLButtonElement>('.hamburger-button')?.focus()
   }
 }
 
@@ -49,40 +50,44 @@ onUnmounted(() => {
 <template>
   <div ref="headerRef" class="header-container" :class="{ 'scrolled': isScrolled }">
     <div class="navbar">
-      <NuxtLink to="/">
-        <UiButton type="navbar-brand" class="nav-brand">
+      <NuxtLink to="/" aria-label="TouHikari 首页" @click="isMenuOpen = false">
+        <span class="nav-brand">
           <span>[</span><span class="navbar-brand-name">TouHikari</span><span class="navbar-brand-at">@</span><span class="navbar-brand-host">localhost</span><span>&nbsp;~]$</span>
-        </UiButton>
+        </span>
       </NuxtLink>
-      <div class="nav-items">
+      <nav class="nav-items" aria-label="主导航">
         <NuxtLink to="/blog">
-          <UiButton type="nav" class="nav-button">
+          <span class="nav-button">
             <Icon name="mdi:database" class="nav-icon" />
             Archives
-          </UiButton>
+          </span>
         </NuxtLink>
         <NuxtLink to="/categories">
-          <UiButton type="nav" class="nav-button">
+          <span class="nav-button">
             <Icon name="mdi:folder-network" class="nav-icon" />
             Categories
-          </UiButton>
+          </span>
         </NuxtLink>
         <NuxtLink to="/tags">
-          <UiButton type="nav" class="nav-button">
+          <span class="nav-button">
             <Icon name="mdi:tag-multiple" class="nav-icon" />
             Tags
-          </UiButton>
+          </span>
         </NuxtLink>
         <NuxtLink to="/about">
-          <UiButton type="nav" class="nav-button">
+          <span class="nav-button">
             <Icon name="mdi:account-circle" class="nav-icon" />
             About
-          </UiButton>
+          </span>
         </NuxtLink>
-      </div>
+      </nav>
       <div class="mobile-nav">
-        <UiButton type="nav" class="hamburger-button" :aria-expanded="isMenuOpen" aria-controls="mobile-nav-menu"
-          :aria-label="isMenuOpen ? '关闭菜单' : '打开菜单'" @click="toggleMenu">
+        <UiButton
+          type="nav" class="hamburger-button"
+          :aria-expanded="isMenuOpen" aria-controls="mobile-nav-menu"
+          :aria-label="isMenuOpen ? '关闭菜单' : '打开菜单'"
+          @click="toggleMenu"
+        >
           <svg
             class="hamburger-icon"
             :class="{ 'is-active': isMenuOpen }"
@@ -102,28 +107,28 @@ onUnmounted(() => {
       <Transition name="menu-expand">
         <div v-if="isMenuOpen" id="mobile-nav-menu" class="mobile-nav-items">
           <NuxtLink to="/blog" @click="toggleMenu">
-            <UiButton type="nav" class="nav-button">
+            <span class="nav-button">
               <Icon name="mdi:database" class="nav-icon" />
               Archives
-            </UiButton>
+            </span>
           </NuxtLink>
           <NuxtLink to="/categories" @click="toggleMenu">
-            <UiButton type="nav" class="nav-button">
+            <span class="nav-button">
               <Icon name="mdi:folder-network" class="nav-icon" />
               Categories
-            </UiButton>
+            </span>
           </NuxtLink>
           <NuxtLink to="/tags" @click="toggleMenu">
-            <UiButton type="nav" class="nav-button">
+            <span class="nav-button">
               <Icon name="mdi:tag-multiple" class="nav-icon" />
               Tags
-            </UiButton>
+            </span>
           </NuxtLink>
           <NuxtLink to="/about" @click="toggleMenu">
-            <UiButton type="nav" class="nav-button">
+            <span class="nav-button">
               <Icon name="mdi:account-circle" class="nav-icon" />
               About
-            </UiButton>
+            </span>
           </NuxtLink>
         </div>
       </Transition>
@@ -140,27 +145,15 @@ onUnmounted(() => {
   top: 0;
   left: 0;
   right: 0;
-  width: 100vw;
   z-index: 1000;
   display: flex;
-  flex-direction: column;
-  min-height: 1.5rem;
-  max-height: 2rem;
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  transition: all 0.3s ease;
-  cursor: default;
+  height: $header-height;
+  background: $screen;
+  border-bottom: 1px solid $rule;
   user-select: none;
 
   &.scrolled {
-    opacity: .5;
-  }
-
-  &:hover {
-    opacity: 1;
-    background: linear-gradient($black-55, $transparent);
-    backdrop-filter: blur(1px);
-    -webkit-backdrop-filter: blur(1px);
+    box-shadow: 0 4px 18px rgba($black, .2);
   }
 }
 
@@ -169,49 +162,29 @@ onUnmounted(() => {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  flex: 1;
+  height: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  width: calc(100vw - 40px);
+  width: calc(100% - 40px);
   position: relative;
   z-index: 10;
 }
 
 .nav-brand {
-  font-family: $font-mono;
-  font-size: 18px;
-  font-weight: bold;
-  color: $gray-400;
-  transition: all 0.3s ease;
-  height: 100%;
-  min-height: 24px;
-
-  &:hover {
-    color: white;
-  }
-  
-  .navbar-brand-name,
-  .navbar-brand-at,
-  .navbar-brand-host {
-    transition: inherit;
-  }
+  font: 700 16px/1.5 $font-mono;
+  color: $ink;
 
   .navbar-brand-name {
-    &:hover {
-      color: $cyberpunk-cyan;
-    }
-  }
-
-  .navbar-brand-at {
-    &:hover {
-      color: gray;
-    }
+    color: $phosphor;
   }
 
   .navbar-brand-host {
-    &:hover {
-      color: $cyberpunk-light-yellow;
-    }
+    color: $amber;
+  }
+
+  &:hover {
+    color: $paper;
+    text-shadow: 0 0 10px rgba($phosphor, .3);
   }
 }
 
@@ -221,7 +194,6 @@ onUnmounted(() => {
   height: 100%;
 }
 
-// 导航链接的包裹层：贴合按钮高度并保证点击目标 ≥24px（WCAG 2.2 target-size）
 .navbar > a,
 .nav-items > a {
   display: flex;
@@ -232,10 +204,14 @@ onUnmounted(() => {
   display: none;
 }
 
-.hamburger-button {
+.mobile-nav .hamburger-button {
   display: flex;
-  font-size: x-large;
-  color: $gray-400;
+  justify-content: center;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  color: $paper;
   padding: 0;
 }
 
@@ -243,36 +219,44 @@ onUnmounted(() => {
   display: flex;
   gap: 10px;
   flex-direction: column;
-  color: $gray-400;
-  background-color: rgba(0, 0, 0, 0.4);
+  background: $panel;
+  border: 1px solid $rule;
+  box-shadow: 0 10px 24px rgba($black, .4);
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
   padding: 10px;
+  overflow-y: auto;
+  max-height: calc(100dvh - #{$header-height-mobile} - 24px);
   z-index: 1;
 
   .nav-button {
-    width: 100%;
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
 .nav-button {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-family: $font-mono;
-  font-size: 18px;
-  font-weight: bold;
-  color: $gray-400;
+  gap: .5em;
+  padding-inline: .9em;
+  font: 400 14px/1.5 $font-mono;
+  color: $ink;
   height: 100%;
-  min-height: 24px;
-  transition: all 0.08s ease;
+  min-height: 44px;
 
-  &:hover {
-    color: black;
-    background-color: $gray-400;
+  .nav-icon {
+    color: $muted;
+  }
+}
+
+a:is(:hover, :focus-visible, .router-link-active) .nav-button {
+  color: $phosphor;
+  box-shadow: inset 0 -2px $phosphor;
+
+  .nav-icon {
+    color: inherit;
   }
 }
 
@@ -320,14 +304,12 @@ onUnmounted(() => {
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
-  .navbar {
-    padding: 6px 20px;
-    margin: 0;
+  .header-container {
+    height: $header-height-mobile;
   }
 
-  .nav-brand,
-  .nav-button {
-    font-size: medium;
+  .nav-brand {
+    font-size: clamp(13px, 3.8vw, 16px);
   }
 
   .nav-items {
@@ -340,27 +322,25 @@ onUnmounted(() => {
   }
 }
 
+@media (min-width: #{$breakpoint-mobile}) {
+  .mobile-nav-items {
+    display: none;
+  }
+}
+
 @media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
   .navbar {
     max-width: 720px;
-    padding: 6px 0;
   }
 
-  .nav-brand,
   .nav-button {
-    font-size: medium;
+    padding-inline: .5em;
   }
 }
 
 @media (min-width: #{$breakpoint-tablet}) and (max-width: #{$breakpoint-desktop - 1px}) {
   .navbar {
     max-width: 920px;
-    padding: 6px 0;
-  }
-
-  .nav-brand,
-  .nav-button {
-    font-size: medium;
   }
 }
 

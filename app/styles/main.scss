@@ -1,4 +1,5 @@
 @use './variables' as *;
+@use './font-stacks' as *;
 @use './fonts' as *;
 @use './maple-mono-cn';
 @use './alimama-shuheiti';
@@ -9,8 +10,9 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
-  color: $white;
-  background-color: $bg-primary;
+  color: $ink;
+  background-color: $screen;
+  scroll-padding-top: $header-height + 12px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: auto;
@@ -23,27 +25,42 @@ body {
   font-size: $font-size-base;
   letter-spacing: $letter-spacing-normal;
   margin: 0;
+  font-family: $font-sans;
+}
+
+:focus-visible {
+  outline: 2px solid $phosphor;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* 全局选区、链接、按钮等样式 */
 ::selection {
-  background: $cyberpunk-blue;
-  color: $text-selection-bg;
+  background: $phosphor;
+  color: $screen;
 }
 
 a {
   text-decoration: none;
-  transition: all 0.1s ease;
+  transition: color $transition-fast, background-color $transition-fast;
 }
 
 .footer-container a {
-  color: $cyberpunk-cyan;
-  text-decoration: none;
+  color: $phosphor;
 
   &:hover {
-    color: $cyberpunk-pink;
-    background-color: $cyberpunk-light-yellow;
-    text-shadow: none;
+    color: $rose;
+    text-decoration: underline;
   }
 }
 
@@ -112,10 +129,6 @@ input[type="checkbox"] {
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
-  h1 {
-    font-size: 1.7em !important;
-  }
-
   .inner {
     padding: 0 20px;
     flex-direction: column;
@@ -124,10 +137,6 @@ input[type="checkbox"] {
 }
 
 @media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
-  h1 {
-    font-size: 1.7em !important;
-  }
-
   .inner {
     max-width: 720px;
     flex-direction: column;

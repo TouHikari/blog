@@ -24,7 +24,6 @@ const { recentArticles } = useBlog()
 @use '~/styles/sidebar' as *;
 
 .recent-posts-container {
-  padding: 1rem 0;
   font-family: $font-pixel;
   user-select: none;
 }
@@ -39,7 +38,7 @@ h2 {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 1em;
+  gap: .85rem;
 }
 
 .recent-item {
@@ -55,15 +54,13 @@ h2 {
   transition: all 0.1s ease;
   
   &:hover {
-    color: $cyberpunk-pink;
-    padding-left: 5px;
-    font-weight: bold;
+    color: $phosphor;
   }
 }
 
 .recent-date {
   font-size: 0.75em;
-  color: $gray-500;
+  color: $muted;
   font-family: $font-mono;
   margin-top: 0.2em;
 }

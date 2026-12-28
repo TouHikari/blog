@@ -21,10 +21,10 @@
 | 布局 | 适用 | 结构 |
 | --- | --- | --- |
 | `default.vue` | 默认（文章页、关于页等） | `AppHeader` → `BlogTitle`（页内标题）→ `.content-prose` 正文区（末尾自动附加 CC BY-SA 4.0 版权 Alert）→ `AppFooter` |
-| `home.vue` | 首页（`definePageMeta({ layout: 'home' })`） | `AppHeader` → `HomeTitle` → 双栏容器（内容 5 : 侧边栏 2）：左侧正文 slot + `BlogList`，右侧 `RecentPosts` / `TagsCloud` / `Links` → `AppFooter` |
+| `home.vue` | 首页（`definePageMeta({ layout: 'home' })`） | `AppHeader` → `HomeTitle` → 左侧首页内容与 `BlogList`，右侧搜索、最近文章、标签云与链接 → `AppFooter`。宽度低于 1024px 时搜索框位于首页内容上方，其余侧栏内容移到文末 |
 | `clean.vue` | 预留 | 空布局，当前未被任何页面使用 |
 
-正文区约定：`.content-prose` 负责两端对齐与 `overflow-wrap: break-word`；`=== Content begins/ends here ===` 伪元素标识由 `default.vue` 提供（hover 变亮黄）。`default` 布局末尾自动附加的 CC BY-SA 4.0 版权 Alert 可通过页面 `definePageMeta({ hideLicense: true })` 隐藏；文章页（`/blog/*`、`/test/*`）的版权条显隐由 `useArticle` 数据驱动——数据（含 payload 缓存命中）就绪后写入 `route.meta.hideLicense`，文章不存在（或生产环境下的草稿）时自动隐藏。watch 必须使用 `flush: 'sync'`：SSR 下非 sync 的 watch 不建立 effect、无法跟随异步数据 resolve，sync 才能保证预渲染 HTML 判定正确；同时避免在导航守卫中查询内容（会触发客户端 WASM SQLite 初始化，拖慢跳转）。
+正文区由 `.content-prose` 控制，最大宽度为 `$reading-width`（52rem），保留两端对齐与 `overflow-wrap: break-word`。`default.vue` 以伪元素标注正文的起止位置。`default` 布局末尾自动附加的 CC BY-SA 4.0 版权 Alert 可通过页面 `definePageMeta({ hideLicense: true })` 隐藏；文章页（`/blog/*`、`/test/*`）的版权条显隐由 `useArticle` 数据驱动——数据（含 payload 缓存命中）就绪后写入 `route.meta.hideLicense`，文章不存在（或生产环境下的草稿）时自动隐藏。watch 必须使用 `flush: 'sync'`：SSR 下非 sync 的 watch 不建立 effect、无法跟随异步数据 resolve，sync 才能保证预渲染 HTML 判定正确；同时避免在导航守卫中查询内容（会触发客户端 WASM SQLite 初始化，拖慢跳转）。
 
 页脚贴底：`default` 与 `home` 布局的根容器均为纵向 flex（`min-height: 100dvh`）且 `main` 占满剩余高度——页面内容不足一屏时页脚保持贴住视口底部。
 

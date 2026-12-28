@@ -1,7 +1,8 @@
-@use './terminal-glow' as *;
+@use './variables' as *;
+@use './font-stacks' as *;
 
 @mixin sidebar-heading($margin-bottom: 1em) {
-  border-bottom: 1px dashed;
+  border-bottom: 1px solid $rule;
   padding-bottom: 0.5em;
   margin-top: 0;
   margin-bottom: $margin-bottom;
@@ -9,6 +10,12 @@
 
 @mixin sidebar-title($margin-bottom: 1em) {
   @include sidebar-heading($margin-bottom);
-  font-size: 1em;
-  @include glow-text-sm-2();
+  font: 600 1rem/1.7 $font-cyber;
+  color: $paper;
+
+  &::before {
+    content: '// ';
+    font-family: $font-mono;
+    color: $phosphor;
+  }
 }

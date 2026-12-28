@@ -1,6 +1,5 @@
 @use './variables' as *;
 @use './font-stacks' as *;
-@use './terminal-glow' as *;
 
 /* 标题样式 */
 h1,
@@ -18,32 +17,27 @@ h3 {
   font-size: 21px;
 }
 
-/* 溢光效果 */
-h1 {
-  @include glow-text-lg-1();
-}
-
-// 小屏下减弱 h1 光晕：大面积 text-shadow 会抬高文字周围背景亮度、拉低对比度并增加渲染成本
-@media (max-width: #{$breakpoint-mobile - 1px}) {
-  h1 {
-    text-shadow: 0 0 6px currentcolor, 0 0 9px currentcolor;
-  }
-}
-
-h2 {
-  @include glow-text-md-1();
-}
-
-h3,
-h4,
-h5,
-h6 {
-  @include glow-text-sm-2();
+h1, h2, h3, h4, h5, h6, strong {
+  color: $paper;
 }
 
 strong {
-  font-weight: 550;
-  @include glow-text-sm-1();
+  font-weight: 600;
+}
+
+.content-prose {
+  line-height: 1.9;
+
+  :is(h2, h3, h4, h5, h6) {
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: .25rem;
+  }
 }
 
 /* 代码样式 */
@@ -79,51 +73,48 @@ code {
 .main-content :not(pre)>code {
   margin: 0;
   padding: 1px 6px;
-  color: $cyberpunk-pink;
-  background: rgba(142, 150, 170, .14);
+  color: $rose;
+  background: rgba($muted, .1);
   font-size: .875em;
   overflow-wrap: break-word;
 }
 
-/* 链接样式 */
-.main-content a {
-  color: $cyberpunk-cyan;
-  text-decoration: none;
+/* 组件负责各自的链接状态，避免覆盖归档、标签与搜索结果的文字色。 */
+:where(.main-content) a {
+  color: $phosphor;
 
   &:hover {
-    color: $cyberpunk-pink;
-    background-color: $cyberpunk-light-yellow;
-    text-shadow: none;
+    color: $rose;
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
 }
 
-/* 内容区域样式 */
 .content-prose {
   max-width: 100%;
 
-  h1>a,
-  h2>a,
-  h3>a,
-  h4>a,
-  h5>a,
-  h6>a {
-    color: white;
+  :is(h1, h2, h3, h4, h5, h6) > a {
+    color: inherit;
 
     &:hover {
-      color: white;
-      background-color: transparent;
-      @include glow-text-lg-1();
+      color: $phosphor;
     }
   }
 }
 
+:where(.content-prose, .blog-excerpt) :where(p, td, blockquote) a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: rgba($phosphor, .5);
+}
+
 /* 标题间距 */
-.main-content h2 {
+:where(.main-content) h2 {
   margin-top: 2em;
   margin-bottom: .8rem;
 }
 
-.main-content h3 {
+:where(.main-content) h3 {
   margin-top: 1.5em;
   margin-bottom: .6rem;
 }
@@ -158,8 +149,7 @@ blockquote {
   backdrop-filter: blur(4px);
   overflow: hidden;
 
-  border-color: $cyberpunk-blue;
-  background: linear-gradient(to right, rgba($cyberpunk-blue, 0.2), rgba($cyberpunk-blue, 0.1) 2%, rgba($cyberpunk-blue, 0.02));
+  background: linear-gradient(to right, rgba($phosphor, .08), rgba($phosphor, .01));
 
   &::before {
     content: '';
@@ -168,8 +158,7 @@ blockquote {
     top: 0;
     bottom: 0;
     width: 3px;
-    background-color: $cyberpunk-cyan;
-    box-shadow: 0 0 10px $cyberpunk-cyan;
+    background-color: $phosphor;
     z-index: 3;
   }
 
@@ -203,10 +192,10 @@ blockquote {
 
   & a,
   .main-content & a {
-    color: $cyberpunk-blue;
+    color: $phosphor;
 
     &:hover {
-      color: $cyberpunk-pink;
+      color: $rose;
     }
   }
 }
@@ -221,7 +210,7 @@ table {
 th,
 td {
   padding: 0.75rem 1rem;
-  border: 1px solid rgba($cyberpunk-pink, 0.2);
+  border: 1px solid $rule;
 }
 
 thead th {
@@ -245,7 +234,7 @@ img {
 /* 文本样式 */
 del {
   text-decoration: line-through;
-  color: gray;
+  color: $muted;
 
   &::before {
     content: '[';

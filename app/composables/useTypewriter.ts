@@ -3,7 +3,7 @@ import { SLOGANS, TYPEWRITER_CONFIG } from '~/utils/constants'
 
 export function useTypewriter() {
   const currentText = ref('')
-  const isCursorVisible = ref(true)
+  let motion: MediaQueryList | undefined
 
   let availableSlogans: string[] = []
   let currentSloganFull = ''
@@ -57,13 +57,26 @@ export function useTypewriter() {
     timeoutId = setTimeout(typeWriter, delay)
   }
 
-  onMounted(() => {
-    refillAvailableSlogans()
-    currentSloganFull = getNextSlogan()
+  function updateMotion() {
+    if (timeoutId) clearTimeout(timeoutId)
+    if (!currentSloganFull) currentSloganFull = getNextSlogan()
+    if (motion?.matches) {
+      currentText.value = currentSloganFull
+      return
+    }
+    charIndex = 0
+    isDeleting = false
     typeWriter()
+  }
+
+  onMounted(() => {
+    motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    motion.addEventListener('change', updateMotion)
+    updateMotion()
   })
 
   onUnmounted(() => {
+    motion?.removeEventListener('change', updateMotion)
     if (timeoutId) clearTimeout(timeoutId)
   })
 

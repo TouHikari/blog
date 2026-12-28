@@ -19,13 +19,14 @@ const { currentText } = useTypewriter()
 .slogan {
   font-family: $font-mono;
   text-align: left;
-  color: $cyberpunk-pink;
+  color: $rose;
+  overflow-wrap: anywhere;
   margin: 0;
   user-select: none;
 }
 
 .brand {
-  color: $cyberpunk-cyan;
+  color: $phosphor;
 }
 
 .at {
@@ -33,32 +34,14 @@ const { currentText } = useTypewriter()
 }
 
 .host {
-  color: $cyberpunk-light-yellow;
+  color: $amber;
 }
 
 .path {
   color: $white;
 }
 
-.slogan-text {
-  // 使用更亮的粉色以满足 WCAG AA 对比度（4.5:1）
-  color: $cyberpunk-light-pink;
-
-  .cursor {
-    animation: blink 1s infinite;
-    color: $cyberpunk-light-pink;
-  }
-}
-
-@keyframes blink {
-  0%,
-  50% {
-    opacity: 1;
-  }
-
-  51%,
-  100% {
-    opacity: 0;
-  }
+.cursor {
+  animation: blink 1s infinite;
 }
 </style>

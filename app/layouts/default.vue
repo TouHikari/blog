@@ -32,7 +32,6 @@ const showLicense = computed(() => route.meta.hideLicense !== true)
 <style scoped lang="scss">
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
-@use 'sass:string';
 
 .container {
   margin: 0 auto;
@@ -43,8 +42,12 @@ const showLicense = computed(() => route.meta.hideLicense !== true)
 }
 
 .main-content {
-  padding-top: 1.5em;
   flex: 1;
+  padding-top: $header-height;
+
+  @media (max-width: #{$breakpoint-mobile - 1px}) {
+    padding-top: $header-height-mobile;
+  }
 }
 
 .inner {
@@ -52,50 +55,30 @@ const showLicense = computed(() => route.meta.hideLicense !== true)
 }
 
 .content-container {
-  margin-top: 1em;
-  padding: 2em 0;
-  background: linear-gradient(to bottom, $bg-tertiary, $bg-primary string.unquote("min(100%, 100vh)"));
+  border-top: 1px solid $rule;
+  padding: 2rem 0;
   position: relative;
 
+  &::before, &::after {
+    display: block;
+    text-align: center;
+    font: .78rem $font-mono;
+    color: $muted;
+  }
+
   &::before {
-    content: "=== Content begins here ===";
-    font-feature-settings: "liga" 1, "calt" 1;
-    position: absolute;
-    top: 1.5em;
-    left: 0;
-    width: 100%;
-    text-align: center;
-    font-family: $font-mono;
-    font-size: 14px;
-    color: gray;
-    transition: color 0.1s;
-    z-index: 10;
-    cursor: default;
+    content: '=== Content begins here ===';
   }
-  
+
   &::after {
-    content: "=== Content ends here ===";
-    font-feature-settings: "liga" 1, "calt" 1;
-    position: absolute;
-    bottom: 1.5em;
-    left: 0;
-    width: 100%;
-    text-align: center;
-    font-family: $font-mono;
-    font-size: 14px;
-    color: gray;
-    transition: color 0.1s;
-    z-index: 10;
-    cursor: default;
-  }
-  
-  &:hover::before,
-  &:hover::after {
-    color: $cyberpunk-light-yellow;
+    content: '=== Content ends here ===';
   }
 }
 
 .content-prose {
+  width: 100%;
+  max-width: $reading-width;
+  margin-inline: auto;
   padding: 1em 0 2em 0;
   text-align: justify;
   text-justify: inter-ideograph;

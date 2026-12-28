@@ -29,7 +29,6 @@ const { tags } = useBlog()
 @use '~/styles/sidebar' as *;
 
 .tags-cloud-container {
-  padding: 1rem 0 0 0;
   font-family: $font-pixel;
   user-select: none;
 }
@@ -41,8 +40,7 @@ h2 {
 .tags-cloud {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.8em;
+  gap: .45rem .85rem;
   align-items: center;
   padding: 1em 0;
   // 强制 GPU 加速，避免父容器层级变化影响子元素

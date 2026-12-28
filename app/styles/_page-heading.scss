@@ -1,0 +1,95 @@
+@use './variables' as *;
+@use './font-stacks' as *;
+
+@mixin page-heading {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding-block: 1.95rem 1.05rem;
+
+  &::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    inset: 0 0 0 auto;
+    width: 49%;
+    background: linear-gradient(96deg, transparent 9%, rgba($phosphor, .38) 38%, $phosphor 53%, $paper 61%, $amber 69%, rgba($rose, .85) 79%, transparent 96%);
+    mask: url('~/assets/signal.svg') center right / 100% auto no-repeat;
+  }
+
+  .title {
+    font: 700 clamp(1.5rem, 2.15vw, 2rem)/1.33 $font-cyber;
+    color: $paper;
+    margin: 0;
+    text-wrap: balance;
+    max-width: 66%;
+    overflow-wrap: anywhere;
+    text-shadow: 0 0 16px rgba($phosphor, .11);
+  }
+
+  .slogan-container {
+    display: flex;
+    gap: .65em;
+    margin-top: .8rem;
+    min-height: 3.2em;
+    max-width: 62%;
+    font-size: .875rem;
+    line-height: 1.6;
+    align-items: baseline;
+  }
+
+  .heart-icon {
+    align-self: flex-start;
+    margin-top: .25em;
+    flex: none;
+    color: $rose;
+    font-size: 1.1em;
+    animation: heartbeat 2.4s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    50% { opacity: .48; }
+  }
+
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
+    padding-block: 1.3rem .7rem;
+
+    &::before {
+      width: 42%;
+      opacity: .4;
+    }
+
+    .title {
+      max-width: 80%;
+    }
+
+    .slogan-container {
+      max-width: 100%;
+    }
+  }
+
+  @media (max-width: #{$breakpoint-mobile - 1px}) {
+    &::before {
+      width: min(74%, 22rem);
+      opacity: .23;
+      mask-size: 100% 100%;
+    }
+
+    .title {
+      max-width: 100%;
+      font-size: clamp(1.25rem, 5.6vw, 1.5rem);
+    }
+
+    .slogan-container {
+      font-size: .75rem;
+      min-height: 4.8em;
+    }
+  }
+
+  @media (max-width: 370px) {
+    .slogan-container {
+      min-height: 6.4em;
+    }
+  }
+}

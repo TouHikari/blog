@@ -23,11 +23,12 @@
 | --- | --- |
 | `_variables.scss` | 全部设计令牌：颜色、间距、字体尺寸/行高/字重、布局、断点、动画、网格与扫描线参数 |
 | `_font-stacks.scss` | 五类组合字体栈等纯 SCSS 变量（零 CSS 输出），供组件 `@use` |
-| `_sidebar.scss` | 侧边栏组件共用 mixin（`sidebar-heading` 标题样式：虚线底边 + 统一间距），零 CSS 输出 |
+| `_sidebar.scss` | 侧栏标题共用的字号、前缀、边线与间距 |
+| `_page-heading.scss` | 首页和内页的标题区、标语与心跳图标。静态曲面由伪元素加载 `app/assets/signal.svg`，移除伪元素不会改变页面尺寸 |
 | `_fonts.scss` | 字体 CSS 唯一注入点：`@fontsource` 导入与本地 `@font-face`（Orbitron 自托管、FZG_CN），仅被 `main.scss` 引用 |
 | `_maple-mono-cn.scss` | Maple Mono CN 的 239 条 `@font-face` 分片声明（自托管 `public/fonts/maple-mono-cn/`，Git LFS），仅被 `main.scss` 引用 |
 | `_alimama-shuheiti.scss` | AlimamaShuHeiTi 的 34 条 `@font-face` 分片声明（自托管 `public/fonts/alimama-shuheiti/`，Git LFS），仅被 `main.scss` 引用 |
-| `_content.scss` | Markdown 正文排版：标题辉光、代码、行内代码、链接、列表、引用、表格、图片、文本样式 |
+| `_content.scss` | Markdown 标题层级、代码、链接、列表、引用、公式、表格与图片 |
 | `terminal-glow.scss` | 发光/闪烁 mixin（`glow-text-*` / `flicker-effect`），零 CSS 输出 |
 | `_scanlines.scss` | 全屏扫描线（`body::before`）与全局关键帧（`flicker`、`blink`） |
 | `main.scss` | 全局基础：`html/body`、选区、链接、复选框、`.inner` 容器宽度阶梯与多断点适配 |
@@ -40,6 +41,8 @@
 - **断点**：`$breakpoint-mobile` 768px / `tablet` 1024px / `desktop` 1200px / `desktop-lg` 1400px；`.inner` 容器宽度阶梯为 720 / 920 / 1000 / 1200px。
 - **过渡**：`$transition-fast` 0.15s / `normal` 0.25s / `slow` 0.35s。
 
+阅读区域采用 `$screen` 和 `$panel` 作为底色，`$paper`、`$ink`、`$muted` 分别用于标题、正文和辅助信息。链接、时间和标签前缀分别用 `$phosphor`、`$amber`、`$rose`。图表与代码块继续沿用原有信号色。
+
 完整变量清单与复用规范见 `.qoder/skills/touhikari-blog-dev/references/style-tokens.md`。
 
 ## 4. 字体系统
@@ -50,8 +53,8 @@
 | --- | --- |
 | `$font-sans` | 正文 |
 | `$font-mono` | 代码、导航、状态栏（JetBrains Mono + Maple Mono CN 自托管） |
-| `$font-cyber` | 标题、页脚、侧边栏（Orbitron 自托管 + AlimamaShuHeiTi） |
-| `$font-pixel` | 侧边栏小标题（Fusion Pixel + FZG_CN） |
+| `$font-cyber` | 页头、文章和侧栏标题（Orbitron 自托管 + AlimamaShuHeiTi） |
+| `$font-pixel` | 部分侧栏容器（Fusion Pixel + FZG_CN） |
 | `$font-serif` | 衬线场景 |
 
 新增字体的步骤：引入字体文件（`@fontsource/*` 或 `public/fonts/`）→ 在 `_fonts.scss` 声明 `@font-face`/导入（CSS 层）→ 在 `_font-stacks.scss` 更新对应组合栈（变量层）。

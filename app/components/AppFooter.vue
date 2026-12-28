@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { SITE_BIRTHDAY } from "#imports";
 
 const siteRuntimeDisplay = ref<string>("");
@@ -99,7 +99,7 @@ onUnmounted(() => {
             width="16"
             height="16"
             style="display: inline-block"
-          />
+          >
           Nuxt 4 </a
         >.
       </div>
@@ -144,13 +144,15 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   text-align: center;
-  font-family: $font-cyber;
-  margin: 30px 0 30px 0;
+  font: .875rem/1.8 $font-mono;
+  border-top: 1px solid $rule;
+  padding: 1.5rem 1rem 2rem;
+  margin-top: 1.5rem;
   user-select: none;
 }
 
 .greetings {
-  color: $cyberpunk-light-yellow;
+  color: $amber;
   cursor: default;
   position: relative;
   z-index: 0;
@@ -203,7 +205,7 @@ onUnmounted(() => {
 
 #site-runtime-display {
   font-family: $font-mono;
-  color: $cyberpunk-light-yellow;
+  color: $amber;
   position: relative;
   background: transparent;
   overflow: hidden;
@@ -263,6 +265,7 @@ onUnmounted(() => {
   }
 
   .runtime {
+    color: $phosphor;
     white-space: nowrap;
   }
 }

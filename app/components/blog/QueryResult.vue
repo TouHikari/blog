@@ -28,7 +28,7 @@ defineProps<{
 
 // 终端输出块：左侧荧光竖条（呼应 Alert 风格）
 .query-result {
-  border-left: 2px solid $cyberpunk-cyan;
+  border-left: 2px solid rgba($phosphor, .55);
   padding-left: 1em;
   margin: 0.25em 0 0.5em 0.5em;
 
@@ -44,25 +44,26 @@ defineProps<{
   gap: 0.5em;
   font-family: $font-mono;
   font-size: 0.9em;
-  color: $white;
+  color: $paper;
   padding-bottom: 0.75em;
-  border-bottom: 1px dashed $gray-700;
+  border-bottom: 1px solid $rule;
   user-select: none;
 
   .prompt {
-    color: $cyberpunk-light-yellow;
+    color: $amber;
   }
 
   .query-label {
-    color: $cyberpunk-light-green;
+    color: $phosphor;
   }
 
   .query-value {
-    color: $text-primary;
+    overflow-wrap: anywhere;
+    color: $paper;
   }
 
   .query-count {
-    color: $gray-500;
+    color: $muted;
   }
 }
 

@@ -84,6 +84,18 @@ $neon-pink-border: rgba(255, 90, 199, 0.3);
 $text-primary: #e7fffa;
 $text-secondary: #e6fff9;
 $text-muted: #a7ffef;
+
+// 阅读界面独立于图表、代码高亮和错误状态的信号色。
+$paper: #edf2ee;
+$ink: #c0cbcf;
+$muted: #93a3af;
+$phosphor: #74e2cd;
+$amber: #f3c386;
+$rose: #ff8d9e;
+$screen: #0c1014;
+$panel: #11171c;
+$rule: rgba(#adcfda, .16);
+$reading-width: 52rem;
 $text-selection-bg: $cyberpunk-light-yellow;
 
 // 边框颜色

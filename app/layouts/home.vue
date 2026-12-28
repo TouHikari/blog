@@ -11,24 +11,24 @@
       </div>
       <div class="page-container">
         <div class="inner">
+          <HomeSearch class="page-search" />
           <div class="page-content">
             <div class="page-home-slot">
               <slot />
             </div>
             <div class="page-blog">
+              <div class="feed-heading">
+                <h2>文章列表</h2>
+                <NuxtLink to="/blog">全部归档 →</NuxtLink>
+              </div>
               <BlogList />
             </div>
           </div>
-          <div class="page-sidebar">
-            <HomeSearch />
-            <hr>
+          <aside class="page-sidebar">
             <HomeRecentPosts />
-            <hr>
             <HomeTagsCloud />
-            <hr>
             <HomeLinks />
-            <hr>
-          </div>
+          </aside>
         </div>
       </div>
     </main>
@@ -39,7 +39,6 @@
 <style scoped lang="scss">
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
-@use 'sass:string';
 
 .container {
   margin: 0 auto;
@@ -50,7 +49,7 @@
 }
 
 .main-content {
-  padding-top: 1.5em;
+  padding-top: $header-height;
   flex: 1;
 }
 
@@ -59,55 +58,104 @@
   gap: 20px;
 }
 
-.page-home-slot {
-  text-align: center;
-  margin-top: 0;
-  font-family: $font-cyber;
+.page-container {
+  border-top: 1px solid $rule;
+  padding-block: 1.5rem;
+  overflow-wrap: break-word;
 
-  :deep(h1) {
-    margin-top: 0 !important;
-    margin-bottom: 0.3em !important;
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
   }
+}
+
+.page-search {
+  grid-column: 2;
+}
+
+.page-content {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.page-sidebar {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.page-home-slot {
+  font-size: .95rem;
 
   :deep(p) {
-    margin-top: 0;
+    margin: .3em 0;
+  }
+
+  :deep(strong) {
+    font: 700 1rem/1.5 $font-mono;
+  }
+
+  :deep(em) {
+    font: .875rem $font-mono;
+    color: $muted;
   }
 }
 
-.page-blog {
-  margin-top: 3em;
-}
-
-.page-container {
+.feed-heading {
+  margin-top: 1.9rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid $rule;
   display: flex;
-  flex-direction: row;
+  align-items: baseline;
   justify-content: space-between;
-  margin-top: 1em;
-  padding: 2em 0;
-  overflow-wrap: break-word;
-  background: linear-gradient(to bottom, $bg-tertiary, $bg-primary string.unquote("min(100%, 100vh)"));
 
-  .page-content {
-    flex: 5;
-    min-width: 0;
+  h2 {
+    margin: 0;
+    font: 600 1rem/1.7 $font-cyber;
+
+    &::before {
+      content: '// ';
+      color: $phosphor;
+      font-family: $font-mono;
+    }
   }
 
-  .page-sidebar {
-    font-family: $font-cyber;
-    flex: 2;
-    min-width: 0;
+  a {
+    font: .875rem $font-mono;
+    color: $muted;
+
+    &:hover {
+      color: $phosphor;
+    }
+  }
+}
+
+@media (max-width: #{$breakpoint-tablet - 1px}) {
+  .page-container {
+    padding-block: 1rem;
+
+    .inner {
+      display: flex;
+      gap: 1rem;
+    }
+  }
+
+  .page-search :deep(h2) {
+    display: none;
   }
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
-  .page-home-slot {
-    text-align: start;
+  .main-content {
+    padding-top: $header-height-mobile;
   }
-}
 
-@media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
-  .page-home-slot {
-    text-align: start;
+  .feed-heading {
+    margin-top: .9rem;
   }
 }
 </style>

@@ -23,8 +23,11 @@ const metaEmpty = computed(() => !shownResults.value.length && indexStatus.value
     <h2 data-lock-marked>搜索</h2>
     <div class="search-box">
       <span class="prompt" aria-hidden="true">&gt;</span>
-      <input v-model="query" type="search" class="search-input" placeholder="输入关键词..." aria-label="搜索文章"
-        @focus="loadIndex" @keydown.esc="query = ''">
+      <input
+        v-model="query" type="search" class="search-input"
+        placeholder="搜索文章、标签和正文…" aria-label="搜索文章"
+        @focus="loadIndex" @keydown.esc="query = ''"
+      >
     </div>
     <UiCollapse :open="hasQuery">
       <p class="search-meta" :class="{ empty: metaEmpty }" aria-live="polite">
@@ -36,8 +39,10 @@ const metaEmpty = computed(() => !shownResults.value.length && indexStatus.value
       </p>
       <div v-if="shownResults.length" class="search-results-scroll">
         <ul class="search-results">
-          <li v-for="result in shownResults" :key="result.article.path" data-lock-marked data-lock-bg="#FF408020"
-            data-lock-border="1px solid #FF408040">
+          <li
+            v-for="result in shownResults" :key="result.article.path"
+            data-lock-marked data-lock-bg="#FF408020" data-lock-border="1px solid #FF408040"
+          >
             <NuxtLink :to="result.article.path" class="result-link">
               <template v-for="(segment, index) in highlightSegments(result.article.title, shownKeyword)" :key="index">
                 <mark v-if="segment.hit">{{ segment.text }}</mark><template v-else>{{ segment.text }}</template>
@@ -62,7 +67,6 @@ const metaEmpty = computed(() => !shownResults.value.length && indexStatus.value
 @use '~/styles/sidebar' as *;
 
 .search-container {
-  padding: 1rem 0 0 0;
   font-family: $font-pixel;
 }
 
@@ -75,18 +79,17 @@ h2 {
   align-items: center;
   gap: 0.5em;
   padding: 0.4em 0.6em;
-  margin: 16px 0;
-  border: 1px solid $cyberpunk-blue;
-  background-color: rgba($bg-secondary, 0.8);
+  border: 1px solid rgba($muted, .4);
+  background: $panel;
   transition: border-color 0.1s, box-shadow 0.1s;
 
   &:focus-within {
-    border-color: $cyberpunk-cyan;
-    box-shadow: 0 0 8px rgba($cyberpunk-cyan, 0.4);
+    border-color: $phosphor;
+    box-shadow: 0 0 0 2px rgba($phosphor, .15);
   }
 
   .prompt {
-    color: $cyberpunk-light-yellow;
+    color: $amber;
     font-family: $font-mono;
     user-select: none;
   }
@@ -100,10 +103,14 @@ h2 {
   background: transparent;
   color: $text-primary;
   font-family: $font-mono;
-  font-size: 0.9em;
+  font-size: .875rem;
+
+  @media (max-width: #{$breakpoint-mobile - 1px}) {
+    font-size: 1rem;
+  }
 
   &::placeholder {
-    color: $gray-500;
+    color: $muted;
   }
 }
 
@@ -154,8 +161,8 @@ h2 {
 }
 
 mark {
-  background-color: $cyberpunk-blue;
-  color: $cyberpunk-light-yellow;
+  background-color: $amber;
+  color: $screen;
   padding: 0 1px;
 }
 
@@ -176,9 +183,7 @@ mark {
   transition: all 0.1s ease;
 
   &:hover {
-    color: $cyberpunk-pink;
-    padding-left: 5px;
-    font-weight: bold;
+    color: $phosphor;
   }
 }
 

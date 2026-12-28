@@ -53,16 +53,16 @@
 
 | 组件 | 职责 |
 | --- | --- |
-| `AppHeader.vue` | 固定顶栏：`[TouHikari@localhost ~]$` 品牌、Archives/Categories/Tags/About 导航；滚动超过 100px 后半透明（hover 恢复）；移动端汉堡菜单（`menu-expand` Transition） |
+| `AppHeader.vue` | 固定顶栏：`[TouHikari@localhost ~]$` 品牌、Archives/Categories/Tags/About 导航；滚动超过 100px 后加阴影；移动端汉堡菜单（`menu-expand` Transition） |
 | `AppFooter.vue` | 页脚：欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 渲染防水合不一致）、备案号；整块为 Lock Marked 容器 |
-| `TypewriterSlogan.client.vue` | 打字机标语（client-only）；随机选取 `SLOGANS` 且一轮内不重复，配置见 `app/utils/constants.ts` |
+| `TypewriterSlogan.client.vue` | 打字机标语（client-only）；随机选取 `SLOGANS` 且一轮内不重复，偏好减少动态效果时只显示静态标语，配置见 `app/utils/constants.ts` |
 | `ArticlePage.vue` | 文章页共用渲染容器：`blog/[...slug]` 与 `test/[...slug]` 两个页面统一使用（`collection` prop 区分数据源，默认 `blog`），承载 `useArticle` + description Alert + `ContentRenderer` 与 `Loading...` / `Article not found!` 两态 |
 
 ## 3. blog/
 
 | 组件 | 职责 |
 | --- | --- |
-| `Title.vue` | default 布局的文章页标题：打字机逐字渲染 + 光标闪烁 + 心跳图标 + 标语；消费 `usePageTitle` 的全局标题；通过临时渲染完整文本计算 `min-height` 避免布局跳动 |
+| `Title.vue` | default 布局的文章页标题：打字机逐字渲染 + 光标闪烁 + 心跳图标 + 标语；消费 `usePageTitle` 的全局标题；完整标题与逐字显示的标题共用网格预留行高，偏好减少动态效果时直接显示全文 |
 | `List.vue` | 文章列表（标题 / 日期 / 摘要 / 标签）；数据来自 `useBlog`，可选 prop `articles` 传入筛选结果（标签/分类展开区复用）；摘要区两端对齐；每个条目为 Lock Marked 容器 |
 | `QueryResult.vue` | 查询结果单元：终端风查询头（`label` / `term` / 条目数）+ `BlogList`，左侧荧光竖条；供 `/tags`、`/categories` 就地展开使用 |
 
@@ -81,7 +81,7 @@
 | 组件 | 职责 |
 | --- | --- |
 | `Button.vue` | 基础按钮：`type: 'navbar-brand' \| 'nav'`，仅负责外观（导航中与 `NuxtLink` 组合使用） |
-| `Tag.vue` | 标签样式：`to` 可选（有则渲染为 `NuxtLink`）；`clickable` 渲染为 `<button>` 并透传 `click`；`active` 为选中点亮态；hover 青→亮黄扫描线动效 |
+| `Tag.vue` | 标签样式：`to` 可选（有则渲染为 `NuxtLink`）；`clickable` 渲染为 `<button>` 并透传 `click`；`active` 表示选中状态。文章列表与侧栏的标签均可跳到筛选页，标签页的选中状态随地址栏同步 |
 | `Collapse.vue` | 折叠容器：ResizeObserver 持续测量内容高度，高度过渡始终跟随实际内容（字体加载等引起的晚到高度变化也会被平滑吸收）；展开 0.3s / 收起 0.2s 不对称节奏；`contentKey` 变化时内容重建淡入；展开过渡完成时派发 `expanded` 事件（供调用方在动画结束后执行滚动等依赖最终布局的动作）；闭合时内容保留（随高度收缩）并通过 `inert` 禁用交互 |
 
 ## 6. Lock Marked 集成点

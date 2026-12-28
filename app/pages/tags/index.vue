@@ -29,20 +29,15 @@ const selectedArticles = computed(() =>
 let expandPending = false
 
 const toggleTag = (name: string) => {
-  const isSelecting = selectedTag.value !== name
-  selectedTag.value = isSelecting ? name : null
-  if (isSelecting) {
-    lastSelectedTag.value = name
-    expandPending = true
-  } else {
-    expandPending = false
-  }
+  const tag = selectedTag.value === name ? undefined : name
+  expandPending = !!tag
+  return navigateTo({ path: route.path, query: { ...route.query, tag } })
 }
 
 const onExpanded = () => {
   if (!expandPending) return
   expandPending = false
-  resultRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  resultRef.value?.scrollIntoView({ block: 'start' })
 }
 </script>
 
@@ -53,10 +48,15 @@ const onExpanded = () => {
       <span>{{ tags.length }} tags indexed</span>
     </div>
 
-    <div v-if="tags.length" class="tags-cloud" data-lock-container data-lock-marked data-lock-bg="#FF408020"
-      data-lock-border="1px solid #FF408040">
-      <UiTag v-for="tag in tags" :key="tag.name" clickable :active="selectedTag === tag.name" class="cloud-tag"
-        @click="toggleTag(tag.name)">
+    <div
+      v-if="tags.length" class="tags-cloud" data-lock-container data-lock-marked
+      data-lock-bg="#FF408020" data-lock-border="1px solid #FF408040"
+    >
+      <UiTag
+        v-for="tag in tags" :key="tag.name" clickable class="cloud-tag"
+        :active="selectedTag === tag.name" :aria-pressed="selectedTag === tag.name"
+        @click="toggleTag(tag.name)"
+      >
         <span class="tag-name">{{ tag.name }}</span><span class="tag-count">×{{ tag.count }}</span>
       </UiTag>
     </div>
@@ -64,8 +64,10 @@ const onExpanded = () => {
 
     <div ref="resultRef" class="result-anchor">
       <UiCollapse :open="!!selectedTag" :content-key="lastSelectedTag ?? undefined" @expanded="onExpanded">
-        <BlogQueryResult v-if="lastSelectedTag" label="TAG_QUERY" :term="lastSelectedTag"
-          :articles="selectedArticles" />
+        <BlogQueryResult
+          v-if="lastSelectedTag" label="TAG_QUERY" :term="lastSelectedTag"
+          :articles="selectedArticles"
+        />
       </UiCollapse>
     </div>
   </div>
@@ -78,13 +80,13 @@ const onExpanded = () => {
 .tags-stats {
   font-family: $font-mono;
   font-size: 0.9em;
-  color: $white;
+  color: $ink;
   padding-bottom: 1em;
-  border-bottom: 1px dashed $gray-700;
+  border-bottom: 1px solid $rule;
   user-select: none;
 
   .prompt {
-    color: $cyberpunk-light-yellow;
+    color: $amber;
     margin-right: 0.5em;
   }
 }
@@ -92,22 +94,21 @@ const onExpanded = () => {
 .tags-cloud {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 1rem;
+  gap: .75rem 1.35rem;
   padding: 1.5em 0;
-  font-size: 1.6em; // 放大 UiTag 的 0.75em 基准字号，全页展示比侧边栏更饱满
 }
 
 .tags-cloud .cloud-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
+  gap: .2em;
+  font-size: 1rem;
+  min-height: 32px;
 
   .tag-count {
     font-size: 0.8em;
-    opacity: 0.75;
-    color: $cyberpunk-light-yellow;
+    color: $amber;
   }
 }
 
@@ -118,8 +119,4 @@ const onExpanded = () => {
   font-family: $font-mono;
 }
 
-// 滚动落点：避开固定头部
-.result-anchor {
-  scroll-margin-top: 5rem;
-}
 </style>

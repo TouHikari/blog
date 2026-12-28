@@ -59,13 +59,13 @@ const toggleCategory = (name: string) => {
 .categories-stats {
   font-family: $font-mono;
   font-size: 0.9em;
-  color: $white;
+  color: $ink;
   padding-bottom: 1em;
-  border-bottom: 1px dashed $gray-700;
+  border-bottom: 1px solid $rule;
   user-select: none;
 
   .prompt {
-    color: $cyberpunk-light-yellow;
+    color: $amber;
     margin-right: 0.5em;
   }
 }
@@ -93,38 +93,32 @@ const toggleCategory = (name: string) => {
   text-align: left;
   cursor: pointer;
 
-  &:focus-visible {
-    outline: 1px dashed $cyberpunk-cyan;
-    outline-offset: 2px;
-  }
-
-  &:hover,
-  &.expanded {
-    .category-name {
-      color: $cyberpunk-light-yellow;
+  &:hover, &.expanded {
+    .category-name,
+    .category-name::before {
+      color: $phosphor;
     }
 
     .category-count {
-      color: $cyberpunk-cyan;
+      color: $amber;
     }
   }
 
-  &.expanded {
-    .category-name::before {
-      color: $cyberpunk-cyan;
-    }
+  &.expanded .category-name::before {
+    content: '− ';
   }
 }
 
 .category-name {
   font-family: $font-mono;
   font-size: 1.05em;
-  color: $text-primary;
+  color: $paper;
+  overflow-wrap: anywhere;
   transition: color 0.1s ease;
 
   &::before {
     content: '> ';
-    color: $gray-700;
+    color: $muted;
     transition: color 0.1s ease;
   }
 }
@@ -132,7 +126,8 @@ const toggleCategory = (name: string) => {
 .category-count {
   font-family: $font-mono;
   font-size: 0.85em;
-  color: $gray-500;
+  color: $muted;
+  flex: none;
   margin-left: auto;
   user-select: none;
   transition: color 0.1s ease;

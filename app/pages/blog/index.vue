@@ -90,19 +90,19 @@ const lastUpdated = computed(() => {
 .archive-stats {
   font-family: $font-mono;
   font-size: 0.9em;
-  color: $white;
+  color: $ink;
   padding-bottom: 1em;
-  border-bottom: 1px dashed $gray-700;
+  border-bottom: 1px solid $rule;
   user-select: none;
 
   .prompt {
-    color: $cyberpunk-light-yellow;
+    color: $amber;
     margin-right: 0.5em;
   }
 
   .divider {
     margin: 0 0.5em;
-    color: $cyberpunk-cyan;
+    color: $phosphor;
   }
 }
 
@@ -112,8 +112,8 @@ const lastUpdated = computed(() => {
 
 .year-title {
   font-family: $font-cyber;
-  font-size: 1.6em;
-  color: $white;
+  font-size: 1.45rem;
+  color: $paper;
   margin: 0 0 0.5em 0;
 }
 
@@ -121,15 +121,13 @@ const lastUpdated = computed(() => {
   font-family: $font-mono;
   font-size: 0.85em;
   font-weight: normal;
-  color: $gray-500;
+  color: $muted;
   letter-spacing: $letter-spacing-wider;
-  text-shadow: none;
-  animation: none;
   margin: 1em 0 0.4em 0;
 
   &::before {
     content: '// ';
-    color: $gray-700;
+    color: $phosphor;
   }
 }
 
@@ -147,32 +145,25 @@ const lastUpdated = computed(() => {
   display: flex;
   gap: 1em;
   align-items: baseline;
-  padding: 0.2em 0.4em;
-  transition: all ease 0.3s;
+  padding: .32em 0;
+  text-align: start;
 
-  &:hover {
-    .entry-title {
-      color: $cyberpunk-pink;
-    }
-
-    .entry-date {
-      color: $cyberpunk-pink;
-    }
+  &:hover .entry-title {
+    color: $phosphor;
   }
 }
 
 .entry-date {
   font-family: $font-mono;
   font-size: 0.85em;
-  color: $cyberpunk-light-yellow;
-  opacity: 0.85;
+  color: $amber;
   flex-shrink: 0; // 永不压缩，窄屏只压缩右侧标题
   white-space: nowrap;
   transition: color 0.1s ease;
 }
 
 .entry-title {
-  color: $text-primary;
+  color: $paper;
   font-size: 0.95em;
   flex: 1;
   min-width: 0;
