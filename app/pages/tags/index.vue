@@ -5,7 +5,7 @@ definePageMeta({
   hideLicense: true
 })
 
-useSeoMeta({ title: '标签索引' })
+usePageSeo('标签索引', '在 TouHikari 的博客中查找标签，沿着同一技术、工具或话题阅读相关的文章。')
 const catalog = useCatalog('tag')
 </script>
 

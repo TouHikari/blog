@@ -1,5 +1,7 @@
 import type { Article } from '~/types'
 import { toIsoDate } from '~/utils/date'
+import { normalizeRoutePath } from '~/utils/routePath'
+import { articleSummary } from '#shared/utils/articleSummary'
 
 // 文章可见性规则（生产环境下草稿视为不存在）的唯一定义，避免多处判断漂移
 const queryVisibleArticle = async (collection: 'blog' | 'test', path: string): Promise<Article | null> => {
@@ -16,7 +18,7 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
   const route = useRoute()
   const { setTitle } = usePageTitle()
   const app = useNuxtApp()
-  const path = route.path
+  const path = normalizeRoutePath(route.path)
   const { public: { siteUrl } } = useRuntimeConfig()
 
   const { data: article, error, status } = useAsyncData(path, async () => {
@@ -24,7 +26,7 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
     if (!slug) return null
     
     try {
-      return await queryVisibleArticle(collection, `/${collection}/${slug}`)
+      return await queryVisibleArticle(collection, normalizeRoutePath(`/${collection}/${slug}`))
     } catch (e) {
       console.error('Error in queryCollection:', e)
       throw e
@@ -32,7 +34,7 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
   })
 
   const title = computed(() => article.value?.title || 'Blog Article')
-  const description = computed(() => article.value?.description || article.value?.title || undefined)
+  const description = computed(() => article.value ? articleSummary(article.value) : undefined)
   useSeoMeta({
     title,
     description,
@@ -55,11 +57,11 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
             headline: value.title,
-            description: value.description,
+            description: description.value,
             datePublished: toIsoDate(value.date),
             author: { '@type': 'Person', name: 'TouHikari', url: siteUrl },
-            mainEntityOfPage: `${siteUrl}${route.path}`
-          })
+            mainEntityOfPage: `${siteUrl}${value.path}`
+          }).replace(/</g, '\\u003c')
         }
       ]
     }
@@ -77,7 +79,7 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
   }, { immediate: true, flush: 'sync' })
 
   watch(status, (state) => {
-    if (route.path !== path) return
+    if (normalizeRoutePath(route.path) !== path) return
     if (state === 'error' || (state === 'success' && !article.value)) {
       const statusCode = state === 'error' ? 500 : 404
       app.runWithContext(() => showError({ statusCode, fatal: true }))

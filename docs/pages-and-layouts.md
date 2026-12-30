@@ -49,7 +49,8 @@
 
 - `nuxt.config.ts` 的 `app.head` 提供语言、默认标题、描述、关键词、Open Graph、Twitter Card 和站点 JSON-LD。RSS 链接声明本身不会生成订阅源。
 - `app.vue` 在运行时注册 `titleTemplate`。canonical 和 `og:url` 使用 `runtimeConfig.public.siteUrl` 与当前路径，排除查询、锚点和尾斜线。栏目筛选结果共用对应索引页的规范地址。
-- 首页读取 Markdown 的标题和描述。关于页标题为“关于我”，可读取 Markdown 描述。三个索引页设置各自的标题。`useArticle` 响应式更新标题、描述和分享信息，有内容的博客页还输出 `BlogPosting`。测试页、草稿及缺失文章使用 `noindex`。
+- `usePageSeo` 将首页、关于页和三个索引页各自的标题与描述同步到分享卡片。首页读取 Markdown 标题和描述，关于页优先使用 Markdown 描述。`useArticle` 响应式更新文章元数据，博客页还输出 `BlogPosting`。测试页、草稿及缺失文章使用 `noindex`。
+- 导航、栏目标题、文章缓存和正文定位用 `normalizeRoutePath` 比较路径。尾斜杠不影响匹配，浏览器地址、查询参数和锚点原样保留。
 
 ## 5. 预加载（plugins/prefetch.client.ts）
 

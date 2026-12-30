@@ -7,7 +7,7 @@ definePageMeta({
   hideLicense: true
 })
 
-useSeoMeta({ title: '文章归档' })
+usePageSeo('文章归档', '按年份和月份浏览 TouHikari 的全部公开文章，回看技术探索、项目实践和个人随笔。')
 const catalog = useCatalog('year')
 const years = computed(() => {
   const groups = catalog.groups.year.filter(row => !catalog.selected || row.name === catalog.term)

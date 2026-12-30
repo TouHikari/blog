@@ -6,7 +6,7 @@ definePageMeta({
   hideLicense: true
 })
 
-useSeoMeta({ title: '文章分类' })
+usePageSeo('文章分类', '按主题浏览 TouHikari 的文章，查看各分类的文章数量、最近更新和文章摘要。')
 const catalog = useCatalog('category')
 const categories = computed(() => {
   const data = catalog.groups.category.map(({ name, posts }, index) => ({

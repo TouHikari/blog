@@ -18,10 +18,10 @@ const { data: home } = await useAsyncData('home-content', async () => {
   return await queryCollection('content').path('/').first()
 })
 
-useSeoMeta({
-  title: home.value?.title || '[TouHikari@localhost ~]$',
-  description: home.value?.description || '欢迎来到 TouHikari 的个人数字空间'
-})
+usePageSeo(
+  home.value?.title || '[TouHikari@localhost ~]$',
+  () => home.value?.description || '欢迎来到 TouHikari 的个人数字空间'
+)
 </script>
 
 <template>

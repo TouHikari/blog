@@ -41,6 +41,7 @@
 | `useArticle` 详情 | 生产环境将草稿视为不存在，进入 404 流程，隐藏许可条 |
 | 全文检索 | 开发模式索引含 blog 草稿，生产模式按可见路径过滤 |
 | 站点地图 | 只列出固定页面与非草稿 blog 文章，不含 test、筛选和搜索临时地址 |
+| RSS | 只收录非草稿 blog 文章，以文章规范地址作为永久标识，按发表时间倒序排列 |
 | `content` 集合（首页/关于） | 不参与草稿过滤 |
 
 > **数据层说明**　项目刻意保留 Nuxt Content 客户端 SQLite 快照中的草稿数据。即使列表、详情、公开搜索索引与站点地图都已过滤，`__nuxt_content/<collection>/sql_dump.txt` 仍可能包含草稿原文。不要在草稿中保存需要保密的内容。
@@ -87,7 +88,8 @@
 
 ## 6. SEO
 
-- `nuxt.config.ts` 的 `app.head` 提供站名、默认描述、分享图片、Person 结构化数据等。配置声明了 `/rss.xml` 链接，订阅源可用性仍需实际部署验证。
+- `nuxt.config.ts` 的 `app.head` 提供站名、默认描述、分享图片、Person 结构化数据和 `/rss.xml` 订阅入口。
+- 文章描述、分享卡片、BlogPosting 和 RSS 复用 `shared/utils/articleSummary.ts`。优先使用 Markdown 的非空 `description`，缺省时依次读取富文本摘要或正文的首个普通段落，截取最多 160 个字符，最后回退到标题。首页的富文本摘要展示规则保持独立。
 - `app/app.vue` 从 `siteUrl` 和当前路径生成 canonical 与 `og:url`，去掉末尾斜杠、查询参数与锚点。页面通过 `useSeoMeta` 覆盖标题和描述。
 - `useArticle` 仅为查询到的 blog 文章输出 BlogPosting。test、无文章及开发模式下的草稿使用 `noindex`。正式验收以生成 HTML 的唯一 canonical、分享元数据、爬虫指令和结构化数据为准。
 

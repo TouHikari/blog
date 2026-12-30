@@ -94,17 +94,18 @@ export default defineNuxtConfig({
   // 在Nuxt 4中，可以通过app配置来控制加载行为
   nitro: {
     hooks: {
-      // 404 空壳不执行错误组件的服务端 useHead，标题和 Unhead 的初始数据需同步。
+      // 静态回退页没有对应的服务端页面组件，避免索引空壳。
       "prerender:generate"(page) {
-        if (page.route !== "/404.html" || !page.contents) return
-        page.contents = page.contents
-          .replaceAll(SITE_TITLE, "404 | TouHikari.top")
-          .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">')
+        if (!page.contents || (page.route !== "/404.html" && page.route !== "/200.html")) return
+        page.contents = page.contents.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">')
+        if (page.route === "/404.html") {
+          page.contents = page.contents.replaceAll(SITE_TITLE, "404 | TouHikari.top")
+        }
       },
     },
     prerender: {
       crawlLinks: true,
-      routes: ['/sitemap.xml', '/search-index.json'],
+      routes: ['/sitemap.xml', '/search-index.json', '/rss.xml'],
       ignore: ['/preview', '/secret']
     },
   },
@@ -159,7 +160,6 @@ export default defineNuxtConfig({
         // 其他元数据
         { name: "format-detection", content: "telephone=no" },
         { name: "msapplication-TileColor", content: "#000000" },
-        { name: "msapplication-config", content: "/browserconfig.xml" },
       ],
       link: [
         { rel: "icon", type: "image/png", href: "/favicon.png" },

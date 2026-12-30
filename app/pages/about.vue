@@ -5,7 +5,7 @@ const { data: about } = await useAsyncData('about-content', async () => {
   return await queryCollection('content').path('/about').first()
 })
 
-useSeoMeta({ title: '关于我', description: () => about.value?.description || undefined })
+usePageSeo('关于我', () => about.value?.description || '认识 TouHikari，了解这个名字的由来、我写代码的经历、对终端美学的偏爱和联系方式。')
 
 const captions = new Map([
   ['user-identity', '名字里的光'],
