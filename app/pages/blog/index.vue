@@ -91,6 +91,7 @@ const years = computed(() => {
   margin-bottom: 12px;
 
   a, span {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     border-radius: 4px;

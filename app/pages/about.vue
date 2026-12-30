@@ -104,7 +104,7 @@ const documentParts = computed(() => {
 <style scoped lang="scss">
 .identity {
   :deep(h2) {
-    scroll-margin-top: calc(var(--header-height) + 30px);
+    scroll-margin-top: 18px;
     margin: 44px 0 18px;
     font: 800 clamp(23px, 2.1vw, 29px)/1.45 var(--news);
 

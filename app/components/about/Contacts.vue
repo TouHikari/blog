@@ -21,6 +21,7 @@ defineProps<{
 
 <style scoped lang="scss">
 .about-contacts a {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 11px;

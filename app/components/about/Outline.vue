@@ -90,6 +90,7 @@ onUnmounted(() => {
   }
 
   nav a {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
