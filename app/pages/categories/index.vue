@@ -1,142 +1,81 @@
 <script setup lang="ts">
+import { useCatalog } from '~/composables/useCatalog'
+import { toIsoDate } from '~/utils/date'
+
 definePageMeta({
   hideLicense: true
 })
 
-const { categories, articlesByCategory } = useBlog()
-
-const expandedCategory = ref<string | null>(null)
-// 曾展开分类：内容保留在折叠容器中（收起动画期间随之收缩）
-const openedCategories = ref<Set<string>>(new Set())
-
-const toggleCategory = (name: string) => {
-  const isExpanding = expandedCategory.value !== name
-  expandedCategory.value = isExpanding ? name : null
-  if (isExpanding) {
-    openedCategories.value.add(name)
-  }
-}
+useSeoMeta({ title: '文章分类' })
+const catalog = useCatalog('category')
+const categories = computed(() => {
+  const data = catalog.groups.category.map(({ name, posts }, index) => ({
+    name, index, latest: posts[0], count: posts.length
+  }))
+  return catalog.sort ? data.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true, sensitivity: 'base' })) : data
+})
 </script>
 
 <template>
-  <div class="categories-page">
-    <div class="categories-stats" data-lock-marked>
-      <span class="prompt">&gt;</span>
-      <span>{{ categories.length }} categories indexed</span>
+  <CatalogShell :model="catalog">
+    <div class="category-list">
+      <section v-for="category in categories" :key="category.name" class="category-item">
+        <CatalogCover :key="category.index" :index="category.index" />
+        <h3 class="catalog-heading">
+          <NuxtLink :to="catalog.link('category', category.name)" class="category-name">
+            {{ category.name }} <span aria-hidden="true">↗</span>
+          </NuxtLink>
+          <small>{{ category.count }} 篇</small>
+        </h3>
+        <div v-if="category.latest" class="category-latest">
+          <small>最新文章 · <time :datetime="toIsoDate(category.latest.date)">{{ toIsoDate(category.latest.date) }}</time></small>
+          <NuxtLink :to="category.latest.path" class="catalog-title">{{ category.latest.title }}</NuxtLink>
+        </div>
+      </section>
     </div>
-
-    <ul v-if="categories.length" class="category-list" data-lock-container>
-      <li v-for="category in categories" :key="category.name" class="category-item">
-        <button
-          type="button"
-          class="category-toggle"
-          :class="{ expanded: expandedCategory === category.name }"
-          :aria-expanded="expandedCategory === category.name"
-          data-lock-marked
-          @click="toggleCategory(category.name)"
-        >
-          <span class="category-name">{{ category.name }}</span>
-          <span class="category-count">{{ category.count }} {{ category.count > 1 ? 'posts' : 'post' }}</span>
-        </button>
-        <UiCollapse :open="expandedCategory === category.name">
-          <BlogQueryResult
-            v-if="openedCategories.has(category.name)"
-            label="CATEGORY_QUERY"
-            :term="category.name"
-            :articles="articlesByCategory(category.name)"
-          />
-        </UiCollapse>
-      </li>
-    </ul>
-    <div v-else class="status">&gt; no categories indexed yet.</div>
-  </div>
+  </CatalogShell>
 </template>
 
 <style scoped lang="scss">
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
 
-.categories-stats {
-  font-family: $font-mono;
-  font-size: 0.9em;
-  color: $ink;
-  padding-bottom: 1em;
-  border-bottom: 1px solid $rule;
-  user-select: none;
-
-  .prompt {
-    color: $amber;
-    margin-right: 0.5em;
-  }
-}
 
 .category-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 24px;
 }
 
 .category-item {
-  padding: 0.15em 0;
-}
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--panel);
 
-.category-toggle {
-  display: flex;
-  align-items: baseline;
-  gap: 1em;
-  width: 100%;
-  padding: 0.4em 0.4em;
-  border: none;
-  border-bottom: 1px solid $white-15;
-  background: none;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover, &.expanded {
-    .category-name,
-    .category-name::before {
-      color: $phosphor;
-    }
-
-    .category-count {
-      color: $amber;
-    }
-  }
-
-  &.expanded .category-name::before {
-    content: '− ';
-  }
+  &:focus-within, &:hover { border-color: var(--hot); }
+  .catalog-heading { padding: 16px 19px 0; }
 }
 
 .category-name {
-  font-family: $font-mono;
-  font-size: 1.05em;
-  color: $paper;
+  font: 700 20px/1.4 var(--mono);
+  color: var(--mint);
   overflow-wrap: anywhere;
   transition: color 0.1s ease;
 
-  &::before {
-    content: '> ';
-    color: $muted;
-    transition: color 0.1s ease;
-  }
+  &:hover { color: var(--paper); }
 }
 
-.category-count {
-  font-family: $font-mono;
-  font-size: 0.85em;
-  color: $muted;
-  flex: none;
-  margin-left: auto;
-  user-select: none;
-  transition: color 0.1s ease;
+.category-latest {
+  padding: 10px 19px 21px;
+
+  small { display: block; margin: 0 0 8px; }
+  .catalog-title { font-size: 18px; }
 }
 
-.status {
-  text-align: center;
-  padding: 2em 0;
-  color: $cyberpunk-pink;
-  font-family: $font-mono;
+@media (max-width: 650px) {
+  .category-list { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 </style>

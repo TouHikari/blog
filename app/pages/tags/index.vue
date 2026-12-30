@@ -1,122 +1,55 @@
 <script setup lang="ts">
+import { useCatalog } from '~/composables/useCatalog'
+
 definePageMeta({
   hideLicense: true
 })
 
-const route = useRoute()
-const { tags, articlesByTag } = useBlog()
-
-const selectedTag = ref<string | null>(null)
-// 最近选中标签：收起动画期间内容随折叠高度收缩，避免瞬间消失
-const lastSelectedTag = ref<string | null>(null)
-const resultRef = ref<HTMLElement | null>(null)
-
-// SSR 不读取 query（服务端恒输出收起态，避免 hydration 不一致），挂载后再应用
-const applyQueryTag = () => {
-  const queryTag = typeof route.query.tag === 'string' && route.query.tag ? route.query.tag : null
-  selectedTag.value = queryTag
-  if (queryTag) lastSelectedTag.value = queryTag
-}
-
-watch(() => route.query.tag, applyQueryTag)
-onMounted(applyQueryTag)
-
-const selectedArticles = computed(() =>
-  lastSelectedTag.value ? articlesByTag(lastSelectedTag.value) : []
-)
-
-// 点击选中后等展开过渡完成再滚动：页面高度未撑开时落点会被钳制在中间值
-let expandPending = false
-
-const toggleTag = (name: string) => {
-  const tag = selectedTag.value === name ? undefined : name
-  expandPending = !!tag
-  return navigateTo({ path: route.path, query: { ...route.query, tag } })
-}
-
-const onExpanded = () => {
-  if (!expandPending) return
-  expandPending = false
-  resultRef.value?.scrollIntoView({ block: 'start' })
-}
+useSeoMeta({ title: '标签索引' })
+const catalog = useCatalog('tag')
 </script>
 
 <template>
-  <div class="tags-page">
-    <div class="tags-stats" data-lock-marked>
-      <span class="prompt">&gt;</span>
-      <span>{{ tags.length }} tags indexed</span>
-    </div>
-
-    <div
-      v-if="tags.length" class="tags-cloud" data-lock-container data-lock-marked
-      data-lock-bg="#FF408020" data-lock-border="1px solid #FF408040"
-    >
-      <UiTag
-        v-for="tag in tags" :key="tag.name" clickable class="cloud-tag"
-        :active="selectedTag === tag.name" :aria-pressed="selectedTag === tag.name"
-        @click="toggleTag(tag.name)"
-      >
-        <span class="tag-name">{{ tag.name }}</span><span class="tag-count">×{{ tag.count }}</span>
-      </UiTag>
-    </div>
-    <div v-else class="status">&gt; no tags indexed yet.</div>
-
-    <div ref="resultRef" class="result-anchor">
-      <UiCollapse :open="!!selectedTag" :content-key="lastSelectedTag ?? undefined" @expanded="onExpanded">
-        <BlogQueryResult
-          v-if="lastSelectedTag" label="TAG_QUERY" :term="lastSelectedTag"
-          :articles="selectedArticles"
-        />
-      </UiCollapse>
-    </div>
-  </div>
+  <CatalogShell :model="catalog">
+    <section v-for="bucket in catalog.buckets" :key="bucket.name" class="tag-group">
+      <h3 class="catalog-heading">
+        <span>{{ String(bucket.index + 1).padStart(2, '0') }}</span>
+        <NuxtLink v-if="bucket.name" :to="catalog.link('category', bucket.name)">
+          {{ bucket.name }} <span aria-hidden="true">↗</span>
+        </NuxtLink>
+        <span v-else>其他</span>
+        <small>{{ bucket.tags.length }} 个标签</small>
+      </h3>
+      <div class="tags-cloud">
+        <UiTag v-for="tag in bucket.tags" :key="tag.name" :to="catalog.link('tag', tag.name)">
+          {{ tag.name }} <small>{{ tag.count }}</small>
+        </UiTag>
+      </div>
+    </section>
+  </CatalogShell>
 </template>
 
 <style scoped lang="scss">
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
 
-.tags-stats {
-  font-family: $font-mono;
-  font-size: 0.9em;
-  color: $ink;
-  padding-bottom: 1em;
-  border-bottom: 1px solid $rule;
-  user-select: none;
+.tag-group {
+  border-bottom: 1px solid var(--line);
+  padding-block: 24px;
+}
 
-  .prompt {
-    color: $amber;
-    margin-right: 0.5em;
-  }
+.catalog-heading {
+  a { font: 700 20px/1.5 var(--mono); color: var(--paper); }
+  a:hover, a span { color: var(--mint); }
+  > span:first-child { color: var(--hot); font: 14px var(--mono); }
 }
 
 .tags-cloud {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .75rem 1.35rem;
-  padding: 1.5em 0;
-}
-
-.tags-cloud .cloud-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: .2em;
-  font-size: 1rem;
-  min-height: 32px;
-
-  .tag-count {
-    font-size: 0.8em;
-    color: $amber;
-  }
-}
-
-.status {
-  text-align: center;
-  padding: 2em 0;
-  color: $cyberpunk-pink;
-  font-family: $font-mono;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 </style>

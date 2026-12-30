@@ -1,24 +1,48 @@
 <script setup lang="ts">
 import type { Article } from '~/types'
 
-defineProps<{
-  label: string
-  term: string
+import type { CatalogModel } from '~/composables/useCatalog'
+import { articleTags } from '~/composables/useBlog'
+import { toIsoDate } from '~/utils/date'
+
+const { model } = defineProps<{
+  model: CatalogModel
   articles: Article[]
 }>()
+
+const expanded = useState<string[]>('catalog-excerpts', () => [])
+const keyFor = (path: string) => JSON.stringify([model.kind, model.term, path])
+
+function toggle(event: Event, path: string) {
+  const key = keyFor(path)
+  const item = event.currentTarget as HTMLDetailsElement
+  if (item.open && !expanded.value.includes(key)) expanded.value.push(key)
+  if (!item.open) expanded.value = expanded.value.filter(id => id !== key)
+}
 </script>
 
 <template>
   <div class="query-result">
-    <div class="query-header" data-lock-marked>
-      <span class="prompt">&gt;</span>
-      <span class="query-label">{{ label }}</span>
-      <span class="query-value">"{{ term }}"</span>
-      <span class="query-count">— {{ articles.length }} {{ articles.length === 1 ? 'entry' : 'entries' }}</span>
-    </div>
-
-    <BlogList v-if="articles.length" :articles="articles" />
-    <div v-else class="status">&gt; no articles found.</div>
+    <article v-for="post in articles" :key="post.path" class="query-post">
+      <div class="catalog-meta">
+        <time :datetime="toIsoDate(post.date)">{{ toIsoDate(post.date) }}</time>
+        <NuxtLink v-if="post.category" :to="model.link('category', post.category)" class="catalog-cat">
+          {{ post.category }}
+        </NuxtLink>
+      </div>
+      <h3><NuxtLink :to="post.path" class="catalog-title">{{ post.title }}</NuxtLink></h3>
+      <details :open="expanded.includes(keyFor(post.path))" @toggle="toggle($event, post.path)">
+        <summary>摘要</summary>
+        <ContentRenderer v-if="post.excerptContent" :value="post.excerptContent" />
+        <p v-else>{{ post.description || '暂无摘要' }}</p>
+      </details>
+      <div class="catalog-chips">
+        <UiTag
+          v-for="tag in [...new Set(articleTags(post))]" :key="tag"
+          :to="model.link('tag', tag)" :active="model.kind === 'tag' && model.term === tag"
+        >{{ tag }}</UiTag>
+      </div>
+    </article>
   </div>
 </template>
 
@@ -26,51 +50,27 @@ defineProps<{
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
 
-// 终端输出块：左侧荧光竖条（呼应 Alert 风格）
-.query-result {
-  border-left: 2px solid rgba($phosphor, .55);
-  padding-left: 1em;
-  margin: 0.25em 0 0.5em 0.5em;
+.query-post {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
 
-  :deep(.blog-item:last-child) {
-    border-bottom: none;
+  h3 { margin: 9px 0 14px; }
+  .catalog-title { font-size: clamp(21px, 2vw, 26px); }
+  &:first-child .catalog-title { color: var(--mint); }
+  details { margin-bottom: 15px; text-align: justify; }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 32px;
+    font: 500 13px/1.65 var(--sans);
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+
+    &::after { content: '⌄'; }
+    &:hover { color: var(--mint); }
   }
-}
-
-.query-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5em;
-  font-family: $font-mono;
-  font-size: 0.9em;
-  color: $paper;
-  padding-bottom: 0.75em;
-  border-bottom: 1px solid $rule;
-  user-select: none;
-
-  .prompt {
-    color: $amber;
-  }
-
-  .query-label {
-    color: $phosphor;
-  }
-
-  .query-value {
-    overflow-wrap: anywhere;
-    color: $paper;
-  }
-
-  .query-count {
-    color: $muted;
-  }
-}
-
-.status {
-  text-align: center;
-  padding: 2em 0;
-  color: $cyberpunk-pink;
-  font-family: $font-mono;
+  details[open] summary::after { transform: rotate(180deg); }
 }
 </style>
