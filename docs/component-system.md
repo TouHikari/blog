@@ -12,7 +12,7 @@
 | `Tabs.vue` | `::tabs` | 命名插槽即标签页 | 默认选中第一项，横向溢出时可滚动。支持左右键、Home、End 切换 |
 | `ProsePre.vue` | 覆盖默认 `pre` | `code/language/filename/highlights/meta/class/style` | 行号逻辑见下；`mermaid` 语言拦截交给 `Mermaid.vue` |
 | `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域，宽表格不撑开页面 |
-| `Mermaid.vue` | 由 ProsePre 内部使用 | `code?: string` | 客户端渲染 SVG，成功后交给 `ReaderDiagram`，失败时提示并回退源码 |
+| `Mermaid.vue` | 由 ProsePre 内部使用 | `code?: string` | 服务端输出源码，图表距视口上下 480px 内开始渲染，成功后交给 `ReaderDiagram`，失败时提示并保留源码。打印前触发剩余图表，未完成时打印源码 |
 
 ### ProsePre 行号与折叠
 

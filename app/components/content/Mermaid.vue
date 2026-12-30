@@ -1,43 +1,78 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { ref, watch } from 'vue';
 import { renderMermaid } from '@/utils/mermaid';
 
-/**
- * Mermaid 图表渲染组件。
- *
- * 文章中的 ```mermaid 代码块会由 ProsePre 拦截并传入本组件，
- * 在客户端将图表定义渲染为 SVG（主题为站点赛博朋克暗色风格），
- * 渲染失败时自动回退为显示原始 Mermaid 源码。
- */
 const props = defineProps<{
   code?: string;
 }>();
 
+const block = ref<HTMLElement>();
 const svg = ref('');
 const failed = ref(false);
 const title = ref('Mermaid 图表');
 
-onMounted(async () => {
-  const code = props.code?.trim();
-  if (!code) {
-    return;
+watch([block, () => props.code?.trim()], ([element, code], _, onCleanup) => {
+  svg.value = '';
+  failed.value = false;
+  if (!element || !code) return;
+
+  let observer: IntersectionObserver | undefined;
+  let started = false;
+  let stale = false;
+  const print = window.matchMedia('print');
+
+  function disconnect() {
+    observer?.disconnect();
+    print.removeEventListener('change', observe);
+    document.removeEventListener('visibilitychange', observe);
+    window.removeEventListener('beforeprint', render);
   }
 
-  try {
-    const markup = await renderMermaid(code);
-    const document = new DOMParser().parseFromString(markup, 'image/svg+xml');
-    title.value = document.querySelector('svg > title')?.textContent?.trim()
-      || code.match(/^\s*title\s+(.+)$/m)?.[1]?.trim() || 'Mermaid 图表';
-    svg.value = markup;
-  } catch (error) {
-    console.error('[mermaid] diagram render failed:', error);
-    failed.value = true;
+  async function render() {
+    if (started || stale || !code) return;
+    started = true;
+    disconnect();
+
+    try {
+      const markup = await renderMermaid(code);
+      if (stale) return;
+      const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
+      title.value = parsed.querySelector('svg > title')?.textContent?.trim()
+        || code.match(/^\s*title\s+(.+)$/m)?.[1]?.trim() || 'Mermaid 图表';
+      svg.value = markup;
+    } catch (error) {
+      if (stale) return;
+      console.error('[mermaid] diagram render failed:', error);
+      failed.value = true;
+    }
   }
-});
+
+  function observe() {
+    observer?.disconnect();
+    if (print.matches) return void render();
+    if (document.hidden || !element) return;
+    if (!observer) return void render();
+    observer.observe(element);
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver((entries) => {
+      if (!document.hidden && entries.at(-1)?.isIntersecting) void render();
+    }, { rootMargin: '480px 0px' });
+  }
+  onCleanup(() => {
+    stale = true;
+    disconnect();
+  });
+  print.addEventListener('change', observe);
+  document.addEventListener('visibilitychange', observe);
+  window.addEventListener('beforeprint', render);
+  observe();
+}, { flush: 'post' });
 </script>
 
 <template>
-  <div class="mermaid-block" :class="{ 'is-failed': failed }">
+  <div ref="block" class="mermaid-block" :class="{ 'is-failed': failed }">
     <ReaderDiagram v-if="svg" :svg="svg" :title="title" />
     <template v-else>
       <div v-if="failed" class="mermaid-error">
@@ -96,6 +131,16 @@ onMounted(async () => {
     font-family: $font-mono;
     font-size: $font-size-small;
     line-height: $line-height-tight;
+  }
+}
+
+// 打印预览不等待异步绘图，尚未完成的图表保留可换行的源码。
+@media print {
+  .mermaid-source code {
+    width: auto;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 </style>
