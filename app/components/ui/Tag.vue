@@ -1,8 +1,8 @@
 <template>
-  <NuxtLink v-if="to" :to="to" class="blog-tag link" :class="{ active }">
+  <NuxtLink v-if="to" :to="to" class="blog-tag link" :class="{ active }" v-bind="homeTag">
     <slot />
   </NuxtLink>
-  <button v-else-if="clickable" type="button" class="blog-tag interactive" :class="{ active }" @click="emit('click')">
+  <button v-else-if="clickable" type="button" class="blog-tag interactive" :class="{ active }" v-bind="homeTag" @click="emit('click')">
     <slot />
   </button>
   <span v-else class="blog-tag" :class="{ active }">
@@ -12,12 +12,18 @@
 
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
+import { useHomeTag } from '~/composables/useHomeTags'
 
-defineProps<{
+const props = defineProps<{
   to?: RouteLocationRaw
   clickable?: boolean
   active?: boolean
 }>()
+
+const homeTag = useHomeTag(() => {
+  const tag = typeof props.to === 'object' ? props.to.query?.tag : undefined
+  return typeof tag === 'string' ? tag : undefined
+})
 
 const emit = defineEmits<{
   (e: 'click'): void
@@ -54,7 +60,7 @@ const emit = defineEmits<{
     cursor: pointer;
   }
 
-  &:is(.link, .interactive):is(:hover, :focus-visible) {
+  &:where(:not(.home-tag)):is(.link, .interactive):is(:hover, :focus-visible) {
     background: $amber;
     color: $screen;
   }
@@ -62,6 +68,17 @@ const emit = defineEmits<{
   &.active, &[aria-current=true] {
     color: $screen;
     background: $phosphor;
+  }
+
+  &.home-tag.is-primary {
+    background: $phosphor;
+    color: $tag-hover-text;
+  }
+
+  &.home-tag.is-related {
+    color: $phosphor;
+    background: color-mix(in srgb, $tag-related 11%, $screen);
+    box-shadow: inset 0 0 0 1px $phosphor;
   }
 }
 </style>

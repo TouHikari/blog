@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { useFeedProgress } from '~/composables/useFeedProgress'
 import { useHeadingDepth } from '~/composables/useHeadingDepth'
+import { provideHomeTags } from '~/composables/useHomeTags'
+import { articleTags } from '~/composables/useBlog'
 
-const { articles, status, error, refresh } = useBlog()
+const { articles, recentArticles, status, error, refresh } = useBlog()
+const activeTag = provideHomeTags()
+const relatedPaths = computed(() => {
+  const tag = activeTag.value
+  return new Set(tag ? recentArticles.value.filter(article => articleTags(article).includes(tag)).map(article => article.path) : [])
+})
 const heading = useHeadingDepth()
 const feed = ref<HTMLElement>()
 const activePath = useFeedProgress(feed)
@@ -37,7 +44,7 @@ const activePath = useFeedProgress(feed)
           </div>
           <aside class="page-sidebar">
             <div class="sidebar-tools">
-              <HomeRecentPosts v-if="articles?.length" :active-path="activePath" />
+              <HomeRecentPosts v-if="articles?.length" :active-path="activePath" :related-paths="relatedPaths" />
               <HomeTagsCloud v-if="articles?.length" />
               <HomeLinks />
             </div>
@@ -164,8 +171,10 @@ const activePath = useFeedProgress(feed)
     font: 600 14px $font-sans;
     color: $phosphor;
 
-    &:hover {
-      color: $amber;
+    &:is(:hover, :focus-visible) {
+      color: $sweep-bg;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
   }
 }

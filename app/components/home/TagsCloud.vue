@@ -51,7 +51,11 @@ const extraId = useId()
   order: 1;
   font: 400 12px $font-sans;
   color: $ink;
-  &:hover { color: $phosphor; }
+  &:is(:hover, :focus-visible) {
+    color: $phosphor;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 .more { color: $phosphor; min-width: 4em; justify-content: center; }
 

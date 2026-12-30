@@ -2,9 +2,12 @@
   <div class="recent-posts-container">
     <h2><Icon name="mdi:history" aria-hidden="true" />最近文章</h2>
     <ol class="recent-list">
-      <li v-for="article in recentArticles" :key="article.path" class="recent-item" :class="{ current: article.path === activePath }">
+      <li
+        v-for="article in recentArticles" :key="article.path" class="recent-item"
+        :class="{ current: article.path === activePath, 'is-related': relatedPaths.has(article.path) }"
+      >
         <NuxtLink :to="article.path" class="recent-link">
-          {{ article.title }}
+          <span class="recent-name">{{ article.title }}</span>
         </NuxtLink>
         <span class="recent-date">{{ toIsoDate(article.date) }}</span>
       </li>
@@ -15,7 +18,7 @@
 <script lang="ts" setup>
 import { toIsoDate } from '~/utils/date'
 
-defineProps<{ activePath: string }>()
+defineProps<{ activePath: string; relatedPaths: ReadonlySet<string> }>()
 const { recentArticles } = useBlog()
 </script>
 
@@ -23,6 +26,7 @@ const { recentArticles } = useBlog()
 @use '~/styles/variables' as *;
 @use '~/styles/font-stacks' as *;
 @use '~/styles/sidebar' as *;
+@use '~/styles/link-sweep' as *;
 
 .recent-posts-container {
   font-family: $font-sans;
@@ -63,20 +67,33 @@ h2 {
     &.current::before { background: $phosphor; color: $screen; }
     &.current a { color: $phosphor; }
   }
+  &.is-related a { color: $phosphor; }
 }
 
 .recent-link {
+  pointer-events: none;
+  overflow-wrap: anywhere;
   font-family: $font-sans;
   color: $paper;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.54;
-  
-  &:hover {
-    color: $phosphor;
-    text-decoration: underline;
-    text-underline-offset: .23em;
+
+  &:is(:hover, :focus-visible) .recent-name { @include sweep-active; }
+}
+
+.recent-name {
+  @include sweep-base;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-size .16s ease, color .18s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.no-art) .recent-link {
+    transition: transform .18s cubic-bezier(.22, .8, .3, 1);
+    &:is(:hover, :focus-visible) { transform: translateX(5px); }
   }
 }
 
