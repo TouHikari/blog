@@ -24,7 +24,7 @@ function ramp(c: Context, x: number, y: number, u: number, v: number, steps: [nu
 
 export function drawFeedSeam(node: HTMLCanvasElement, w: number, energy: number, near: number) {
   const ctx = surface(node, w, 24)
-  const [start, middle, end] = ['#bcf42d', '#ebff93', '#a496ff'] as const
+  const [start, middle, end] = ['#89976c', '#acb594', '#8e899e'] as const
   const pres = clamp(energy) * sin(PI * near)
   ctx.save()
   ctx.translate(0, 12.5)
@@ -36,13 +36,13 @@ export function drawFeedSeam(node: HTMLCanvasElement, w: number, energy: number,
       [0.76, end],
       [1, end + '00']
     ])
-  ctx.globalAlpha = 0.62 + 0.32 * pres
-  const r = Math.min(0.27 * w, 186)
+  ctx.globalAlpha = 0.3
+  const r = Math.min(0.16 * w, 104)
   ctx.fillStyle = stripe(w * 0.5 - r, w * 0.5 + r)
   ctx.fillRect(w * 0.5 - r, -0.5, 2 * r, 1)
   ctx.translate(w * 0.5, 0)
   for (let i = -1; i <= 1; i++) {
-    const a = (i ? 3 : 6.5) * (1 + pres * 0.4)
+    const a = (i ? 3 : 6.5) * (1 + pres * 0.1)
     ctx.save()
     ctx.translate(i * 17, 0)
     ctx.rotate((near - 0.5) * PI * 0.5)
@@ -52,7 +52,8 @@ export function drawFeedSeam(node: HTMLCanvasElement, w: number, energy: number,
     ctx.quadraticCurveTo(0, 0, a, 0)
     ctx.quadraticCurveTo(0, 0, 0, a)
     ctx.quadraticCurveTo(0, 0, -a, 0)
-    ctx.fillStyle = i ? start : middle
+    ctx.globalAlpha = i ? 0.5 + 0.04 * pres : 0.66 + 0.06 * pres
+    ctx.fillStyle = i ? '#a6b47c' : '#d3dfaa'
     ctx.fill()
     ctx.restore()
   }
