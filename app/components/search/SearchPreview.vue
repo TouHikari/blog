@@ -64,7 +64,6 @@ const description = computed(() => {
     display: block;
     margin: 12px 0;
     font: 800 clamp(22px, 2vw, 28px)/1.45 var(--news);
-    text-wrap: balance;
     &:hover { color: var(--mint); }
   }
   p {

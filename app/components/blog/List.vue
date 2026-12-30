@@ -85,7 +85,6 @@ defineProps<{ articles: Article[] }>()
     padding-right: 35px;
     margin: 0;
     min-width: 0;
-    text-wrap: balance;
     overflow-wrap: anywhere;
 
     &::after {

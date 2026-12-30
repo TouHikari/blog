@@ -27,10 +27,10 @@
     font: 700 clamp(1.5rem, 2.15vw, 2rem)/1.33 $font-cyber;
     color: $paper;
     margin: 0;
-    text-wrap: balance;
     max-width: 66%;
     overflow-wrap: anywhere;
     text-shadow: 0 0 16px rgba($phosphor, .11);
+    &:not(.article-title) { text-wrap: balance; }
   }
 
   .slogan-container {

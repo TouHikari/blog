@@ -205,7 +205,7 @@ const backdrop = ref(false)
     overflow-wrap: anywhere;
     border-radius: 3px;
     time { display: block; margin: 0 0 5px; color: var(--muted); }
-    > a { font: 750 18px/1.55 var(--news); color: var(--paper); text-wrap: balance; }
+    > a { font: 750 18px/1.55 var(--news); color: var(--paper); }
     > a:hover { text-decoration: underline; text-underline-offset: 4px; color: var(--mint); }
     &[aria-selected=true] {
       background: color-mix(in srgb, var(--mint) 8%, transparent);

@@ -64,8 +64,11 @@ $reading-scope: ':is([data-article-body], .blog-excerpt, .query-post details, .p
   line-break: strict;
   word-break: normal;
   overflow-wrap: anywhere;
-  text-wrap: balance;
   @supports (word-break: auto-phrase) { word-break: auto-phrase; }
+}
+
+.content-prose :is(h2, h3, h4, h5) {
+  text-wrap: balance;
 }
 
 .content-prose {
