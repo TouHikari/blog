@@ -60,7 +60,8 @@ const isMermaid = computed(
 
 const pre = ref<HTMLPreElement>();
 const codeId = useId();
-const transition = useReadTransition(pre);
+const codeBlock = computed(() => pre.value?.querySelector('code') ?? pre.value);
+const transition = useReadTransition(codeBlock);
 const expanded = ref(false);
 const fallback = ref('');
 const source = computed(() => props.code || fallback.value);
@@ -212,10 +213,6 @@ export default {
         width: 1.5rem;
         height: 100%;
 
-        // display: flex;
-        // align-items: flex-end;
-        // justify-content: flex-end;
-
         padding-right: 0.5rem;
         color: var(--mint);
         font-size: 0.85rem;
@@ -226,10 +223,6 @@ export default {
         left: 1rem;
         width: 1.5rem;
         height: 100%;
-
-        // display: flex;
-        // align-items: flex-end;
-        // justify-content: flex-end;
 
         padding-right: 0.5rem;
         box-sizing: border-box;
@@ -247,9 +240,10 @@ export default {
   scrollbar-color: var(--line) var(--screen);
   background-color: transparent !important;
   overflow-x: auto;
-  &.folded {
-    max-height: calc(12lh + 30px);
-    overflow-y: hidden;
+  /* 横向滚动条留在 pre，裁切仅作用于代码行，不占用第十二行的高度。 */
+  &.folded :deep(code) {
+    max-height: calc(12lh + 15px);
+    overflow: clip;
   }
 
   &::-webkit-scrollbar {
@@ -265,9 +259,6 @@ export default {
   }
 
   @media (pointer: fine) {
-    // scrollbar-width: 6px;
-    // scrollbar-color: $cyberpunk-cyan $bg-secondary;
-
     &::-webkit-scrollbar {
       height: 6px;
     }
@@ -296,6 +287,7 @@ export default {
     display: block;
     min-width: 100%;
     width: fit-content;
+    box-sizing: border-box;
     padding: 15px 0;
     font-family: inherit;
     font-size: inherit;
@@ -431,7 +423,7 @@ pre.language-text {
 }
 
 @media (scripting: none) {
-  .prose-pre-container .prose-pre.folded { max-height: none; }
+  .prose-pre-container .prose-pre.folded :deep(code) { max-height: none; overflow: visible; }
   .prose-pre-container button { display: none; }
 }
 @media (max-width: 767px) {

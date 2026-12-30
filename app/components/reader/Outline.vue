@@ -212,6 +212,7 @@ nav {
     border: 1px solid var(--line);
     padding: 12px;
     a, a.sub {
+      box-sizing: border-box;
       min-height: 44px;
       padding-block: 12px;
       &::after { top: 17px; }

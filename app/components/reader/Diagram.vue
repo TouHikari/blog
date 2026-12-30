@@ -61,6 +61,13 @@ onBeforeUnmount(() => dialog.value?.close())
   <button
     ref="trigger" type="button" class="thumbnail" :aria-label="'放大图表 ' + props.title"
     aria-haspopup="dialog" @click="show">
+    <span class="zoom-hint" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 5.5v5M5.5 8h5M13 13l5 5" />
+      </svg>
+      放大
+    </span>
     <Teleport :to="stage || 'body'" :disabled="!open">
       <span
         class="drawing" :class="{ enlarged: open }"
@@ -91,6 +98,25 @@ onBeforeUnmount(() => dialog.value?.close())
   border: 0;
   padding: 0;
   cursor: zoom-in;
+
+  .zoom-hint {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    width: fit-content;
+    margin: 0 0 8px auto;
+    padding: 4px 8px;
+    font: 500 13px/1.4 var(--sans);
+    color: var(--mint);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  &:is(:hover, :focus-visible) .zoom-hint {
+    background: var(--mint);
+    color: var(--screen);
+  }
 }
 
 .drawing {

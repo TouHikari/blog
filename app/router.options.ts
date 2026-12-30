@@ -2,10 +2,63 @@ import type { RouterConfig } from 'nuxt/schema'
 import { START_LOCATION } from 'vue-router'
 import { useNuxtApp } from '#app'
 
+type Position = { left: number, top: number }
+let cancelRestore: (() => void) | undefined
+
+// 数据和图表可能在 Nuxt 的页面加载事件之后才撑开长文。
+function restoreReading(path: string, hash: string, saved: Position | null) {
+  const controller = new AbortController()
+  const { signal } = controller
+  let frame = 0
+  const observer = new ResizeObserver(schedule)
+  const timeout = window.setTimeout(stop, 5000)
+  function stop() {
+    controller.abort()
+    cancelAnimationFrame(frame)
+    clearTimeout(timeout)
+    observer.disconnect()
+    if (cancelRestore === stop) cancelRestore = undefined
+  }
+  function align() {
+    frame = 0
+    const body = document.querySelector<HTMLElement>('[data-article-body]')
+    if (body?.dataset.articleBody !== path) return
+    let top = saved?.top
+    if (top === undefined) {
+      const el = document.getElementById(hash.slice(1))
+      if (!el) return
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+      top = window.scrollY + el.getBoundingClientRect().top - padding - margin
+    }
+    if (Math.abs(window.scrollY - top) > 0.75) {
+      window.scrollTo({ left: saved?.left ?? 0, top, behavior: 'instant' })
+    }
+  }
+  function schedule() {
+    if (!frame && !signal.aborted) frame = requestAnimationFrame(align)
+  }
+
+  for (const action of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'pagehide']) {
+    window.addEventListener(action, stop, { signal, passive: true })
+  }
+  cancelRestore = stop
+  observer.observe(document.body)
+  document.fonts.ready.then(schedule)
+  schedule()
+}
+
 export default {
   scrollBehavior(to, from, savedPosition) {
     const app = useNuxtApp()
     const samePage = to.path === from.path
+    cancelRestore?.()
+    const reading = to.path.startsWith('/blog/') || to.path.startsWith('/test/')
+    if (reading && (to.hash || savedPosition)) {
+      const initialAnchor = from === START_LOCATION && !!to.hash
+      restoreReading(to.path, to.hash, initialAnchor ? null : savedPosition)
+      return false
+    }
 
     function destination() {
       if (savedPosition) return { ...savedPosition, behavior: 'instant' as const }
