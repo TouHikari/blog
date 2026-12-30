@@ -68,7 +68,7 @@ const documentParts = computed(() => {
       const code = attrs.code.trimEnd()
       if (code.startsWith('[touhikari@localhost]') || code.includes('[LOG_END]')) {
         const start = code.startsWith('[touhikari@localhost]')
-        target.push(['details', { class: 'session-log' },
+        target.push(['details', { class: 'session-log', open: true },
           ['summary', {}, start ? '连接记录' : '会话尾声', ['small', {}, start ? 'ssh touhikari@cyberspace' : '[LOG_END]']],
           ['div', {}, code]
         ])
@@ -112,7 +112,7 @@ const documentParts = computed(() => {
     a:hover { color: var(--mint); }
     small { display: inline-block; color: var(--hot); font: 12px/1.5 var(--mono); margin-left: 14px; }
   }
-  :deep(.greeting), :deep(p code) { font: 500 15px/1.6 var(--mono); color: var(--mint); background: none; }
+  :deep(.greeting) { font: 500 15px/1.6 var(--mono); color: var(--mint); }
   :deep(p) { margin: 1em 0; }
   :deep(.session-log) {
     border-bottom: 1px solid var(--line);
@@ -138,6 +138,22 @@ const documentParts = computed(() => {
     > div { white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px 0 18px; }
   }
   :deep(.about-contacts + div .session-log) { margin-top: 32px; }
+}
+
+@supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.no-art) .identity :deep(.session-log::details-content) {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transition: height .24s ease, opacity .2s ease, content-visibility .24s allow-discrete;
+    }
+    html:not(.no-art) .identity :deep(.session-log[open]::details-content) {
+      height: auto;
+      opacity: 1;
+    }
+  }
 }
 
 @media (max-width: 1023px) {

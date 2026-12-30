@@ -6,7 +6,7 @@
     </h2>
     <div class="tags-cloud">
       <UiTag
-        v-for="tag in visible"
+        v-for="tag in tags.slice(0, limit)"
         :key="tag.name"
         :to="{ path: '/tags', query: { tag: tag.name } }"
         class="tag-item"
@@ -15,11 +15,23 @@
       </UiTag>
       <UiTag
         v-if="tags.length > limit" clickable :aria-expanded="open" :aria-label="open ? '收起额外标签' : '展开其余标签'"
-        class="more" @click="open = !open"
+        class="more" :aria-controls="extraId" @click="open = !open"
       >
         {{ open ? '收起' : '+' + (tags.length - limit) }}
       </UiTag>
     </div>
+    <UiCollapse v-if="tags.length > limit" :id="extraId" :open="open">
+      <div class="tags-cloud extra">
+        <UiTag
+          v-for="tag in tags.slice(limit)"
+          :key="tag.name"
+          :to="{ path: '/tags', query: { tag: tag.name } }"
+          class="tag-item"
+        >
+          {{ tag.name }}
+        </UiTag>
+      </div>
+    </UiCollapse>
   </div>
 </template>
 
@@ -27,7 +39,7 @@
 const { tags } = useBlog()
 const open = ref(false)
 const limit = 9
-const visible = computed(() => open.value ? tags.value : tags.value.slice(0, limit))
+const extraId = useId()
 </script>
 
 <style lang="scss" scoped>
@@ -41,7 +53,7 @@ const visible = computed(() => open.value ? tags.value : tags.value.slice(0, lim
   color: $ink;
   &:hover { color: $phosphor; }
 }
-.more { color: $phosphor; }
+.more { color: $phosphor; min-width: 4em; justify-content: center; }
 
 h2 {
   @include sidebar-title(0);
@@ -53,5 +65,6 @@ h2 {
   gap: 7px;
   align-items: center;
   padding-top: 14px;
+  &.extra { padding-top: 7px; }
 }
 </style>

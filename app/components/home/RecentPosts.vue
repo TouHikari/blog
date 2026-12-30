@@ -59,8 +59,10 @@ h2 {
     font: 13px/1.5 $font-mono;
     padding-inline: 2px;
   }
-  &.current::before { background: $phosphor; color: $screen; }
-  &.current a { color: $phosphor; }
+  @media (min-width: $breakpoint-tablet) {
+    &.current::before { background: $phosphor; color: $screen; }
+    &.current a { color: $phosphor; }
+  }
 }
 
 .recent-link {
