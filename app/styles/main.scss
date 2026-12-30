@@ -12,7 +12,7 @@ html {
   color-scheme: dark;
   color: $ink;
   background-color: $screen;
-  scroll-padding-top: $header-height + 12px;
+  scroll-padding-top: calc(var(--header-height) + 12px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: auto;
@@ -122,42 +122,32 @@ input[type="checkbox"] {
   }
 }
 
+:root {
+  --frame-width: min(#{$single-column-width}, 100% - 40px);
+  --header-height: #{$header-height};
+  --column-gap: #{$column-gap};
+
+  @media (max-width: 365px) {
+    --frame-width: calc(100% - 32px);
+  }
+
+  @media (max-width: #{$breakpoint-mobile - 1px}) {
+    --header-height: #{$header-height-mobile};
+  }
+
+  @media (min-width: $breakpoint-tablet) {
+    --frame-width: min(#{$container-max-width}, 100% - 80px);
+  }
+}
+
 .inner {
   display: flex;
-  padding: 0;
-  margin: 0 auto;
-}
+  box-sizing: border-box;
+  width: var(--frame-width);
+  margin-inline: auto;
+  min-width: 0;
 
-@media (max-width: #{$breakpoint-mobile - 1px}) {
-  .inner {
-    padding: 0 20px;
+  @media (max-width: #{$breakpoint-tablet - 1px}) {
     flex-direction: column;
-    justify-content: space-between;
-  }
-}
-
-@media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
-  .inner {
-    max-width: 720px;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-}
-
-@media (min-width: #{$breakpoint-tablet}) and (max-width: #{$breakpoint-desktop - 1px}) {
-  .inner {
-    max-width: 920px;
-  }
-}
-
-@media (min-width: #{$breakpoint-desktop}) and (max-width: #{$breakpoint-desktop-lg - 1px}) {
-  .inner {
-    max-width: 1000px;
-  }
-}
-
-@media (min-width: #{$breakpoint-desktop-lg}) {
-  .inner {
-    max-width: 1200px;
   }
 }

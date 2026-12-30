@@ -163,9 +163,8 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   height: 100%;
-  max-width: 1200px;
   margin: 0 auto;
-  width: calc(100% - 40px);
+  width: var(--frame-width);
   position: relative;
   z-index: 10;
 }
@@ -329,30 +328,9 @@ a:is(:hover, :focus-visible, .router-link-active) .nav-button {
 }
 
 @media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
-  .navbar {
-    max-width: 720px;
-  }
-
   .nav-button {
     padding-inline: .5em;
   }
 }
 
-@media (min-width: #{$breakpoint-tablet}) and (max-width: #{$breakpoint-desktop - 1px}) {
-  .navbar {
-    max-width: 920px;
-  }
-}
-
-@media (min-width: #{$breakpoint-desktop}) and (max-width: #{$breakpoint-desktop-lg - 1px}) {
-  .navbar {
-    max-width: 1000px;
-  }
-}
-
-@media (min-width: #{$breakpoint-desktop-lg}) {
-  .navbar {
-    max-width: 1200px;
-  }
-}
 </style>

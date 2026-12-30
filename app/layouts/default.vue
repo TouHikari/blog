@@ -77,11 +77,14 @@ const showLicense = computed(() => route.meta.hideLicense !== true)
 
 .content-prose {
   width: 100%;
-  max-width: $reading-width;
-  margin-inline: auto;
+  min-width: 0;
   padding: 1em 0 2em 0;
   text-align: justify;
   text-justify: inter-ideograph;
   overflow-wrap: break-word;
+
+  @media (min-width: $breakpoint-tablet) {
+    width: calc((100% - var(--column-gap)) * 5 / 7);
+  }
 }
 </style>

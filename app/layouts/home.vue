@@ -65,9 +65,9 @@
 
   .inner {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+    grid-template-columns: $page-columns;
     grid-template-rows: auto 1fr;
-    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    gap: 1.5rem var(--column-gap);
   }
 }
 

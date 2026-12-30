@@ -95,7 +95,6 @@ $rose: #ff8d9e;
 $screen: #0c1014;
 $panel: #11171c;
 $rule: rgba(#adcfda, .16);
-$reading-width: 52rem;
 $text-selection-bg: $cyberpunk-light-yellow;
 
 // 边框颜色
@@ -159,8 +158,10 @@ $letter-spacing-wider: 0.08em;
 // ----------------------------------------------------------------------------
 
 // 容器宽度
-$container-max-width: 900px;
-$container-header-width: 1050px;
+$container-max-width: 1200px;
+$single-column-width: 760px;
+$column-gap: clamp(42px, 5vw, 76px);
+$page-columns: minmax(0, 5fr) minmax(0, 2fr);
 
 // 头部高度
 $header-height: 64px;
