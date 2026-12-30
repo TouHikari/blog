@@ -11,6 +11,12 @@ export default defineNuxtConfig({
 
   modules: ["@nuxt/content", "@nuxt/eslint", "@nuxt/icon"],
 
+  icon: {
+    clientBundle: {
+      scan: { globInclude: ["app/**/*.{vue,ts}", "content/**/*.md"] },
+    },
+  },
+
   runtimeConfig: {
     public: { siteUrl },
   },
@@ -87,6 +93,15 @@ export default defineNuxtConfig({
 
   // 在Nuxt 4中，可以通过app配置来控制加载行为
   nitro: {
+    hooks: {
+      // 404 空壳不执行错误组件的服务端 useHead，标题和 Unhead 的初始数据需同步。
+      "prerender:generate"(page) {
+        if (page.route !== "/404.html" || !page.contents) return
+        page.contents = page.contents
+          .replaceAll(SITE_TITLE, "404 | TouHikari.top")
+          .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">')
+      },
+    },
     prerender: {
       crawlLinks: true,
       routes: ['/sitemap.xml', '/search-index.json'],

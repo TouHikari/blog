@@ -19,6 +19,7 @@
 | 配置 | 说明 |
 | --- | --- |
 | `modules` | `@nuxt/content`、`@nuxt/eslint`、`@nuxt/icon` |
+| `icon.clientBundle.scan` | 从 `app` 下的 Vue、TypeScript 和 `content` 下的 Markdown 收集图标。使用完整图标名，避免运行时拼接导致离线缺图 |
 | `content.build.markdown` | TOC 深度 3；Shiki 高亮主题 `houston` + 语言白名单；`remark-math` + `rehype-katex`（数学公式） |
 | `nitro.prerender` | `crawlLinks: true`；额外路由 `/sitemap.xml` 和 `/search-index.json`；忽略 `/preview`、`/secret` |
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
@@ -30,7 +31,8 @@
 
 - `npm run generate` 会基于 `crawlLinks` 爬取站内链接并预渲染所有页面；`sitemap.xml` 由 `server/routes/sitemap.xml.ts` 在构建时生成（prerender 静态化输出，数据与页面查询一致、自动排除草稿），`robots.txt` 为 `public/` 下的静态文件直接提供。
 - `server/routes/search-index.json.ts` 按路径聚合正文搜索段落。确认生成目录内的 `search-index.json` 可直接读取，仅含公开文章。
-- 内容（`content/`）在构建期固化：修改文章后需要重新构建部署才会生效。
+- `404.html` 是 Nuxt 的静态兜底入口。预渲染钩子设定缺页标题和 `noindex`，具体路径与交互由客户端接管。部署后仍需核实托管平台是否返回 HTTP 404 并使用该入口。
+- 内容（`content/`）在构建期固化，修改文章后需要重新构建部署才会生效。
 - 文章页 `description` 等渲染细节见 `docs/content-system.md`。
 
 ## 4. 包管理器与 node_modules 卫生
