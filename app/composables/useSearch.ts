@@ -17,11 +17,24 @@ export interface HighlightSegment {
   hit: boolean
 }
 
-const SNIPPET_BEFORE = 24
-const SNIPPET_AFTER = 72
+const SNIPPET_BEFORE = 60
+const SNIPPET_AFTER = 142
+
+export const searchTerm = (value: string) => value.trim().replace(/\s+/g, ' ')
+
+function validIndex(entries: unknown): entries is SearchIndexEntry[] {
+  if (!Array.isArray(entries)) return false
+  const paths = new Set<string>()
+  for (const entry of entries) {
+    if (typeof entry?.path !== 'string' || !/^\/blog\/[^?#\s]+$/.test(entry.path) ||
+      paths.has(entry.path) || typeof entry.text !== 'string') return false
+    paths.add(entry.path)
+  }
+  return true
+}
 
 export const highlightSegments = (text: string, keyword: string): HighlightSegment[] => {
-  const q = keyword.trim().toLowerCase()
+  const q = searchTerm(keyword).toLowerCase()
   if (!q) return [{ text, hit: false }]
 
   const segments: HighlightSegment[] = []
@@ -47,14 +60,24 @@ const extractSnippet = (text: string, position: number, length: number): string 
 }
 
 export const useSearch = () => {
-  const { articles } = useBlog()
+  const { articles, recentArticles, status, error, refresh, tags } = useBlog()
 
   const indexEntries = useState<SearchIndexEntry[] | null>('search-index-entries', () => null)
   const indexStatus = useState<'idle' | 'loading' | 'ready' | 'failed'>('search-index-status', () => 'idle')
 
   const textByPath = computed(() => {
     const lookup = new Map<string, string>()
-    indexEntries.value?.forEach((entry) => lookup.set(entry.path, entry.text))
+    if (!indexEntries.value) return lookup
+    const byPath = new Map(articles.value?.map(article => [article.path, article]))
+    // Nuxt Content prepends the title and description to the first section, outside the rendered body.
+    for (const entry of indexEntries.value) {
+      const article = byPath.get(entry.path)
+      if (!article) continue
+      const prefix = searchTerm([article.title, article.description].join(' '))
+      const text = searchTerm(entry.text)
+      const body = text === prefix || text.startsWith(prefix + ' ') ? text.slice(prefix.length).trimStart() : text
+      lookup.set(entry.path, body)
+    }
     return lookup
   })
 
@@ -68,8 +91,8 @@ export const useSearch = () => {
 
     status.value = 'loading'
     try {
-      const data = await $fetch<{ entries: SearchIndexEntry[] }>('/search-index.json')
-      if (!Array.isArray(data?.entries)) throw new Error('Unexpected search index payload')
+      const data = await $fetch<{ entries: unknown }>('/search-index.json', { retry: 0, timeout: 15000 })
+      if (!validIndex(data?.entries)) throw new Error('Unexpected search index payload')
       entries.value = data.entries
       status.value = 'ready'
     } catch (error) {
@@ -79,15 +102,15 @@ export const useSearch = () => {
   }
 
   const search = (keyword: string): SearchResult[] => {
-    const q = keyword.trim().toLowerCase()
+    const q = searchTerm(keyword).toLowerCase()
     if (!q) return []
 
     const lookup = textByPath.value
     const results: SearchResult[] = []
 
     for (const article of articles.value ?? []) {
-      const metaMatched = [article.title, article.description, article.category, ...articleTags(article)]
-        .some((field) => field?.toLowerCase().includes(q))
+      const metaMatched = [article.title, article.description, article.category, ...articleTags(article).map(tag => '#' + tag)]
+        .some(field => field && searchTerm(field).toLowerCase().includes(q))
 
       const text = lookup.get(article.path)
       let snippet: string | null = null
@@ -102,5 +125,6 @@ export const useSearch = () => {
     return results.sort((a, b) => Number(b.metaMatched) - Number(a.metaMatched))
   }
 
-  return { indexStatus, loadIndex, search }
+  const preview = (path: string) => textByPath.value.get(path)?.slice(0, 202)
+  return { indexStatus, loadIndex, search, preview, articles, recentArticles, status, error, refresh, tags }
 }

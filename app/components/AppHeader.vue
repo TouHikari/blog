@@ -4,7 +4,19 @@ import { ref, onMounted, onUnmounted } from 'vue'
 const isScrolled = ref(false)
 const scrollThreshold = 100
 const isMenuOpen = ref(false)
-const headerRef = ref<HTMLElement | null>(null)
+const menu = ref<HTMLDialogElement>()
+const artwork = useState('artwork-enabled', () => true)
+useHead(() => ({ htmlAttrs: { class: artwork.value ? '' : 'no-art' } }))
+const sections = [
+  { path: '/', name: '首页', label: 'Home', icon: 'mdi:home-outline' },
+  { path: '/blog', name: '归档', label: 'Archives', icon: 'mdi:archive-outline' },
+  { path: '/categories', name: '分类', label: 'Categories', icon: 'mdi:folder-outline' },
+  { path: '/tags', name: '标签', label: 'Tags', icon: 'mdi:tag-outline' },
+  { path: '/about', name: '关于', label: 'About', icon: 'mdi:account-outline' }
+]
+const route = useRoute()
+const wide = import.meta.client ? window.matchMedia('(min-width: 768px)') : null
+const current = (path: string) => route.path === path || (path === '/blog' && route.path.startsWith('/blog/'))
 
 let scrollFrame: number | null = null
 const handleScroll = () => {
@@ -15,76 +27,67 @@ const handleScroll = () => {
   })
 }
 
-const toggleMenu = () => {
-  isMenuOpen.value = !isMenuOpen.value
-}
-
-const handleDocumentClick = (event: MouseEvent) => {
-  if (!isMenuOpen.value) return
-  if (headerRef.value && event.target instanceof Node && headerRef.value.contains(event.target)) return
+function closeMenu() {
+  menu.value?.close()
   isMenuOpen.value = false
 }
 
-const handleKeydown = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && isMenuOpen.value) {
-    isMenuOpen.value = false
-    headerRef.value?.querySelector<HTMLButtonElement>('.hamburger-button')?.focus()
-  }
+function toggleMenu() {
+  if (isMenuOpen.value) return closeMenu()
+  menu.value?.showModal()
+  isMenuOpen.value = true
 }
 
+function searchFromMenu() {
+  closeMenu()
+  window.dispatchEvent(new Event('touhikari:search'))
+}
+
+function backdrop(event: MouseEvent) {
+  if (!menu.value || event.target !== menu.value) return
+  const box = menu.value.getBoundingClientRect()
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeMenu()
+}
+
+watch(() => route.fullPath, closeMenu)
 onMounted(() => {
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
-  document.addEventListener('click', handleDocumentClick)
-  document.addEventListener('keydown', handleKeydown)
+  wide?.addEventListener('change', closeMenu)
 })
 
 onUnmounted(() => {
   if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
   window.removeEventListener('scroll', handleScroll)
-  document.removeEventListener('click', handleDocumentClick)
-  document.removeEventListener('keydown', handleKeydown)
+  wide?.removeEventListener('change', closeMenu)
+  closeMenu()
 })
 </script>
 
 <template>
-  <div ref="headerRef" class="header-container" :class="{ 'scrolled': isScrolled }">
+  <header class="header-container" :class="{ 'scrolled': isScrolled }">
     <div class="navbar">
-      <NuxtLink to="/" aria-label="TouHikari 首页" @click="isMenuOpen = false">
+      <NuxtLink to="/" aria-label="TouHikari 首页" @click="closeMenu">
         <span class="nav-brand">
           <span>[</span><span class="navbar-brand-name">TouHikari</span><span class="navbar-brand-at">@</span><span class="navbar-brand-host">localhost</span><span>&nbsp;~]$</span>
         </span>
       </NuxtLink>
       <nav class="nav-items" aria-label="主导航">
-        <NuxtLink to="/blog">
-          <span class="nav-button">
-            <Icon name="mdi:database" class="nav-icon" />
-            Archives
-          </span>
-        </NuxtLink>
-        <NuxtLink to="/categories">
-          <span class="nav-button">
-            <Icon name="mdi:folder-network" class="nav-icon" />
-            Categories
-          </span>
-        </NuxtLink>
-        <NuxtLink to="/tags">
-          <span class="nav-button">
-            <Icon name="mdi:tag-multiple" class="nav-icon" />
-            Tags
-          </span>
-        </NuxtLink>
-        <NuxtLink to="/about">
-          <span class="nav-button">
-            <Icon name="mdi:account-circle" class="nav-icon" />
-            About
-          </span>
+        <NuxtLink v-for="entry in sections.slice(1)" :key="entry.path" :to="entry.path">
+          <span class="nav-button" :class="{ active: current(entry.path) }">{{ entry.label }}</span>
         </NuxtLink>
       </nav>
+      <SiteSearch @open="closeMenu" />
+      <button
+        class="art-toggle" type="button" :aria-pressed="artwork"
+        :title="artwork ? '关闭装饰' : '开启装饰'" aria-label="艺术装饰" @click="artwork = !artwork"
+      >
+        <Icon :name="artwork ? 'mdi:creation-outline' : 'mdi:eye-off-outline'" size="21" />
+      </button>
       <div class="mobile-nav">
         <UiButton
           type="nav" class="hamburger-button"
-          :aria-expanded="isMenuOpen" aria-controls="mobile-nav-menu"
+          :aria-expanded="isMenuOpen" aria-controls="mobile-nav-menu" aria-haspopup="dialog"
           :aria-label="isMenuOpen ? '关闭菜单' : '打开菜单'"
           @click="toggleMenu"
         >
@@ -104,36 +107,34 @@ onUnmounted(() => {
           </svg>
         </UiButton>
       </div>
-      <Transition name="menu-expand">
-        <div v-if="isMenuOpen" id="mobile-nav-menu" class="mobile-nav-items">
-          <NuxtLink to="/blog" @click="toggleMenu">
-            <span class="nav-button">
-              <Icon name="mdi:database" class="nav-icon" />
-              Archives
-            </span>
-          </NuxtLink>
-          <NuxtLink to="/categories" @click="toggleMenu">
-            <span class="nav-button">
-              <Icon name="mdi:folder-network" class="nav-icon" />
-              Categories
-            </span>
-          </NuxtLink>
-          <NuxtLink to="/tags" @click="toggleMenu">
-            <span class="nav-button">
-              <Icon name="mdi:tag-multiple" class="nav-icon" />
-              Tags
-            </span>
-          </NuxtLink>
-          <NuxtLink to="/about" @click="toggleMenu">
-            <span class="nav-button">
-              <Icon name="mdi:account-circle" class="nav-icon" />
-              About
-            </span>
-          </NuxtLink>
+      <dialog
+        id="mobile-nav-menu" ref="menu" class="mobile-nav-items" aria-label="全站导航"
+        @close="isMenuOpen = false" @click="backdrop"
+      >
+        <div class="menu-title">
+          全站导航<small>Index</small>
+          <button type="button" aria-label="关闭菜单" @click="closeMenu">
+            <Icon name="mdi:close" size="20" />
+          </button>
         </div>
-      </Transition>
+        <nav aria-label="主导航">
+          <NuxtLink
+            v-for="entry in sections" :key="entry.path" :to="entry.path"
+            :class="{ active: current(entry.path) }" @click="closeMenu"
+          >
+            <Icon :name="entry.icon" size="21" /> <strong>{{ entry.name }}</strong>
+            <small>{{ entry.label }}</small>
+          </NuxtLink>
+        </nav>
+        <div class="menu-tools">
+          <button type="button" @click="searchFromMenu"><Icon name="mdi:magnify" size="20" /> 搜索</button>
+          <button type="button" :aria-pressed="artwork" @click="artwork = !artwork">
+            装饰 <span class="switch" />
+          </button>
+        </div>
+      </dialog>
     </div>
-  </div>
+  </header>
 </template>
 
 <style scoped lang="scss">
@@ -160,7 +161,7 @@ onUnmounted(() => {
 .navbar {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  gap: 10px;
   align-items: center;
   height: 100%;
   margin: 0 auto;
@@ -189,8 +190,23 @@ onUnmounted(() => {
 
 .nav-items {
   display: flex;
-  flex-direction: row;
+  margin-left: auto;
   height: 100%;
+}
+
+.art-toggle {
+  width: 44px;
+  height: 44px;
+  margin-right: -7px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  color: $muted;
+  background: transparent;
+  cursor: pointer;
+  &:is(:hover, :focus-visible) { background: $panel; color: $phosphor; }
 }
 
 .navbar > a,
@@ -215,48 +231,79 @@ onUnmounted(() => {
 }
 
 .mobile-nav-items {
-  display: flex;
-  gap: 10px;
-  flex-direction: column;
-  background: $panel;
+  position: fixed;
+  inset: min(62px, 25dvh) 20px auto auto;
+  box-sizing: border-box;
+  width: min(312px, 100% - 40px);
+  margin: 0;
+  padding: 6px 9px;
+  max-height: calc(100dvh - min(62px, 25dvh) - 12px);
   border: 1px solid $rule;
-  box-shadow: 0 10px 24px rgba($black, .4);
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  padding: 10px;
-  overflow-y: auto;
-  max-height: calc(100dvh - #{$header-height-mobile} - 24px);
-  z-index: 1;
+  border-radius: 15px;
+  color: $paper;
+  background: color-mix(in srgb, $panel 95%, $paper);
+  box-shadow: 0 18px 65px rgba($black, .56);
+  overscroll-behavior: contain;
+  font: 15px/1.5 $font-sans;
+  transform-origin: 94% 0;
 
-  .nav-button {
-    justify-content: flex-start;
+  &::backdrop { background: rgba($black, .32); }
+  &[open] { animation: menu-enter .19s ease-out; }
+  nav { padding-block: 8px; }
+  a, button, .menu-title, .menu-tools { display: flex; align-items: center; gap: 10px; }
+  button {
+    cursor: pointer;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    &:last-child { margin-left: auto; }
+  }
+  a { height: 47px; padding: 0 13px; border-radius: 8px; color: inherit; }
+  a .iconify { color: $amber; }
+  a small { margin-left: auto; }
+  small { font: 11px $font-mono; text-transform: uppercase; color: $muted; letter-spacing: .08em; }
+  .menu-title { border-bottom: 1px solid $rule; padding: 0 0 4px 12px; }
+  .menu-title small { color: $amber; }
+  .menu-tools { border-top: 1px solid $rule; padding: 5px 6px 0; }
+  .active, a:hover { background: rgba($phosphor, .11); color: $phosphor; }
+  .active :is(strong, small, .iconify) { color: inherit; }
+  .switch {
+    width: 22px;
+    padding: 3px;
+    color: $muted;
+    border: 1px solid;
+    border-radius: 20px;
+    &::before {
+      content: '';
+      display: block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      transition: transform .16s;
+    }
+  }
+  [aria-pressed=true] .switch {
+    color: $phosphor;
+    &::before { transform: translateX(12px); }
   }
 }
 
 .nav-button {
   display: flex;
   align-items: center;
-  gap: .5em;
-  padding-inline: .9em;
-  font: 400 14px/1.5 $font-mono;
+  padding-inline: 13px;
+  font: 500 14px/1.5 $font-mono;
   color: $ink;
-  height: 100%;
-  min-height: 44px;
-
-  .nav-icon {
-    color: $muted;
-  }
-}
-
-a:is(:hover, :focus-visible, .router-link-active) .nav-button {
-  color: $phosphor;
-  box-shadow: inset 0 -2px $phosphor;
-
-  .nav-icon {
-    color: inherit;
-  }
+  height: 34px;
+  border-radius: 22px;
+  transition: background .16s, color .16s;
+  &:hover { color: $phosphor; }
+  &.active { color: $screen; background: $phosphor; }
 }
 
 .hamburger-icon {
@@ -283,23 +330,8 @@ a:is(:hover, :focus-visible, .router-link-active) .nav-button {
   }
 }
 
-.menu-expand-enter-active,
-.menu-expand-leave-active {
-  transition: all 0.1s ease-in-out;
-}
-
-.menu-expand-enter-from,
-.menu-expand-leave-to {
-  opacity: 0;
-  transform: translateY(-20px);
-  clip-path: inset(0 0 100% 0);
-}
-
-.menu-expand-enter-to,
-.menu-expand-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-  clip-path: inset(0 0 0 0);
+@keyframes menu-enter {
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
@@ -311,9 +343,9 @@ a:is(:hover, :focus-visible, .router-link-active) .nav-button {
     font-size: clamp(13px, 3.8vw, 16px);
   }
 
-  .nav-items {
-    display: none;
-  }
+  .navbar { gap: 2px; }
+  .navbar > a { margin-right: auto; }
+  .nav-items, .art-toggle { display: none; }
 
   .mobile-nav {
     display: flex;

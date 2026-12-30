@@ -11,7 +11,6 @@
       </div>
       <div class="page-container">
         <div class="inner">
-          <HomeSearch class="page-search" />
           <div class="page-content">
             <div class="page-home-slot">
               <slot />
@@ -66,18 +65,13 @@
   .inner {
     display: grid;
     grid-template-columns: $page-columns;
-    grid-template-rows: auto 1fr;
     gap: 1.5rem var(--column-gap);
   }
 }
 
-.page-search {
-  grid-column: 2;
-}
 
 .page-content {
   grid-column: 1;
-  grid-row: 1 / span 2;
   min-width: 0;
 }
 
@@ -144,9 +138,6 @@
     }
   }
 
-  .page-search :deep(h2) {
-    display: none;
-  }
 }
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {

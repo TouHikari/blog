@@ -8,7 +8,7 @@
 
 /* 全局 */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   color-scheme: dark;
   color: $ink;
   background-color: $screen;
@@ -17,6 +17,11 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: auto;
   overflow-y: scroll;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -37,6 +42,17 @@ body {
   html {
     scroll-behavior: auto;
   }
+
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html.no-art {
+  scroll-behavior: auto;
+
+  &::before, body::before { display: none; }
 
   *, *::before, *::after {
     animation: none !important;
