@@ -174,7 +174,7 @@ code {
 
 #{$reading-scope} :is(p, li, blockquote, td, th, figcaption) a[href]:not(:where(.blog-tag, .alert-content *, .katex *, pre *, :has(img))) {
   color: var(--mint);
-  text-decoration: underline solid $link-underline 1px;
+  text-decoration: underline solid var(--inline-underline, #{$link-underline}) 1px;
   text-underline-offset: .2em;
   line-break: auto;
   word-break: normal;

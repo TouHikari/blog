@@ -73,10 +73,10 @@ a {
 }
 
 .footer-container a {
-  color: $phosphor;
+  color: var(--footer-link, #{$phosphor});
 
   &:not(.nuxt-link) {
-    text-decoration: underline solid $link-underline 1px;
+    text-decoration: underline solid var(--footer-underline, #{$link-underline}) 1px;
     text-underline-offset: .2em;
     @include sweep-base;
 

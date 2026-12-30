@@ -95,7 +95,7 @@ defineProps<{ articles: Article[] }>()
       top: 2px;
       pointer-events: none;
       font: 25px/1.4 $font-mono;
-      color: $phosphor;
+      color: $home-accent;
     }
 
     a {
@@ -117,12 +117,22 @@ defineProps<{ articles: Article[] }>()
 
   .blog-date {
     font: .8rem/1.5 $font-mono;
-    color: $ink;
+    color: $home-date;
     flex: none;
+  }
+
+  .category-stamp {
+    background-color: $home-category;
+
+    &:is(:hover, :focus-visible, :active) {
+      background-color: $sweep-bg;
+      color: $sweep-ink;
+    }
   }
 }
 
 .blog-excerpt {
+  --inline-underline: #{rgba($phosphor, .46)};
   font: 400 16px/1.79 $font-sans;
   color: $ink;
 

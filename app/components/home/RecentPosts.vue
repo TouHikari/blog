@@ -65,7 +65,7 @@ h2 {
   }
   @media (min-width: $breakpoint-tablet) {
     &.current::before { background: $phosphor; color: $screen; }
-    &.current a { color: $phosphor; }
+    &.current:not(.is-related) a { color: $home-link; }
   }
   &.is-related a { color: $phosphor; }
 }
@@ -99,7 +99,7 @@ h2 {
 
 .recent-date {
   font-size: 0.75em;
-  color: $muted;
+  color: $home-recent-date;
   font-family: $font-mono;
   line-height: 1.6;
 }

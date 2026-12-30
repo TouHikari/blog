@@ -62,6 +62,8 @@ const activePath = useFeedProgress(feed)
 @use '~/styles/font-stacks' as *;
 
 .container {
+  --footer-link: #{$amber};
+  --footer-underline: #{rgba($amber, .54)};
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -133,7 +135,7 @@ const activePath = useFeedProgress(feed)
 
   :deep(strong) {
     font: 700 1rem/1.5 $font-mono;
-    &::before { content: '> '; color: $phosphor; }
+    &::before { content: '> '; color: $home-accent; }
   }
 
   :deep(em) {
@@ -161,15 +163,15 @@ const activePath = useFeedProgress(feed)
       width: 15px;
       height: 12px;
       margin-right: 10px;
-      background: repeating-linear-gradient(110deg, $phosphor 0 3px, transparent 3px 5px);
-      color: $phosphor;
+      background: repeating-linear-gradient(110deg, $home-accent 0 3px, transparent 3px 5px);
+      color: $home-accent;
       font-family: $font-mono;
     }
   }
 
   a {
     font: 600 14px $font-sans;
-    color: $phosphor;
+    color: $amber;
 
     &:is(:hover, :focus-visible) {
       color: $sweep-bg;

@@ -55,10 +55,11 @@ h2 {
   pointer-events: none;
   overflow-wrap: anywhere;
   font-weight: 500;
-  color: $phosphor;
+  color: $home-link;
   .link-name, &::after { pointer-events: auto; cursor: pointer; }
   &::after {
     content: '↗';
+    color: $phosphor;
     display: inline-block;
     padding-left: .5em;
     font-family: $font-mono;

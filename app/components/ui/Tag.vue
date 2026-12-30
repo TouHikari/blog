@@ -65,6 +65,11 @@ const emit = defineEmits<{
     color: $screen;
   }
 
+  &.home-tag:where(.link) {
+    color: $home-tag-text;
+    background: $home-tag-bg;
+  }
+
   &.active, &[aria-current=true] {
     color: $screen;
     background: $phosphor;

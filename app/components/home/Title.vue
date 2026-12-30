@@ -52,6 +52,7 @@ onMounted(() => {
     mask-image: linear-gradient(90deg, transparent, black 12%, black 93%, transparent);
   }
   .slogan-container { width: max(445px, 45%); min-height: 48px; }
+  .heart-icon { color: $home-heart; }
   html.no-art & .title { text-shadow: none; }
 
   @media (min-width: $breakpoint-mobile) and (max-width: 1100px) {
