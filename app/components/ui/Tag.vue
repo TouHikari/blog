@@ -29,41 +29,39 @@ const emit = defineEmits<{
 @use '~/styles/variables' as *;
 
 .blog-tag {
-  font-family: $font-mono;
+  font-family: $font-sans;
+  font-weight: 500;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   font-size: .82rem;
   line-height: 1.5;
-  min-height: 24px;
+  min-height: 27px;
+  gap: .45em;
   max-width: 100%;
   overflow-wrap: anywhere;
   text-align: left;
-  color: $muted;
-  border: 0;
-  padding: 0;
-  background: none;
-
-  &::before {
-    content: '#';
-    color: $rose;
-    margin-right: .15em;
-    opacity: .88;
-  }
+  color: $tag-text;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 3px 11px;
+  background: $tag-bg;
+  transition: color .15s, background-color .15s, border-color .15s;
+  :deep(small) { color: inherit; opacity: .76; font-family: $font-mono; }
 
   &.link,
   &.interactive {
     cursor: pointer;
   }
 
-  &:hover, &.active {
-    color: $paper;
-    text-decoration: underline;
-    text-decoration-color: $rose;
-    text-underline-offset: .22em;
+  &:is(.link, .interactive):is(:hover, :focus-visible) {
+    background: $amber;
+    color: $screen;
   }
 
-  &.active {
-    color: $amber;
+  &.active, &[aria-current=true] {
+    color: $screen;
+    background: $phosphor;
   }
 }
 </style>

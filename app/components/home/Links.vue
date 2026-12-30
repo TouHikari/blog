@@ -1,6 +1,6 @@
 <template>
-  <div class="links-container" data-lock-container>
-    <h2 data-lock-marked>相关链接</h2>
+  <div class="links-container">
+    <h2><Icon name="mdi:link-variant" aria-hidden="true" />相关链接</h2>
     <ul class="links-list">
       <li data-lock-marked>
         <a class="links" href="https://github.com/TouHikari" target="_blank" rel="noopener noreferrer">GitHub - TouHikari</a>
@@ -32,15 +32,15 @@ h2 {
 }
 
 .links-container {
-  user-select: none;
+  font-family: $font-sans;
 }
 
 .links-list {
   display: flex;
   flex-direction: column;
   margin: 0;
-  list-style-type: circle;
-  padding: 0 0 0 20px;
+  list-style-type: none;
+  padding: 0;
 }
 
 .links-list li {
@@ -48,15 +48,15 @@ h2 {
   font-size: 14px;
 }
 
-.links-list li::marker {
-  color: $rose;
-}
-
 .links {
-  display: block;
+  display: inline;
+  font-weight: 500;
+  &::after { content: ' ↗'; font-family: $font-mono; }
 
   &:hover {
-    color: $rose;
+    color: $amber;
+    text-decoration: underline;
+    text-underline-offset: .2em;
   }
 }
 </style>

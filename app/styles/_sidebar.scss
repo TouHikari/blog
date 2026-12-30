@@ -8,14 +8,20 @@
   margin-bottom: $margin-bottom;
 }
 
-@mixin sidebar-title($margin-bottom: 1em) {
-  @include sidebar-heading($margin-bottom);
-  font: 600 1rem/1.7 $font-cyber;
+@mixin sidebar-title($margin-bottom: 10px) {
+  margin: 0 0 $margin-bottom;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 700 17px/1.6 $font-sans;
   color: $paper;
 
-  &::before {
-    content: '// ';
-    font-family: $font-mono;
-    color: $phosphor;
+  .iconify { color: $phosphor; font-size: 19px; }
+  &::after {
+    content: '';
+    flex: 1;
+    height: 5px;
+    background: repeating-linear-gradient(120deg, rgba($muted, .32) 0 1px, transparent 1px 4px);
+    mask-image: linear-gradient(to right, black, transparent);
   }
 }

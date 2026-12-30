@@ -1,19 +1,23 @@
 <template>
-  <div class="tags-cloud-container" data-lock-container>
-    <h2 data-lock-marked>标签云</h2>
-    <div
-      class="tags-cloud"
-      data-lock-marked
-      data-lock-bg="#FF408020"
-      data-lock-border="1px solid #FF408040"
-    >
-      <UiTag 
-        v-for="tag in tags" 
-        :key="tag.name" 
-        :to="{ path: '/tags', query: { tag: tag.name } }" 
+  <div v-if="tags.length" class="tags-cloud-container">
+    <h2>
+      <Icon name="mdi:tag-outline" aria-hidden="true" />标签云
+      <NuxtLink to="/tags">全部 {{ tags.length }} 个标签 →</NuxtLink>
+    </h2>
+    <div class="tags-cloud">
+      <UiTag
+        v-for="tag in visible"
+        :key="tag.name"
+        :to="{ path: '/tags', query: { tag: tag.name } }"
         class="tag-item"
       >
         {{ tag.name }}
+      </UiTag>
+      <UiTag
+        v-if="tags.length > limit" clickable :aria-expanded="open" :aria-label="open ? '收起额外标签' : '展开其余标签'"
+        class="more" @click="open = !open"
+      >
+        {{ open ? '收起' : '+' + (tags.length - limit) }}
       </UiTag>
     </div>
   </div>
@@ -21,6 +25,9 @@
 
 <script lang="ts" setup>
 const { tags } = useBlog()
+const open = ref(false)
+const limit = 9
+const visible = computed(() => open.value ? tags.value : tags.value.slice(0, limit))
 </script>
 
 <style lang="scss" scoped>
@@ -28,10 +35,13 @@ const { tags } = useBlog()
 @use '~/styles/font-stacks' as *;
 @use '~/styles/sidebar' as *;
 
-.tags-cloud-container {
-  font-family: $font-pixel;
-  user-select: none;
+.tags-cloud-container h2 a {
+  order: 1;
+  font: 400 12px $font-sans;
+  color: $ink;
+  &:hover { color: $phosphor; }
 }
+.more { color: $phosphor; }
 
 h2 {
   @include sidebar-title(0);
@@ -40,14 +50,8 @@ h2 {
 .tags-cloud {
   display: flex;
   flex-wrap: wrap;
-  gap: .45rem .85rem;
+  gap: 7px;
   align-items: center;
-  padding: 1em 0;
-  // 强制 GPU 加速，避免父容器层级变化影响子元素
-  transform: translateZ(0);
-  z-index: 1;
-  position: relative;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  padding-top: 14px;
 }
 </style>
