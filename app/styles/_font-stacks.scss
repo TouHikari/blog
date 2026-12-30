@@ -116,6 +116,7 @@ $font-mono: $font-latin-mono, $font-cjk-mono, $font-fallback-mono;
 
 // 衬线字体栈 - 纯西文 → 纯中文 → 系统回退
 $font-serif: $font-latin-serif, $font-cjk-serif, $font-fallback-serif;
+$font-news: "Noto Serif SC", "Source Han Serif SC Heavy", "Songti SC", "STSong", $font-cjk-serif;
 
 // 赛博朋克字体栈 - 纯西文 → 纯中文 → 系统回退
 $font-cyber: $font-latin-cyber, $font-cjk-cyber, $font-fallback-mono;

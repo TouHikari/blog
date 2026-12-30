@@ -123,6 +123,24 @@ input[type="checkbox"] {
 }
 
 :root {
+  --screen: #{$screen};
+  --panel: #{$panel};
+  --paper: #{$paper};
+  --ink: #{$ink};
+  --muted: #{$muted};
+  --mint: #{$phosphor};
+  --hot: #{$amber};
+  --line: #{$rule};
+  --rule: #{$rule};
+  --tag: #{$tag-bg};
+  --tag-fg: #{$tag-text};
+  --danger: #{$rose};
+  --warning: #{$warning};
+  --loading: #{$loading};
+  --sans: #{$font-sans};
+  --mono: #{$font-mono};
+  --news: #{$font-news};
+  --head: #{$font-cyber};
   --frame-width: min(#{$single-column-width}, 100% - 40px);
   --header-height: #{$header-height};
   --column-gap: #{$column-gap};

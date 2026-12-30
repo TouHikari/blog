@@ -86,15 +86,19 @@ $text-secondary: #e6fff9;
 $text-muted: #a7ffef;
 
 // 阅读界面独立于图表、代码高亮和错误状态的信号色。
-$paper: #edf2ee;
-$ink: #c0cbcf;
-$muted: #93a3af;
-$phosphor: #74e2cd;
-$amber: #f3c386;
-$rose: #ff8d9e;
-$screen: #0c1014;
-$panel: #11171c;
-$rule: rgba(#adcfda, .16);
+$paper: #fafaf3;
+$ink: #d4d5ce;
+$muted: #a5aaa2;
+$phosphor: #d1ff39;
+$amber: #b9b7ff;
+$rose: #ff897d;
+$screen: #0c0d0c;
+$panel: #1c1e19;
+$rule: #35382f;
+$tag-bg: #22251e;
+$tag-text: #dae6c5;
+$loading: #74dcff;
+$warning: #ffd16a;
 $text-selection-bg: $cyberpunk-light-yellow;
 
 // 边框颜色
