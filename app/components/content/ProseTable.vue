@@ -26,7 +26,7 @@ export default {
 </script>
 
 <template>
-  <div class="prose-table-scroll">
+  <div class="prose-table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0">
     <table :class="$props.class" :style="$props.style">
       <slot />
     </table>
@@ -41,6 +41,10 @@ export default {
   max-width: 100%;
   margin: 1rem 0;
   overflow-x: auto;
+  box-sizing: border-box;
+  border-top: 3px solid var(--mint);
+  border-radius: 4px;
+  scrollbar-color: var(--muted) var(--panel);
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 
@@ -50,16 +54,16 @@ export default {
   }
 
   &::-webkit-scrollbar-track {
-    background: rgba($cyberpunk-background-pink, 0.1);
+    background: var(--panel);
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba($cyberpunk-cyan, 0.55);
+    background: var(--muted);
     transition: background-color 0.15s;
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: $cyberpunk-pink;
+    background: var(--mint);
   }
 }
 </style>

@@ -27,6 +27,47 @@ strong {
 
 .content-prose {
   line-height: 1.9;
+  min-width: 0;
+
+  p {
+    line-break: strict;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    text-align-last: start;
+  }
+
+  [data-article-body] p { text-align: justify; }
+  [data-article-body] :is(.alert-content, li, blockquote, td, th, figcaption) p { text-align: start; }
+  [data-article-body] li::marker { color: var(--mint); }
+  [data-article-body] a[href]:not(:is(h2,h3,h4,h5,h6) > a) {
+    text-underline-offset: .2em;
+    text-decoration: underline;
+    &:hover { color: var(--hot); }
+  }
+
+  .prose-table-scroll {
+    table {
+      width: 100%;
+      font: 400 15px/1.72 var(--sans);
+      text-align: start;
+      color: var(--ink);
+    }
+    td, th {
+      padding: 10px 14px;
+      min-width: 6em;
+      overflow-wrap: normal;
+      word-break: normal;
+      border-color: var(--line);
+      vertical-align: top;
+    }
+    th {
+      font: 600 14px/1.65 var(--sans);
+      color: var(--mint);
+      background: var(--panel);
+    }
+    tbody tr:hover { background: color-mix(in srgb, var(--mint) 6%, transparent); }
+  }
 
   :is(h2, h3, h4, h5, h6) {
     line-height: 1.5;
@@ -73,10 +114,11 @@ code {
 .main-content :not(pre)>code {
   margin: 0;
   padding: 1px 6px;
-  color: $rose;
+  color: var(--hot);
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: rgba($muted, .1);
   font-size: .875em;
-  overflow-wrap: break-word;
 }
 
 /* 组件负责各自的链接状态，避免覆盖归档、标签与搜索结果的文字色。 */

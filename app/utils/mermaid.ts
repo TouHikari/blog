@@ -7,11 +7,6 @@ import type { Mermaid } from "mermaid";
  * 保证页面中存在多个图表的并发渲染不会互相干扰。
  */
 
-/* ---------------------------------------------------------------------------
- * 主题：暗色赛博朋克
- * 主色：亮黄 #FFFF00（$cyberpunk-light-yellow）
- * 辅色：粉 #FF4080 / 黄 #FFBE0B
- * ------------------------------------------------------------------------ */
 const THEME_VARIABLES = {
   darkMode: true,
   background: "transparent",
@@ -19,55 +14,55 @@ const THEME_VARIABLES = {
   // 通用文本与标题
   fontFamily: '"JetBrains Mono", "Noto Sans SC", "Microsoft YaHei", monospace',
   fontSize: "15px",
-  textColor: "#e7fffa",
-  titleColor: "#FFFF00",
+  textColor: "#fafaf3",
+  titleColor: "#d1ff39",
 
   // 节点（流程/状态图）
-  primaryColor: "rgba(255, 255, 0, 0.1)",
-  primaryTextColor: "#e7fffa",
-  primaryBorderColor: "#FFFF00",
-  secondaryColor: "rgba(255, 64, 128, 0.1)",
-  secondaryTextColor: "#e7fffa",
-  secondaryBorderColor: "#FF4080",
-  tertiaryColor: "rgba(255, 132, 0, 0.1)",
-  tertiaryTextColor: "#e7fffa",
-  tertiaryBorderColor: "#FFBE0B",
-  mainBkg: "rgba(255, 255, 0, 0.1)",
-  nodeBorder: "#FFFF00",
-  nodeTextColor: "#e7fffa",
+  primaryColor: "rgba(209, 255, 57, 0.1)",
+  primaryTextColor: "#fafaf3",
+  primaryBorderColor: "#d1ff39",
+  secondaryColor: "rgba(185, 183, 255, 0.1)",
+  secondaryTextColor: "#fafaf3",
+  secondaryBorderColor: "#b9b7ff",
+  tertiaryColor: "rgba(255, 209, 106, 0.1)",
+  tertiaryTextColor: "#fafaf3",
+  tertiaryBorderColor: "#ffd16a",
+  mainBkg: "rgba(209, 255, 57, 0.1)",
+  nodeBorder: "#d1ff39",
+  nodeTextColor: "#fafaf3",
 
   // 连线
-  lineColor: "#FF4080",
-  defaultLinkColor: "#FF4080",
-  arrowheadColor: "#FF4080",
-  edgeLabelBackground: "rgba(10, 13, 14, 0.85)",
+  lineColor: "#b9b7ff",
+  defaultLinkColor: "#b9b7ff",
+  arrowheadColor: "#b9b7ff",
+  edgeLabelBackground: "rgba(12, 13, 12, 0.85)",
 
   // 子图（subgraph / cluster）
-  clusterBkg: "rgba(255, 255, 0, 0.05)",
-  clusterBorder: "rgba(255, 255, 0, 0.45)",
+  clusterBkg: "rgba(209, 255, 57, 0.05)",
+  clusterBorder: "rgba(209, 255, 57, 0.45)",
 
   // 状态图
-  labelBackgroundColor: "rgba(10, 13, 14, 0.85)",
+  labelBackgroundColor: "rgba(12, 13, 12, 0.85)",
 
-  // 甘特图（亮黄=任务 / 高亮=运行 / 橙=完成 / 粉=被抢占）
-  sectionBkgColor: "rgba(255, 255, 0, 0.04)",
-  sectionBkgColor2: "rgba(255, 255, 0, 0.04)",
-  altSectionBkgColor: "rgba(255, 64, 128, 0.04)",
-  gridColor: "rgba(255, 255, 0, 0.14)",
-  taskBkgColor: "rgba(255, 255, 0, 0.45)",
-  taskBorderColor: "#FFFF00",
-  taskTextColor: "#0a0b0d",
-  taskTextLightColor: "#e7fffa",
-  taskTextDarkColor: "#0a0b0d",
+  // 甘特图的批注和时间轴需要兼顾亮色任务条和深色画布。
+  sectionBkgColor: "rgba(209, 255, 57, 0.04)",
+  sectionBkgColor2: "rgba(209, 255, 57, 0.04)",
+  altSectionBkgColor: "rgba(185, 183, 255, 0.04)",
+  gridColor: "rgba(209, 255, 57, 0.14)",
+  taskBkgColor: "rgba(209, 255, 57, 0.45)",
+  taskBorderColor: "#d1ff39",
+  taskTextColor: "#0c0d0c",
+  taskTextLightColor: "#fafaf3",
+  taskTextDarkColor: "#0c0d0c",
   taskTextOutsideColor: "#ffe9c4",
-  taskTextClickableColor: "#FFFF00",
-  activeTaskBkgColor: "rgba(255, 255, 0, 0.8)",
-  activeTaskBorderColor: "#FFFF00",
-  doneTaskBkgColor: "rgba(255, 132, 0, 0.55)",
-  doneTaskBorderColor: "#FFBE0B",
-  critBkgColor: "rgba(255, 64, 128, 0.5)",
-  critBorderColor: "#FF4080",
-  todayLineColor: "#FFFF00",
+  taskTextClickableColor: "#d1ff39",
+  activeTaskBkgColor: "rgba(209, 255, 57, 0.8)",
+  activeTaskBorderColor: "#d1ff39",
+  doneTaskBkgColor: "rgba(255, 209, 106, 0.55)",
+  doneTaskBorderColor: "#ffd16a",
+  critBkgColor: "rgba(255, 137, 125, 0.5)",
+  critBorderColor: "#ff897d",
+  todayLineColor: "#d1ff39",
 };
 
 let mermaidPromise: Promise<Mermaid> | null = null;
