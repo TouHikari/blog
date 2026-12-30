@@ -95,18 +95,24 @@ const backdrop = ref(false)
   height: 35px;
   padding: 0 10px;
   border: 1px solid var(--rule);
-  border-radius: 8px;
-  color: var(--ink);
-  background: none;
+  border-radius: 20px;
+  color: var(--paper);
+  background: var(--panel);
+  transition: box-shadow .25s, border-color .2s;
   cursor: pointer;
   font: 14px var(--sans);
   white-space: nowrap;
-  &:hover { color: var(--mint); }
+  &:is(:hover, :focus-visible) {
+    border-color: var(--mint);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--mint) 7%, transparent);
+  }
   kbd { font: 11px var(--mono); border: 1px solid var(--rule); padding: 1px 4px; border-radius: 4px; }
   @media (max-width: 960px) {
     width: 44px;
     height: 44px;
     border: 0;
+    background: none;
+    border-radius: 50%;
     span, kbd { display: none; }
   }
 }

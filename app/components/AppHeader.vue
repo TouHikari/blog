@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
 
 .nav-brand {
   font: 700 16px/1.5 $font-mono;
-  color: $ink;
+  color: $paper;
 
   .navbar-brand-name {
     color: $phosphor;
@@ -211,10 +211,7 @@ onBeforeUnmount(() => {
     color: $amber;
   }
 
-  &:hover {
-    color: $paper;
-    text-shadow: 0 0 10px rgba($phosphor, .3);
-  }
+  a:is(:hover, :focus-visible) & { text-shadow: 0 0 10px rgba($brand-glow, .3); }
 }
 
 .nav-items {
@@ -331,8 +328,8 @@ onBeforeUnmount(() => {
   color: $ink;
   height: 34px;
   border-radius: 22px;
-  transition: background .16s, color .16s;
-  &:hover { color: $phosphor; }
+  transition: background .13s;
+  a:is(:hover, :focus-visible) &:not(.active) { background: $nav-hover; }
   &.active { color: $screen; background: $phosphor; }
 }
 

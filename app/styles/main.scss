@@ -4,6 +4,7 @@
 @use './maple-mono-cn';
 @use './alimama-shuheiti';
 @use './content' as *;
+@use './link-sweep' as *;
 @use './scanlines';
 
 /* 全局 */
@@ -74,8 +75,18 @@ a {
 .footer-container a {
   color: $phosphor;
 
-  &:hover {
-    color: $rose;
+  &:not(.nuxt-link) {
+    text-decoration: underline solid $link-underline 1px;
+    text-underline-offset: .2em;
+    @include sweep-base;
+
+    &:is(:hover, :focus-visible) {
+      @include sweep-active;
+    }
+  }
+
+  &.nuxt-link:is(:hover, :focus-visible) {
+    color: $nuxt-link-hover;
     text-decoration: underline;
   }
 }

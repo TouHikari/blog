@@ -37,6 +37,7 @@ defineProps<{ articles: Article[] }>()
 <style scoped lang="scss">
 @use '~/styles/font-stacks' as *;
 @use '~/styles/variables' as *;
+@use '~/styles/link-sweep' as *;
 
 .blog-list {
   font-family: $font-sans;
@@ -99,14 +100,9 @@ defineProps<{ articles: Article[] }>()
 
     a {
       color: var(--title-color);
-      background: linear-gradient($phosphor, $phosphor) 100% 50% / 0% 100% no-repeat;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-      transition: color .15s, background-size .18s;
+      @include sweep-base;
       &:hover, &:focus-visible {
-        color: $screen;
-        background-position: 0 50%;
-        background-size: 100% 100%;
+        @include sweep-active;
       }
     }
   }

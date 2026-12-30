@@ -1,5 +1,6 @@
 @use './variables' as *;
 @use './font-stacks' as *;
+@use './link-sweep' as *;
 
 /* 标题样式 */
 h1,
@@ -173,14 +174,12 @@ code {
 
 #{$reading-scope} :is(p, li, blockquote, td, th, figcaption) a[href]:not(:where(.blog-tag, .alert-content *, .katex *, pre *, :has(img))) {
   color: var(--mint);
-  text-decoration: none;
+  text-decoration: underline solid $link-underline 1px;
+  text-underline-offset: .2em;
   line-break: auto;
   word-break: normal;
   overflow-wrap: anywhere;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  background: linear-gradient(var(--mint), var(--mint)) no-repeat 100% 50% / 0 100%;
-  transition: background-size .165s cubic-bezier(.22, .76, .27, 1), color .13s;
+  @include sweep-base;
 
   &[data-flow-external]::after {
     content: '↗' / '';
@@ -190,10 +189,7 @@ code {
   }
 
   &:is(:hover, :focus-visible) {
-    color: var(--screen);
-    background-position: 0 50%;
-    background-size: 100% 100%;
-    text-shadow: none;
+    @include sweep-active;
   }
 
   :is(strong, em, code) {
