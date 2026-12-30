@@ -1,6 +1,6 @@
 # 组件体系
 
-组件位于 `app/components/`，按用途分为 `content/`、`blog/`、`home/`、`ui/` 四个目录，另有根级公共组件。
+组件位于 `app/components/`。根级组件负责全站入口和布局，子目录按内容、阅读、索引、搜索、插画等用途组织。下表均以该目录为基准。
 
 ## 1. Markdown 组件（content/）
 
@@ -8,17 +8,18 @@
 
 | 组件 | MDC 名称 | Props | 说明 |
 | --- | --- | --- | --- |
-| `Alert.vue` | `::alert` | `type: 'info' \| 'warning' \| 'danger'`（默认 `info`） | 左侧竖条 + 图标 + hover 渐变叠加层；`info` 蓝色、`warning` 黄、`danger` 红；图标使用 `mdi:*`（`@nuxt/icon`） |
-| `Tabs.vue` | `::tabs` | 插槽即标签页 | 默认激活第一个 slot；标签头横向可滚动 |
+| `Alert.vue` | `::alert` | `type: 'info' \| 'warning' \| 'danger'`（默认 `info`） | 用内联 SVG 和语义色区分说明、注意及错误。正文摘要单独渲染 |
+| `Tabs.vue` | `::tabs` | 命名插槽即标签页 | 默认选中第一项，横向溢出时可滚动。支持左右键、Home、End 切换 |
 | `ProsePre.vue` | 覆盖默认 `pre` | `code/language/filename/highlights/meta/class/style` | 行号逻辑见下；`mermaid` 语言拦截交给 `Mermaid.vue` |
-| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | 表格外层包裹横向滚动容器（`.prose-table-scroll`），防止宽表格撑开页面 |
-| `Mermaid.vue` | （由 ProsePre 内部使用） | `code?: string` | 客户端渲染 Mermaid 为 SVG；渲染失败时显示错误提示并回退源码 |
+| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域，宽表格不撑开页面 |
+| `Mermaid.vue` | 由 ProsePre 内部使用 | `code?: string` | 客户端渲染 SVG，成功后交给 `ReaderDiagram`，失败时提示并回退源码 |
 
-### ProsePre 行号规则
+### ProsePre 行号与折叠
 
 - 默认**显示**行号；
 - 语言为 `diff`（或类名含 `language-diff`）时**不显示**；
 - 文件名或类名含 `no-lines` 时**不显示**；
+- 超过 24 行的普通代码块默认预览 12 行。复制使用完整源码。搜索命中折叠部分时可向 `pre` 派发 `reader:expand` 展开；
 - 行高亮 / 聚焦行 / 诊断色 / diff 的写作语法见 `.qoder/skills/touhikari-blog-dev/references/mdc-authoring.md`。
 
 ### Markdown 组件语法
@@ -53,28 +54,42 @@
 
 | 组件 | 职责 |
 | --- | --- |
-| `AppHeader.vue` | 固定顶栏：`[TouHikari@localhost ~]$` 品牌、Archives/Categories/Tags/About 导航；滚动超过 100px 后加阴影；移动端汉堡菜单（`menu-expand` Transition） |
-| `AppFooter.vue` | 页脚：欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 渲染防水合不一致）、备案号；整块为 Lock Marked 容器 |
-| `TypewriterSlogan.client.vue` | 打字机标语（client-only）；随机选取 `SLOGANS` 且一轮内不重复，偏好减少动态效果时只显示静态标语，配置见 `app/utils/constants.ts` |
-| `ArticlePage.vue` | 文章页共用渲染容器：`blog/[...slug]` 与 `test/[...slug]` 两个页面统一使用（`collection` prop 区分数据源，默认 `blog`），承载 `useArticle` + description Alert + `ContentRenderer` 与 `Loading...` / `Article not found!` 两态 |
+| `AppHeader.vue` | 固定顶栏、栏目导航、全站搜索和装饰开关。移动导航使用原生 `dialog`，打开搜索、切页或进入宽屏时关闭。装饰状态通过 `useState` 和 `html.no-art` 在站内同步 |
+| `AppFooter.vue` | 欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 防止水合不一致）和备案号 |
+| `TypewriterSlogan.client.vue` | 调用 `useTypewriter`，随机选取 `SLOGANS` 且一轮内不重复。为标语预留高度，偏好减少动态时显示静态文字，配置见 `app/utils/constants.ts` |
+| `PageColumns.vue` | 统一内页标题、主列和版权提示。默认插槽承载正文，`#after` 放文末导航，`#aside` 放目录或索引工具 |
+| `ArticlePage.vue` | `collection` 默认为 `blog`，测试页传 `test`。文章描述非空才显示摘要，`ContentRenderer` 渲染正文。测试页不展示博客标签和邻文推荐。错误分流见 [页面与布局](pages-and-layouts.md#7-错误页apperrorvue) |
+| `SiteEmpty.vue` | 用 `title`、`note` 描述空态。`action` 配 `to` 渲染链接，否则派发 `reset`。可用 `search` 增加搜索按钮 |
+| `SiteSearch.vue` | 按钮、Ctrl / Cmd + K 或 `touhikari:search` 事件唤起。使用 `useSearchDialog` 管理查询、输入法组合、键盘选项、预览、重试和焦点，`useSearchLocation` 处理结果落点 |
 
 ## 3. blog/
 
 | 组件 | 职责 |
 | --- | --- |
-| `Title.vue` | default 布局的文章页标题：打字机逐字渲染 + 光标闪烁 + 心跳图标 + 标语；消费 `usePageTitle` 的全局标题；完整标题与逐字显示的标题共用网格预留行高，偏好减少动态效果时直接显示全文 |
-| `List.vue` | 文章列表（标题 / 日期 / 摘要 / 标签）；数据来自 `useBlog`，可选 prop `articles` 传入筛选结果（标签/分类展开区复用）；摘要区两端对齐；每个条目为 Lock Marked 容器 |
-| `QueryResult.vue` | 查询结果单元：终端风查询头（`label` / `term` / 条目数）+ `BlogList`，左侧荧光竖条；供 `/tags`、`/categories` 就地展开使用 |
+| `Title.vue` | 直接渲染完整文章标题、日期和分类，栏目显示中文标题与 `usePageTitle` 提供的标识。插画使用 `ArtSectionPrint` |
+| `List.vue` | 首页列表要求传入 `articles`，由首页布局查询。标题、分类、标签和摘要内链接分别可点，日期及空白不跳转。优先渲染 `excerptContent`，其次使用描述，最后显示“暂无摘要” |
+| `QueryResult.vue` | 分类与标签选中后的结果列表。接收 `model` 和 `articles`，使用原生 `details` 展开摘要，按筛选种类、条件和文章路径记住展开状态 |
 
-## 4. home/
+## 4. 首页与其他功能组件
+
+### home/
 
 | 组件 | 职责 |
 | --- | --- |
-| `Title.vue` | 首页主标题（固定文案 + `bootup` 开机动画）与标语 |
-| `Search.vue` | 侧边栏「搜索」：终端风输入框；元数据（标题 / 描述 / 分类 / 标签）经 `useSearch` 即时匹配，正文经构建时索引匹配并展示高亮片段；`UiCollapse` 展开 / 收起动画 + 结果限高滚动；带 Lock Marked 标记 |
-| `RecentPosts.vue` | 侧边栏「最近文章」：`recentArticles`（前 5 篇），带 Lock Marked 标记 |
-| `TagsCloud.vue` | 侧边栏「标签云」：`tags` 计数排序，跳转 `/tags?tag=<名字>` 深链（Vue Router query 自动编解码）；带 Lock Marked 标记 |
-| `Links.vue` | 侧边栏「相关链接」：GitHub / Bilibili / 网易云音乐 / 友链；带 Lock Marked 标记 |
+| `Title.vue` | 首页英文主标题、`bootup` 动画、标语和 `ArtSolarEye` 头图 |
+| `RecentPosts.vue` | 展示 `recentArticles` 前五篇，按 `activePath` 标出当前阅读位置 |
+| `TagsCloud.vue` | 默认显示九个标签，可展开其余标签。通过 Vue Router 的 `query` 跳转 `/tags?tag=<名字>` |
+| `Links.vue` | 相关链接，包括 GitHub、哔哩哔哩、网易云音乐和友链 |
+
+### 阅读、栏目与装饰组件
+
+| 目录 | 分工 |
+| --- | --- |
+| `reader/` | `Outline` 消费 `useReadProgress` 提供的章节、当前项和百分比，窄屏可展开目录。`Neighbors` 生成邻文及关联推荐。`Diagram` 提供放大、拖动、键盘移动与还原 |
+| `catalog/` | `Shell` 统一查询标题、排序、标签查找及错误和空态，`Rail` 展示相关导航，`Cover` 为可见的分类卡片绘制静态封面。数据和 URL 同步由 `useCatalog` 负责 |
+| `about/` | `pages/about.vue` 从 Markdown 的 minimark 结构提取标题、连接记录与联系入口。`Outline` 使用原始标题 ID 追踪当前位置，`Contacts` 展示完整或紧凑联系链接 |
+| `search/` | `SearchFeedback`、`SearchPreview`、`SearchHighlight` 和 `SearchArt` 分别负责状态反馈、正文预览、文字高亮和搜索插画。正文匹配使用构建时的 `search-index.json` |
+| `art/` | `SolarEye` 绘制首页头图，`FeedPrint` 绘制首页装饰，`SectionPrint` 按需加载栏目或文章绘图模块。动画跟随可见性、减少动态和装饰开关 |
 
 ## 5. ui/
 
@@ -86,19 +101,15 @@
 
 ## 6. Lock Marked 集成点
 
-以下区域已接入鼠标跟随与吸附系统（详细机制见 `docs/lock-marked-guide.md`）：
+实际命中范围以 `app/plugins/mouse-follower.client.ts` 的 `MARKED_SELECTOR` 为准。当前包括顶栏导航链接和按钮、首页“全部归档”及阅读工具按钮。单独添加 `data-lock-marked` 不会扩大吸附范围。
 
-- 文章列表条目（`blog/List.vue`）：容器 `data-lock-container`，标题/摘要/标签 `data-lock-marked`；
-- 首页侧边栏（`home/*`）与页脚（`AppFooter.vue`）：各条目 `data-lock-marked`；
-- 错误页（`app/error.vue`）：面板 `data-lock-container`，恢复按钮 `data-lock-marked`（hover 保持透明背景以便光标可见）；
-- 首页/关于/文章页正文容器：仅预埋了 `data-lock-bg="#FF408020"`、`data-lock-border="1px solid #FF408040"`（未启用 `data-lock-scan`，正文内链接/按钮暂不吸附）。
-
-新增标记时注意：被标记元素背景应保持透明或半透明，否则吸附光标会被遮挡（见 Lock Marked 文档的层级策略）。
+插件仅在支持悬停的精细指针设备上运行。减少动态、关闭装饰、打开对话框、拖动或选中文字时避免吸附。正文、标签、文章列表和摘要仍应支持原生选择、复制与点击。
 
 ## 7. 组件编写约定
 
-- 一律使用 `<style scoped lang="scss">`，通过 `@use` 复用 `variables` / `fonts` / `terminal-glow`；不硬编码色值与字体。
+- 组件样式使用 `<style scoped lang="scss">`，通过 `@use` 复用 `variables` / `font-stacks` / `terminal-glow`，不硬编码色值与字体。字体 CSS 统一由 `main.scss` 加载，勿在组件重复引入 `fonts`。
 - Props 使用 TS 接口 + `withDefaults`（参考 `Alert.vue`、`Button.vue`）。
 - 客户端副作用（事件监听、定时器）必须在 `onUnmounted` 中清理（参考 `AppHeader.vue`、`AppFooter.vue`、`blog/Title.vue`）。
 - 仅客户端渲染的组件使用 `.client.vue` 后缀（`TypewriterSlogan.client.vue`）。
 - 涉及 SSR 水合差异的 UI（如随机图标、时间显示）用 `onMounted` 置位（`isMounted` 模式）或 `ClientOnly` 包裹，避免水合警告。
+- 正文排版由 `plugins/typography.client.ts` 在挂载后标记原有元素，配合 `styles/_content.scss` 控制断行。保留原始文本节点，以免影响 Vue 更新、复制和搜索高亮的 `Range`。

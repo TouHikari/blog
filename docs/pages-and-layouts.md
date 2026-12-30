@@ -7,24 +7,30 @@
 | 路径 | 页面文件 | 布局 | 状态 |
 | --- | --- | --- | --- |
 | `/` | `pages/index.vue` | `home` | 已实现（内容来自 `content/index.md`） |
-| `/about` | `pages/about.vue` | `default` | 已实现（内容来自 `content/about.md`） |
-| `/blog` | `pages/blog/index.vue` | `default` | 已实现（归档页：统计头 + 年/月分组列表，数据来自 `useBlog`） |
+| `/about` | `pages/about.vue` | `default` | 从 `content/about.md` 读取正文、连接记录和联系入口，保留原始标题锚点 |
+| `/blog` | `pages/blog/index.vue` | `default` | 按年分组的月份日历和文章列表，可切换时间顺序，支持 `?year=2026&month=06` |
 | `/blog/[...slug]` | `pages/blog/[...slug].vue` | `default` | 已实现（文章页；渲染由 `ArticlePage` 承载，`useArticle('blog')`） |
 | `/test/[...slug]` | `pages/test/[...slug].vue` | `default` | 已实现（渲染测试页；渲染由 `ArticlePage` 承载，`collection="test"` → `useArticle('test')`） |
-| `/categories` | `pages/categories/index.vue` | `default` | 已实现（分类索引：点击就地展开结果，数据来自 `useBlog`） |
-| `/tags` | `pages/tags/index.vue` | `default` | 已实现（标签云：点击就地展开结果，支持 `?tag=` 参数） |
+| `/categories` | `pages/categories/index.vue` | `default` | 分类封面、篇数和近作，可按篇数或名称排序，支持 `?category=os` |
+| `/tags` | `pages/tags/index.vue` | `default` | 按分类分组的标签索引，支持查找标签和 `?tag=vue%203` 等分享链接 |
 
-> 标签与分类均采用「就地展开」交互（`ui/Collapse.vue` 承载高度动画），无独立详情页；首页侧栏标签云通过 `/tags?tag=<名字>` 跳转并自动展开对应标签；列表型页面（`/blog`、`/categories`、`/tags`）均设 `definePageMeta({ hideLicense: true })` 隐藏 CC 版权 Alert。
+三个索引页通过 `useCatalog` 复用 `useBlog` 的可见文章，均设置 `definePageMeta({ hideLicense: true })`。静态首屏和水合都先显示默认索引，挂载后读取路由查询并响应前进、后退。分类和标签选中后在同一路径显示匹配文章，每篇摘要可独立展开。排序、标签查找词和摘要展开状态由 `useState` 在站内切页时保留，分享和刷新以 URL 中的筛选条件为准。
+
+归档月份必须为两位数 `01` 至 `12`，并且要带年份。缺年或格式错误时，使用 `router.replace` 仅去除月份，保留其他查询参数和锚点。合法空月份、未知分类或标签保留原条件并给出清除入口。查询失败显示重试，不当作空列表。
 
 ## 2. 布局
 
 | 布局 | 适用 | 结构 |
 | --- | --- | --- |
-| `default.vue` | 默认（文章页、关于页等） | `AppHeader` → `BlogTitle`（页内标题）→ `.content-prose` 正文区（末尾自动附加 CC BY-SA 4.0 版权 Alert）→ `AppFooter` |
-| `home.vue` | 首页（`definePageMeta({ layout: 'home' })`） | `AppHeader` → `HomeTitle` → 左侧首页内容与 `BlogList`，右侧搜索、最近文章、标签云与链接 → `AppFooter`。宽度低于 1024px 时搜索框位于首页内容上方，其余侧栏内容移到文末 |
+| `default.vue` | 默认（文章页、关于页等） | `AppHeader` → `main.main-content` 中的页面插槽 → `AppFooter`。内页通过 `PageColumns` 统一页头和正文网格 |
+| `home.vue` | 首页（`definePageMeta({ layout: 'home' })`） | `AppHeader` → `HomeTitle` → 首页 Markdown 和 `BlogList`，右侧最近文章、标签云与链接 → `AppFooter`。低于 1024px 时侧栏移至文末 |
 | `clean.vue` | 预留 | 空布局，当前未被任何页面使用 |
 
-正文区与首页共用 `--frame-width` 和 `--column-gap`。桌面主列占扣除间距后的 5/7，窄屏使用全栏宽度。`default.vue` 以伪元素标注正文的起止位置。`default` 布局末尾自动附加的 CC BY-SA 4.0 版权 Alert 可通过页面 `definePageMeta({ hideLicense: true })` 隐藏；文章页（`/blog/*`、`/test/*`）的版权条显隐由 `useArticle` 数据驱动——数据（含 payload 缓存命中）就绪后写入 `route.meta.hideLicense`，文章不存在（或生产环境下的草稿）时自动隐藏。watch 必须使用 `flush: 'sync'`：SSR 下非 sync 的 watch 不建立 effect、无法跟随异步数据 resolve，sync 才能保证预渲染 HTML 判定正确；同时避免在导航守卫中查询内容（会触发客户端 WASM SQLite 初始化，拖慢跳转）。
+正文区与首页共用 `--frame-width` 和 `--column-gap`。宽度达到 1024px 时主列占扣除间距后的 5/7，窄屏改为单列。顶栏的菜单断点独立为 768px。全站搜索由 `AppHeader` 提供，支持按钮及 Ctrl / Cmd + K。
+
+`PageColumns` 先渲染 `BlogTitle`，再将默认插槽置于 `.content-prose` 内。`#after` 在正文及版权提示下方，`#aside` 用于目录或栏目工具列。未设置 `hideLicense` 时，正文末尾显示 CC BY-SA 4.0 版权提示。
+
+文章页（`/blog/*`、`/test/*`）通过 `useArticle` 写入 `route.meta.hideLicense`，文章不存在或为生产环境草稿时隐藏版权提示。此处保留 `immediate: true` 和 `flush: 'sync'`，以便 SSR 既能处理 payload 缓存命中，又能跟随异步查询结果更新。避免在导航守卫查询内容，以免提前触发客户端 WASM SQLite 初始化。
 
 页脚贴底：`default` 与 `home` 布局的根容器均为纵向 flex（`min-height: 100dvh`）且 `main` 占满剩余高度——页面内容不足一屏时页脚保持贴住视口底部。
 
@@ -35,16 +41,15 @@
 1. 优先级：`customTitle`（组件调用 `setTitle` 设置） > `titleMap` 静态映射 > 路径回退。
 2. `titleMap` 映射：`/` → Home、`/about` → `[:INIT_USER/TouHikari]`、`/blog` → `[SYS_ARCHIVES]`、`/categories` → `[:METADATA_INDEX]`、`/tags` → `[TAG_CLOUD]`。
 3. `/blog/` 前缀的路径回退为 slug 文本；路由变化时仅清除已不属于新路由的 `customTitle`（生产构建下静态缓存命中会使 `setTitle` 先于 `_route` 同步执行，无条件清除会误删刚设置的标题）。
-4. 数据驱动页面（文章页）通过 watch 文章标题调用 `setTitle`，标题最终由 `blog/Title.vue` 以打字机方式渲染。
+4. `useArticle` 监听文章标题并调用 `setTitle`。`blog/Title.vue` 直接显示完整文章标题，栏目显示中文标题和终端标识。打字效果只用于独立的客户端标语。
 
 新增页面时的做法：在 `titleMap` 中登记路径，或由页面内调用 `setTitle`（数据加载完成后经 `watch` 同步）。
 
 ## 4. SEO
 
-- 全局默认：`nuxt.config.ts` 的 `app.head`（html `lang="zh-CN"`、标题、描述、keywords、Open Graph、Twitter Card、JSON-LD、canonical、RSS）。
-- 页面级覆盖：
-  - `pages/index.vue`：`useSeoMeta`（首页 title/description）；
-  - `useArticle`：getter 形式的 `useSeoMeta`（文章标题/描述随数据更新自动刷新）。
+- `nuxt.config.ts` 的 `app.head` 提供语言、默认标题、描述、关键词、Open Graph、Twitter Card 和站点 JSON-LD。RSS 链接声明本身不会生成订阅源。
+- `app.vue` 在运行时注册 `titleTemplate`。canonical 和 `og:url` 使用 `runtimeConfig.public.siteUrl` 与当前路径，排除查询、锚点和尾斜线。栏目筛选结果共用对应索引页的规范地址。
+- 首页读取 Markdown 的标题和描述。关于页标题为“关于我”，可读取 Markdown 描述。三个索引页设置各自的标题。`useArticle` 响应式更新标题、描述和分享信息，有内容的博客页还输出 `BlogPosting`。测试页、草稿及缺失文章使用 `noindex`。
 
 ## 5. 预加载（plugins/prefetch.client.ts）
 
@@ -59,9 +64,9 @@
 
 1. 在 `app/pages/` 下创建 `.vue` 文件（目录结构即路由）。
 2. 需要特殊布局时使用 `definePageMeta({ layout: 'home' })`。
-3. 内容驱动页面通过 `useAsyncData` + `queryCollection` 查询（保持同步模式，参考 `pages/index.vue`）；博客列表型页面复用 `useBlog`（参考 `pages/blog/index.vue`）。
+3. 内容驱动页面在 `<script setup>` 顶层调用 `useAsyncData` 和 `queryCollection`，参考 `pages/index.vue` 与 [Nuxt 异步上下文说明](nuxt-async-composable-pitfalls.md)。内页使用 `PageColumns`，博客索引复用 `CatalogShell` 和 `useCatalog`。
 4. 在 `usePageTitle` 的 `titleMap` 中登记标题（可选）。
-5. 交互区域可添加 Lock Marked 标记（`data-lock-container` / `data-lock-marked`）。
+5. 鼠标吸附仅限明确的控件，检查 `plugins/mouse-follower.client.ts` 的目标选择器。保持正文、摘要、标签和列表空白可自由选取。
 6. 完成后验证：SSR 无上下文报错、标题正确、CSS 在全部断点下正常。
 
 ## 7. 错误页（app/error.vue）
@@ -70,7 +75,8 @@
 
 - 不使用 `NuxtLayout`（布局渲染链不存在）；页面自行引用 `AppHeader` / `AppFooter`，保持全局导航与页脚信息（备案号、运行时长）完整；
 - `app.vue` 的 `titleTemplate` 不生效，错误页自带完整标题（`404 | TouHikari.top`）；
-- 文案与配色区分 404（页面不存在）与其它状态码（如 500 服务器故障），`statusCode` 缺省兜底为 500；
+- 错误页设置 `noindex`。`useArticle` 仅对当前路径的查询结果调用 `showError`，查询成功但无文章（含生产环境草稿）为 404，查询异常为 500。错误状态码缺省时按 500 处理。
+- 404 提供首页、站内搜索和归档。其他错误可重试，重试按钮暂时禁用，并调用 `clearNuxtData(route.path)` 和 `clearError()`，保留当前地址。重试仍可能失败。
 - 恢复导航使用 `clearError({ redirect: '/' })`：成功导航后错误态会被 Nuxt 自动清除（`pages/runtime/plugins/router.js` 的 `afterEach`）；当前 URL 已是 `/` 的重复导航场景（如首页运行时错误）由 `clearError` 自身兜底恢复——这也是恢复入口用 `<button>` 而非 `NuxtLink` 的原因；
 - 错误页内的 `NuxtLink`（`AppHeader` / `AppFooter`）可直接使用，导航成功后自动恢复；
-- 静态站行为：线上不存在的路径在 HTML 层由 EdgeOne 平台 404 兜底（不经过 `error.vue`）；`error.vue` 实际覆盖「客户端 SPA 导航到无效路径」与「运行时错误」场景。
+- 静态部署时，客户端导航或运行时错误由 Nuxt 处理。浏览器直达不存在的路径由 EdgeOne 的静态文件和 404 规则决定。需另验生产响应状态码与 HTML，不能从客户端错误页推断平台行为。

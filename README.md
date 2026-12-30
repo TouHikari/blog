@@ -24,11 +24,12 @@ TouHikari 的个人技术博客，采用「暗色终端 + 赛博朋克」视觉�
 
 ## 功能特性
 
-- 首页：文章列表 + 侧边栏（搜索 / 最近文章 / 标签云 / 相关链接）
-- 文章页：描述弹窗、MDC 自定义组件（Alert / Tabs）、代码行号与聚焦行高亮、Mermaid 图表、KaTeX 公式
-- 错误页：终端风 404 / 500 状态区分、霓虹大字与恢复导航
-- 交互效果：鼠标跟随与吸附系统（Lock Marked）、打字机标语、终端启动动画、扫描线
-- 性能：hover-only 预加载（50ms 防抖 + 去重；触屏设备跳过）
+- 首页保留完整 Markdown 摘要、最近文章、标签云和相关链接。桌面首页与阅读页共享 5∶2 网格。
+- 顶栏搜索支持 Ctrl / Cmd + K，加载全文索引时仍可查找文章元数据。点标题从头读，点命中片段可定位原文。
+- 文章支持章节目录、阅读进度、相邻与相关文章、MDC 提示及选项卡、代码折叠与复制、Mermaid 图表缩放拖动和 KaTeX 公式。
+- 归档、分类与标签支持通过查询参数分享筛选条件。缺页和加载异常分别提供恢复操作。
+- 标语打印机、程序插画、分层滚动和指定控件的鼠标吸附支持减少动态及关闭装饰。
+- 站内普通链接悬停 50ms 后预取，触屏按下 60ms 后预取，滚动或取消手势会撤销等待中的预取。
 - SEO：Open Graph、Twitter Card、JSON-LD、sitemap、robots
 
 ## 快速开始
@@ -52,11 +53,12 @@ npm run preview    # 本地预览生产构建
 
 ```text
 app/                 前端源码（Nuxt 4 目录结构）
-├─ components/       content（Markdown 组件）/ blog / home / ui + 根级公共组件
-├─ composables/      useArticle / useBlog / useSearch / usePageTitle / useTypewriter
+├─ art/              程序插画、页边绘制与指针几何
+├─ components/       content / blog / home / reader / catalog / search / art / about / ui
+├─ composables/      文章与索引查询、搜索定位、阅读进度、标语和视差
 ├─ layouts/          default / home / clean
 ├─ pages/            文件式路由页面
-├─ plugins/          mouse-follower（Lock Marked）/ prefetch（预加载）
+├─ plugins/          mouse-follower / prefetch / typography
 ├─ styles/           SCSS 变量、字体栈与终端特效
 ├─ types/ utils/     类型定义与工具（常量、日期、Mermaid 渲染）
 content/             Markdown 内容（index.md / about.md / blog/ / test/）
