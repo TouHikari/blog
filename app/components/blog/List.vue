@@ -29,6 +29,7 @@ defineProps<{ articles: Article[] }>()
           {{ tag }}
         </UiTag>
       </div>
+      <canvas class="feed-seam" width="0" height="0" aria-hidden="true" />
     </article>
   </div>
 </template>
@@ -57,6 +58,17 @@ defineProps<{ articles: Article[] }>()
   &.long-heading .blog-header { position: static; }
   border-bottom: 1px solid $rule;
 }
+
+.feed-seam {
+  position: absolute;
+  left: 0;
+  bottom: -12px;
+  width: 100%;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
+}
+:global(html.no-art .feed-seam) { display: none; }
 
 .blog-header {
   position: sticky;

@@ -174,21 +174,56 @@ input[type="checkbox"] {
   }
 }
 
+@keyframes heading-depth {
+  from {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 -100vw 0 -100vw);
+  }
+  to {
+    transform: translate3d(0, 59%, 0);
+    clip-path: inset(0 -100vw 77% -100vw);
+  }
+}
+
+@keyframes heading-edge {
+  from {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(-24px 0 var(--lead) 0);
+  }
+  to {
+    transform: translate3d(0, calc(-1 * var(--lead)), 0);
+    clip-path: inset(-24px 0 0 0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not(.no-art) .page-heading.is-layered {
     transform: translate3d(0, var(--retreat), 0);
     clip-path: inset(0 -100vw var(--cut) -100vw);
   }
-  html:not(.no-art) .page-heading.is-layered + :is(.content-container, .page-container)::before {
+  html:not(.no-art) .page-heading:is(.is-layered, .has-scroll-depth) + :is(.content-container, .page-container)::before {
     position: absolute;
     content: '';
     inset: -1px 0 auto;
     height: calc(2px + var(--lead));
-    transform: translate3d(0, calc(-1 * var(--lead)), 0);
     border-top: 1px solid $rule;
     background: $screen;
     box-shadow: 0 -7px 12px -7px rgba($black, .5);
     pointer-events: none;
+  }
+  html:not(.no-art) .page-heading.is-layered + :is(.content-container, .page-container)::before {
+    transform: translate3d(0, calc(-1 * var(--lead)), 0);
+  }
+  html:not(.no-art) .page-heading.has-scroll-depth,
+  html:not(.no-art) .page-heading + :is(.content-container, .page-container).has-scroll-depth::before {
+    animation: heading-depth auto linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px var(--depth-range);
+  }
+  html:not(.no-art) .page-heading + :is(.content-container, .page-container).has-scroll-depth::before {
+    --lead: calc(var(--depth-range) * .18);
+    clip-path: inset(-24px 0 var(--lead) 0);
+    animation-name: heading-edge;
   }
 }
 

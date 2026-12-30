@@ -4,7 +4,6 @@ import { createFeedPrint, drawFeedSeam } from '~/art/feedPrint'
 const layer = ref<HTMLElement>()
 const left = ref<HTMLCanvasElement>()
 const right = ref<HTMLCanvasElement>()
-const seams = ref<HTMLElement>()
 let dispose: (() => void) | undefined
 
 onMounted(() => {
@@ -13,14 +12,12 @@ onMounted(() => {
   const feed = content?.querySelector<HTMLElement>('.page-blog')
   const port = left.value
   const starboard = right.value
-  const holder = seams.value
-  if (!main || !content || !feed || !port || !starboard || !holder) return
+  if (!main || !content || !feed || !port || !starboard) return
 
   const root = document.documentElement
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const wing = createFeedPrint()
-  const visible = new Set<Element>()
-  const strips: HTMLCanvasElement[] = []
+  const visible = new Set<HTMLCanvasElement>()
   const clamp = (x: number) => Math.max(0, Math.min(1, x))
   let width = 0
   let height = 0
@@ -35,24 +32,12 @@ onMounted(() => {
   const enabled = () => !root.classList.contains('no-art') && !document.hidden
 
   function drawSeparators(y: number) {
-    let used = 0
-    const bounds = Array.from(visible, article => article.getBoundingClientRect())
-    for (const rect of bounds) {
-      if (rect.bottom < -25 || rect.bottom > height + 25 || !rect.width) continue
-      let strip = strips[used]
-      if (!strip) {
-        strip = document.createElement('canvas')
-        holder!.append(strip)
-        strips.push(strip)
-      }
-      used++
-      strip.hidden = false
-      strip.style.width = rect.width + 'px'
-      strip.style.transform = `translate3d(${rect.left}px, ${rect.bottom - 12}px, 0)`
-      const near = reduced.matches ? 0.5 : clamp(1 - (rect.bottom + y - progress) / height)
+    const bounds = Array.from(visible, strip => ({ strip, rect: strip.getBoundingClientRect() }))
+    for (const { strip, rect } of bounds) {
+      if (!rect.width) continue
+      const near = reduced.matches ? 0.5 : clamp(1 - (rect.top + 12 + y - progress) / height)
       drawFeedSeam(strip, rect.width, energy, near)
     }
-    for (let i = used; i < strips.length; i++) strips[i]!.hidden = true
   }
 
   function update(now: number) {
@@ -102,15 +87,18 @@ onMounted(() => {
   }
   const intersection = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target)
-      else visible.delete(entry.target)
+      const strip = entry.target
+      if (!(strip instanceof HTMLCanvasElement)) continue
+      if (entry.isIntersecting) visible.add(strip)
+      else if (visible.delete(strip)) strip.width = 0
     }
     schedule()
-  }, { rootMargin: '35px 0px' })
+  }, { rootMargin: '320px 0px' })
   const observeRows = () => {
     intersection.disconnect()
+    for (const strip of visible) strip.width = 0
     visible.clear()
-    for (const row of feed.querySelectorAll('.blog-item')) intersection.observe(row)
+    for (const strip of feed.querySelectorAll('.feed-seam')) intersection.observe(strip)
     schedule()
   }
   const resize = new ResizeObserver(measure)
@@ -147,7 +135,6 @@ onBeforeUnmount(() => dispose?.())
   <div ref="layer" class="feed-print" aria-hidden="true">
     <canvas ref="left" class="edge port" hidden />
     <canvas ref="right" class="edge starboard" hidden />
-    <div ref="seams" class="seams" />
   </div>
 </template>
 
@@ -170,12 +157,6 @@ onBeforeUnmount(() => dispose?.())
 }
 .port { left: 0; }
 .starboard { right: 0; }
-.seams :deep(canvas) {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 24px;
-}
 :global(html.no-art .feed-print) { display: none; }
 @media (max-width: #{$breakpoint-tablet - 1px}) {
   .edge { display: none; }

@@ -4,6 +4,20 @@ export function useHeadingDepth() {
     const rear = heading.value
     const front = rear?.nextElementSibling
     if (!rear || !(front instanceof HTMLElement)) return
+    if (CSS.supports('animation-timeline: scroll(root block)') && CSS.supports('animation-range: 0px 1px')) {
+      const measure = () => {
+        const height = rear.offsetHeight
+        for (const node of [rear, front]) {
+          node.style.setProperty('--depth-range', height + 'px')
+          node.classList.toggle('has-scroll-depth', height > 0)
+        }
+      }
+      const size = new ResizeObserver(measure)
+      size.observe(rear)
+      measure()
+      onBeforeUnmount(() => size.disconnect())
+      return
+    }
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.documentElement
     let height = 0
