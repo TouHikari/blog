@@ -15,9 +15,11 @@ const queryVisibleArticle = async (collection: 'blog' | 'test', path: string): P
 export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
   const route = useRoute()
   const { setTitle } = usePageTitle()
+  const app = useNuxtApp()
+  const path = route.path
   const { public: { siteUrl } } = useRuntimeConfig()
 
-  const { data: article, error, status } = useAsyncData(route.path, async () => {
+  const { data: article, error, status } = useAsyncData(path, async () => {
     const slug = Array.isArray(route.params.slug) ? route.params.slug.join('/') : route.params.slug
     if (!slug) return null
     
@@ -62,15 +64,17 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
     route.meta.hideLicense = !value
   }, { immediate: true, flush: 'sync' })
 
-  watch(() => article.value?.title, (newTitle) => {
-    if (newTitle) {
-      setTitle(newTitle)
-    }
-  }, { immediate: true })
+  watch(() => article.value?.title, (title) => {
+    if (title) setTitle(title)
+  }, { immediate: true, flush: 'sync' })
 
-  if (error.value) {
-    console.error('Error fetching article:', error.value)
-  }
+  watch(status, (state) => {
+    if (route.path !== path) return
+    if (state === 'error' || (state === 'success' && !article.value)) {
+      const statusCode = state === 'error' ? 500 : 404
+      app.runWithContext(() => showError({ statusCode, fatal: true }))
+    }
+  }, { immediate: true, flush: 'sync' })
 
   return {
     article,

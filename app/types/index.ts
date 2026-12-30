@@ -6,6 +6,7 @@ export interface Article {
   category?: string
   tags?: string[]
   draft?: boolean
+  toc?: boolean
   meta?: {
     excerpt?: Record<string, unknown>
     tags?: string[]

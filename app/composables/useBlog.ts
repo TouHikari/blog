@@ -3,41 +3,37 @@ import type { Article } from '~/types'
 // 兼容 tags 字段的两种历史存放位置（顶层 tags / meta.tags）
 export const articleTags = (article: Article): string[] => {
   const tags = article.tags || article.meta?.tags || []
-  return Array.isArray(tags) ? tags : []
+  return Array.isArray(tags) ? [...new Set(tags.filter(tag => typeof tag === 'string' && tag.trim()))] : []
 }
 
 export const useBlog = () => {
-  const { data: articles, refresh, status } = useAsyncData('blog-articles', async () => {
-    try {
-      // 字段投影：剔除 body（渲染 AST），避免列表数据把文章全文序列化进 payload
-      const allBlogArticles = await queryCollection('blog')
-        .select('title', 'path', 'date', 'description', 'tags', 'category', 'draft', 'meta')
-        .all()
+  const { data: articles, refresh, status, error } = useAsyncData('blog-articles', async () => {
+    // 字段投影：剔除 body（渲染 AST），避免列表数据把文章全文序列化进 payload
+    const allBlogArticles = await queryCollection('blog')
+      .select('title', 'path', 'date', 'description', 'tags', 'category', 'draft', 'meta')
+      .all()
 
-      if (!allBlogArticles || allBlogArticles.length === 0) {
-        return []
-      }
-
-      const visibleArticles = allBlogArticles.filter((article) => {
-        if (import.meta.dev) return true
-        return article.draft !== true
-      })
-
-      const processedArticles = visibleArticles.map((article) => {
-        const excerptContent = article.meta?.excerpt ?? null
-        return {
-          ...article,
-          excerptContent
-        } as Article
-      })
-
-      return processedArticles.sort((a, b) => 
-        new Date(b.date).getTime() - new Date(a.date).getTime()
-      )
-    } catch (error) {
-      console.error('Failed to fetch blog articles:', error)
+    if (!allBlogArticles || allBlogArticles.length === 0) {
       return []
     }
+
+    const visibleArticles = allBlogArticles.filter((article) => {
+      if (import.meta.dev) return true
+      return article.draft !== true
+    })
+
+    const processedArticles = visibleArticles.map((article) => {
+      const excerptContent = article.meta?.excerpt ?? null
+      return {
+        ...article,
+        excerptContent
+      } as Article
+    })
+
+    return processedArticles.sort((a, b) =>
+      new Date(b.date).getTime() - new Date(a.date).getTime()
+      || a.path.localeCompare(b.path, 'en')
+    )
   })
 
   const recentArticles = computed(() => {
@@ -46,7 +42,7 @@ export const useBlog = () => {
 
   const tags = computed(() => {
     if (!articles.value) return []
-    const tagCounts: Record<string, number> = {}
+    const tagCounts: Record<string, number> = Object.create(null)
     articles.value.forEach((article) => {
       articleTags(article).forEach((tag) => {
         tagCounts[tag] = (tagCounts[tag] || 0) + 1
@@ -59,7 +55,7 @@ export const useBlog = () => {
 
   const categories = computed(() => {
     if (!articles.value) return []
-    const categoryCounts: Record<string, number> = {}
+    const categoryCounts: Record<string, number> = Object.create(null)
     articles.value.forEach((article) => {
       if (article.category) {
         categoryCounts[article.category] = (categoryCounts[article.category] || 0) + 1
@@ -84,6 +80,7 @@ export const useBlog = () => {
     articlesByTag,
     articlesByCategory,
     refresh,
+    error,
     status
   }
 }
