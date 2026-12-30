@@ -1,46 +1,33 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import type { Article } from '~/types'
+import { toIsoDate } from '~/utils/date'
 
-// 使用全局标题状态
+defineProps<{ article?: Article | null }>()
+const route = useRoute()
+const sections: Record<string, string> = {
+  '/blog': '文章归档',
+  '/categories': '文章分类',
+  '/tags': '标签索引',
+  '/about': '关于我'
+}
 const { title: pageTitle } = usePageTitle()
 
 const isMounted = ref(false)
-const displayed = ref(pageTitle.value)
-let typingTimer: ReturnType<typeof setTimeout> | undefined
-
-function typeTitle(title: string) {
-  clearTimeout(typingTimer)
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    displayed.value = title
-    return
-  }
-
-  const characters = Array.from(title)
-  let offset = 0
-  displayed.value = ''
-  function tick() {
-    displayed.value += characters[offset++]
-    if (offset < characters.length) typingTimer = setTimeout(tick, 40)
-  }
-  if (characters.length) tick()
-}
-
-onMounted(() => {
-  isMounted.value = true
-  typeTitle(pageTitle.value)
-})
-
-watch(pageTitle, title => {
-  if (isMounted.value) typeTitle(title)
-})
-
-onUnmounted(() => clearTimeout(typingTimer))
+onMounted(() => { isMounted.value = true })
 </script>
 
 <template>
   <div class="blog-title-container">
-    <h1 class="title" :data-title="pageTitle" :aria-label="pageTitle">
-      <span><span class="title-text">{{ displayed }}</span><span class="cursor" aria-hidden="true">|</span></span>
+    <div v-if="article" class="stamp">
+      <NuxtLink v-if="route.path.startsWith('/blog/')" to="/blog">文章归档</NuxtLink>
+      <NuxtLink v-if="article.category" class="category-stamp" :to="{ path: '/categories', query: { category: article.category } }">
+        {{ article.category }}
+      </NuxtLink>
+      <time v-if="article.date" :datetime="toIsoDate(article.date)">{{ toIsoDate(article.date) }}</time>
+    </div>
+    <h1 class="title" :class="{ 'article-title': article }">
+      {{ article?.title || sections[route.path] || pageTitle }}
+      <small v-if="sections[route.path]">{{ pageTitle }}</small>
     </h1>
     <div class="slogan-container">
       <Icon v-if="isMounted" name="mdi:heart" class="heart-icon" />
@@ -56,22 +43,41 @@ onUnmounted(() => clearTimeout(typingTimer))
   @include page-heading;
 }
 
-.title {
-  display: grid;
+.blog-title-container .title {
+  font: 850 clamp(32px, 3.35vw, 48px)/1.25 var(--news);
+  color: var(--paper);
+  text-shadow: none;
+  word-break: normal;
+  line-break: strict;
 
-  &::before,
-  > span {
-    grid-area: 1 / 1;
+  &.article-title {
+    font-size: clamp(26px, 2.7vw, 40px);
+    color: var(--mint);
+    text-wrap: pretty;
   }
 
-  // 完整标题与打字层共享网格，字体加载和视口变化时自动预留行高。
-  &::before {
-    content: attr(data-title) '|';
-    visibility: hidden;
+  small {
+    font: 600 13px/1.6 var(--mono);
+    color: var(--mint);
+    margin-left: 12px;
+    white-space: nowrap;
   }
 }
-
-.cursor {
-  animation: blink 1s infinite;
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font: 13px/1.6 var(--mono);
+  margin-bottom: 12px;
+  color: var(--muted);
+  a:first-child:not(.category-stamp) {
+    color: var(--paper);
+    &:hover { color: var(--mint); }
+    &::after { content: '/'; margin-left: 10px; color: var(--muted); }
+  }
+}
+@media (max-width: 767px) {
+  .blog-title-container .title small { display: block; margin: 0; font-size: 11px; }
 }
 </style>
