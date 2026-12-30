@@ -1,6 +1,7 @@
 import type { RouterConfig } from 'nuxt/schema'
 import { START_LOCATION } from 'vue-router'
 import { useNuxtApp } from '#app'
+import { normalizeRoutePath } from '~/utils/routePath'
 
 type Position = { left: number, top: number }
 let cancelRestore: (() => void) | undefined
@@ -51,15 +52,17 @@ function restoreReading(path: string, hash: string, saved: Position | null) {
 export default {
   scrollBehavior(to, from, savedPosition) {
     const app = useNuxtApp()
-    const samePage = to.path === from.path
+    const path = normalizeRoutePath(to.path)
+    const samePage = path === normalizeRoutePath(from.path)
     cancelRestore?.()
     // 读者可能在静态正文出现后、客户端接管前已经滚动。
     if (from === START_LOCATION && !savedPosition && !to.hash) return false
 
-    const reading = to.path.startsWith('/blog/') || to.path.startsWith('/test/')
+    const blogArticle = path.startsWith('/blog/')
+    const reading = blogArticle || path.startsWith('/test/')
     if (reading && (to.hash || savedPosition)) {
       const initialAnchor = from === START_LOCATION && !!to.hash
-      restoreReading(to.path, to.hash, initialAnchor ? null : savedPosition)
+      restoreReading(path, to.hash, initialAnchor ? null : savedPosition)
       return false
     }
 
@@ -74,8 +77,8 @@ export default {
         }
       }
       // 匹配段落由正文就绪后的定位器处理，避免二次滚动。
-      if (to.path.startsWith('/blog/') && typeof to.query.find === 'string' && to.query.find.trim()) return false
-      if (samePage && !from.hash && !to.path.startsWith('/blog/')) return false
+      if (blogArticle && typeof to.query.find === 'string' && to.query.find.trim()) return false
+      if (samePage && !from.hash && !blogArticle) return false
       return { top: 0, left: 0, behavior: 'instant' as const }
     }
 

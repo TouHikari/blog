@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 import { faultDrawing } from '~/art/status.js'
+import { normalizeRoutePath } from '~/utils/routePath'
 
 const props = defineProps<{ error: NuxtError }>()
 
@@ -18,7 +19,7 @@ async function retry() {
   if (retrying.value) return
   retrying.value = true
   try {
-    clearNuxtData(route.path)
+    clearNuxtData(normalizeRoutePath(route.path))
     await clearError()
   } finally {
     retrying.value = false

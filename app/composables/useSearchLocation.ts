@@ -1,4 +1,5 @@
 import { locateSearchText } from '~/utils/searchLocation'
+import { normalizeRoutePath } from '~/utils/routePath'
 
 export function useSearchLocation() {
   const router = useRouter()
@@ -10,10 +11,11 @@ export function useSearchLocation() {
   function prepare() {
     stop?.()
     const route = router.currentRoute.value
+    const path = normalizeRoutePath(route.path)
     const query = route.query.find
     const move = !returning && !history.state?.searchReturn
     returning = false
-    if (!route.path.startsWith('/blog/') || route.hash || typeof query !== 'string' || !query.trim()) return
+    if (!path.startsWith('/blog/') || route.hash || typeof query !== 'string' || !query.trim()) return
 
     const controller = new AbortController()
     const { signal } = controller
@@ -32,7 +34,7 @@ export function useSearchLocation() {
     const started = performance.now()
     async function locate() {
       const root = Array.from(document.querySelectorAll<HTMLElement>('[data-article-body]'))
-        .find(el => !el.dataset.articleBody || el.dataset.articleBody === route.path)
+        .find(el => !el.dataset.articleBody || el.dataset.articleBody === path)
       if (!root?.textContent?.trim() && performance.now() - started < 5000) {
         timeout = window.setTimeout(locate, 80)
         return

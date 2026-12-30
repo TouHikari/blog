@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { normalizeRoutePath } from '~/utils/routePath'
 
 const isScrolled = ref(false)
 const scrollThreshold = 100
@@ -18,7 +19,8 @@ const route = useRoute()
 const wide = import.meta.client ? window.matchMedia('(min-width: 768px)') : null
 const reducedMotion = import.meta.client ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
 let menuMotion: Animation | undefined
-const current = (path: string) => route.path === path || (path === '/blog' && route.path.startsWith('/blog/'))
+const currentPath = computed(() => normalizeRoutePath(route.path))
+const current = (path: string) => currentPath.value === path || (path === '/blog' && currentPath.value.startsWith('/blog/'))
 
 let scrollFrame: number | null = null
 const handleScroll = () => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Article } from '~/types'
 import { toIsoDate } from '~/utils/date'
+import { normalizeRoutePath } from '~/utils/routePath'
 
 defineProps<{ article?: Article | null }>()
 const route = useRoute()
@@ -11,7 +12,8 @@ const sections: Record<string, string> = {
   '/about': '关于我'
 }
 const prints = { '/blog': 'archive', '/categories': 'category', '/tags': 'tags', '/about': 'about' } as const
-const kind = computed(() => prints[route.path as keyof typeof prints] ?? 'article')
+const path = computed(() => normalizeRoutePath(route.path))
+const kind = computed(() => prints[path.value as keyof typeof prints] ?? 'article')
 const { title: pageTitle } = usePageTitle()
 
 const isMounted = ref(false)
@@ -21,7 +23,7 @@ onMounted(() => { isMounted.value = true })
 <template>
   <div class="blog-title-container" :class="{ reading: kind === 'article' }">
     <div v-if="article" class="stamp">
-      <NuxtLink v-if="route.path.startsWith('/blog/')" to="/blog">文章归档</NuxtLink>
+      <NuxtLink v-if="path.startsWith('/blog/')" to="/blog">文章归档</NuxtLink>
       <NuxtLink v-if="article.category" class="category-stamp" :to="{ path: '/categories', query: { category: article.category } }">
         {{ article.category }}
       </NuxtLink>
@@ -29,8 +31,8 @@ onMounted(() => { isMounted.value = true })
     </div>
     <h1 class="title" :class="{ 'article-title': article }">
       <BlogTitleText v-if="article?.title" :text="article.title" />
-      <template v-else>{{ sections[route.path] || pageTitle }}</template>
-      <small v-if="sections[route.path]">{{ pageTitle }}</small>
+      <template v-else>{{ sections[path] || pageTitle }}</template>
+      <small v-if="sections[path]">{{ pageTitle }}</small>
     </h1>
     <div class="slogan-container">
       <Icon v-if="isMounted" name="mdi:heart" class="heart-icon" />
