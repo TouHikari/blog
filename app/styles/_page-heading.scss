@@ -5,17 +5,22 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  padding-block: 1.95rem 1.05rem;
+  box-sizing: border-box;
+  padding-block: 29px 27px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
 
-  &::before {
-    content: '';
+  .heading-art {
     position: absolute;
-    pointer-events: none;
-    z-index: -1;
     inset: 0 0 0 auto;
-    width: 49%;
-    background: linear-gradient(96deg, transparent 9%, rgba($phosphor, .38) 38%, $phosphor 53%, $paper 61%, $amber 69%, rgba($rose, .85) 79%, transparent 96%);
-    mask: url('~/assets/signal.svg') center right / 100% auto no-repeat;
+    z-index: -1;
+    width: 40%;
+    height: 100%;
+    mask-image: linear-gradient(97deg, transparent, black 21%);
+    pointer-events: none;
   }
 
   .title {
@@ -31,11 +36,10 @@
   .slogan-container {
     display: flex;
     gap: .65em;
-    margin-top: .8rem;
-    min-height: 3.2em;
-    max-width: 62%;
-    font-size: .875rem;
-    line-height: 1.6;
+    margin-top: 16px;
+    width: 62%;
+    min-height: 44px;
+    font: 13px/22px $font-mono;
     align-items: baseline;
   }
 
@@ -43,7 +47,7 @@
     align-self: flex-start;
     margin-top: .25em;
     flex: none;
-    color: $rose;
+    color: $amber;
     font-size: 1.1em;
     animation: heartbeat 2.4s ease-in-out infinite;
   }
@@ -55,25 +59,20 @@
   @media (max-width: #{$breakpoint-tablet - 1px}) {
     padding-block: 1.3rem .7rem;
 
-    &::before {
-      width: 42%;
-      opacity: .4;
-    }
+    .heading-art { height: 86%; top: 7%; }
 
     .title {
       max-width: 80%;
     }
 
-    .slogan-container {
-      max-width: 100%;
-    }
+    .slogan-container { width: 65%; }
   }
 
   @media (max-width: #{$breakpoint-mobile - 1px}) {
-    &::before {
-      width: min(74%, 22rem);
-      opacity: .23;
-      mask-size: 100% 100%;
+    .heading-art {
+      width: min(45%, 214px);
+      height: 81px;
+      top: 0;
     }
 
     .title {
@@ -82,14 +81,17 @@
     }
 
     .slogan-container {
-      font-size: .75rem;
-      min-height: 4.8em;
+      width: 100%;
+      font-size: 12px;
+      line-height: 20px;
+      min-height: 60px;
+      gap: 6px;
     }
   }
 
   @media (max-width: 370px) {
     .slogan-container {
-      min-height: 6.4em;
+      min-height: 80px;
     }
   }
 }

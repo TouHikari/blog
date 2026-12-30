@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { Article } from '~/types'
+import { useHeadingDepth } from '~/composables/useHeadingDepth'
 import ContentAlert from '~/components/content/Alert.vue'
 
 defineProps<{ article?: Article | null }>()
+const heading = useHeadingDepth()
 const route = useRoute()
 const showLicense = computed(() => route.meta.hideLicense !== true)
 </script>
 
 <template>
   <div class="page-frame">
-    <div class="inner page-heading">
+    <div ref="heading" class="inner page-heading">
       <BlogTitle :article="article" />
     </div>
     <div class="content-container">

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useFeedProgress } from '~/composables/useFeedProgress'
+import { useHeadingDepth } from '~/composables/useHeadingDepth'
 
 const { articles, status, error, refresh } = useBlog()
+const heading = useHeadingDepth()
 const feed = ref<HTMLElement>()
 const activePath = useFeedProgress(feed)
 </script>
@@ -10,7 +12,7 @@ const activePath = useFeedProgress(feed)
   <div class="container">
     <AppHeader />
     <main class="main-content">
-      <div class="inner page-heading">
+      <div ref="heading" class="inner page-heading">
         <HomeTitle />
       </div>
       <div class="page-container">
@@ -42,6 +44,7 @@ const activePath = useFeedProgress(feed)
           </aside>
         </div>
       </div>
+      <ArtFeedPrint />
     </main>
     <AppFooter />
   </div>
@@ -70,6 +73,7 @@ const activePath = useFeedProgress(feed)
 }
 
 .page-container {
+  position: relative;
   border-top: 1px solid $rule;
   padding-block: 1.8rem;
   overflow-wrap: break-word;
