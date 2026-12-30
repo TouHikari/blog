@@ -10,7 +10,7 @@ trigger: always_on
 7. **项目描述**：TouHikari 的个人技术博客，采用「暗色终端 + 赛博朋克」视觉风格：黑底、霓虹发光、扫描线、等宽字体，文案大量使用终端与黑客文化梗（如 `[TouHikari@localhost ~]$`）。基于 Nuxt 4 + Vue 3 + TypeScript 构建，Markdown 内容由 `@nuxt/content` v3 管理。
 8. 项目具有 [README 文件](README.md) 与 [AGENTS.md](AGENTS.md)，开始工作前请先阅读；面向智能体的结构化开发规范见 `.qoder/rules/touhikari-guidelines.md`。
 9. **技术栈**：Nuxt 4 / Vue 3.5 / TypeScript / @nuxt/content v3 / SCSS（sass-embedded）/ Shiki 代码高亮 / KaTeX 数学公式 / Mermaid 图表 / @nuxt/icon；包管理器使用 npm（以 package-lock.json 为准）。
-10. 永远不要主动运行 `npm` / `pnpm` 命令（`dev`、`build`、`generate`、`install` 等），构建、启动与依赖安装一律由我手动执行，不要启动任何 npm 进程。
+10. 本地启动、构建、静态生成及预览权限遵循仓库根目录的 `AGENTS.md`。依赖安装和更新由用户执行。
 11. 禁止在 `node_modules` 中混装 npm 与 pnpm 的依赖树，这会导致 Nuxt/Vite 因文件数激增而启动极慢。如需重装依赖，先彻底删除 `node_modules` 与 pnpm 残留（`.pnpm`、`pnpm-lock.yaml`），保留 `package-lock.json` 后仅用 npm 安装。
 12. `.npmrc` 二进制镜像纪律：只允许配置经过实际验证（curl 返回 200/302）的镜像路径；严禁添加 `sharp_libvips_binary_host`——该镜像路径实测 404，会导致 sharp 安装失败、`@nuxt/image` 的 ipx 子树被静默跳过，最终使 EdgeOne 云端构建在 prerender 阶段崩溃（详见 `docs/build-and-deploy.md`）。
 13. 项目部署于腾讯云 EdgeOne，云端构建命令为 `npm run generate`（静态生成 + prerender `crawlLinks`）。

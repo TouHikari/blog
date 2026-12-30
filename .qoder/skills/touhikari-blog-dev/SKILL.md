@@ -16,7 +16,7 @@ description: TouHikari.top 博客仓库开发技能。在 TouHikari.top 项目�
 
 ## 开发前置约定
 
-- **不要运行** `npm` / `pnpm` 命令（dev/build/generate/install 等由用户手动执行）。
+- 本地启动、构建、静态生成及预览权限遵循仓库根目录的 `AGENTS.md`。依赖安装和更新由用户执行。
 - 修改文件前先读代码、描述方案并等待批准；改动使用最小范围精确补丁。
 - 详细规范见 `.qoder/rules/touhikari-guidelines.md`；模块文档索引见 `AGENTS.md`。
 
