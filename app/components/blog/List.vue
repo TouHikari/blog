@@ -11,7 +11,7 @@ defineProps<{ articles: Article[] }>()
     <article v-for="article in articles" :key="article.path" class="blog-item" :data-path="article.path">
       <div class="blog-header">
         <h2 class="blog-title">
-          <NuxtLink :to="article.path">{{ article.title }}</NuxtLink>
+          <NuxtLink :to="article.path"><BlogTitleText :text="article.title" /></NuxtLink>
         </h2>
         <div class="meta">
           <time class="blog-date" :datetime="toIsoDate(article.date)">{{ toIsoDate(article.date) }}</time>

@@ -53,6 +53,9 @@ export default {
     const app = useNuxtApp()
     const samePage = to.path === from.path
     cancelRestore?.()
+    // 读者可能在静态正文出现后、客户端接管前已经滚动。
+    if (from === START_LOCATION && !savedPosition && !to.hash) return false
+
     const reading = to.path.startsWith('/blog/') || to.path.startsWith('/test/')
     if (reading && (to.hash || savedPosition)) {
       const initialAnchor = from === START_LOCATION && !!to.hash

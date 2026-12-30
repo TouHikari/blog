@@ -28,7 +28,8 @@ onMounted(() => { isMounted.value = true })
       <time v-if="article.date" :datetime="toIsoDate(article.date)">{{ toIsoDate(article.date) }}</time>
     </div>
     <h1 class="title" :class="{ 'article-title': article }">
-      {{ article?.title || sections[route.path] || pageTitle }}
+      <BlogTitleText v-if="article?.title" :text="article.title" />
+      <template v-else>{{ sections[route.path] || pageTitle }}</template>
       <small v-if="sections[route.path]">{{ pageTitle }}</small>
     </h1>
     <div class="slogan-container">
