@@ -20,7 +20,7 @@
 
 ## 硬性约束
 
-- **永远不要主动运行 `npm` / `pnpm` 命令**（`dev`、`build`、`generate`、`install` 等），构建、启动与依赖安装一律由用户手动执行，不要启动任何 npm 进程。
+- 智能体可以自行启动本地开发服务、构建、静态生成和预览。依赖安装与更新仍由用户手动执行。
 - 包管理器使用 **npm**（以 `package-lock.json` 为准）；禁止在 `node_modules` 中混装 npm 与 pnpm 依赖树（会导致 Nuxt/Vite 启动极慢）。重装依赖时删除 `node_modules` 与 pnpm 残留（`.pnpm`、`pnpm-lock.yaml`），保留 `package-lock.json` 并用 npm 重新安装。
 - **`.npmrc` 二进制镜像纪律**：只允许配置实测存在（HTTP 200/302）的镜像路径；严禁添加 `sharp_libvips_binary_host`（镜像 404 会导致 sharp 安装失败、ipx 子树缺失，使 EdgeOne 云端构建在 prerender 阶段崩溃）。详见 `docs/build-and-deploy.md`。
 - 新增代码避免使用 `any` 类型；样式优先复用 `app/styles/` 中的 SCSS 变量与字体栈，不硬编码色值和字体。
@@ -28,7 +28,7 @@
 - `public/**` 下的静态资源由 Git LFS 管理（见 `.gitattributes`），不要绕过 LFS 直接提交二进制大文件。
 - 行内数学公式必须使用 `$...$` 定界符（不支持 `\(...\)`）。
 
-## 常用命令（由用户执行，智能体不要运行）
+## 常用命令
 
 | 命令 | 作用 |
 | --- | --- |
@@ -36,7 +36,7 @@
 | `npm run build` | 生产环境构建 |
 | `npm run generate` | 静态生成（EdgeOne 云端构建使用同一命令） |
 | `npm run preview` | 本地预览生产构建 |
-| `npm install` | 安装依赖（`postinstall` 自动执行 `nuxt prepare`） |
+| `npm install` | 由用户安装依赖（`postinstall` 自动执行 `nuxt prepare`） |
 
 ## 项目结构
 
