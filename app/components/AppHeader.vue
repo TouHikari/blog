@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 const isScrolled = ref(false)
 const scrollThreshold = 100
@@ -16,6 +16,8 @@ const sections = [
 ]
 const route = useRoute()
 const wide = import.meta.client ? window.matchMedia('(min-width: 768px)') : null
+const reducedMotion = import.meta.client ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+let menuMotion: Animation | undefined
 const current = (path: string) => route.path === path || (path === '/blog' && route.path.startsWith('/blog/'))
 
 let scrollFrame: number | null = null
@@ -27,20 +29,47 @@ const handleScroll = () => {
   })
 }
 
-function closeMenu() {
+function dismissMenu() {
+  menuMotion?.cancel()
+  menuMotion = undefined
   menu.value?.close()
   isMenuOpen.value = false
 }
 
-function toggleMenu() {
-  if (isMenuOpen.value) return closeMenu()
-  menu.value?.showModal()
+function closeMenu(afterClose?: () => void) {
+  if (!menu.value?.open) return
+  const motion = menuMotion
+  if (!motion || !artwork.value || reducedMotion?.matches) {
+    dismissMenu()
+    afterClose?.()
+    return
+  }
+  if (motion.onfinish) return
+  motion.onfinish = () => {
+    if (motion !== menuMotion || motion.playState !== 'finished') return
+    dismissMenu()
+    afterClose?.()
+  }
+  motion.reverse()
+}
+
+function toggleMenu(event: MouseEvent) {
+  const dialog = menu.value
+  if (!dialog || wide?.matches) return
+  if (dialog.open) return closeMenu()
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus({ preventScroll: true })
+  dialog.showModal()
   isMenuOpen.value = true
+  if (artwork.value && !reducedMotion?.matches) {
+    menuMotion = dialog.animate([
+      { opacity: 0, transform: 'scale(.94) translateY(-6px)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 160, easing: 'ease-out', fill: 'both' })
+  }
 }
 
 function searchFromMenu() {
-  closeMenu()
-  window.dispatchEvent(new Event('touhikari:search'))
+  closeMenu(() => window.dispatchEvent(new Event('touhikari:search')))
 }
 
 function backdrop(event: MouseEvent) {
@@ -49,25 +78,25 @@ function backdrop(event: MouseEvent) {
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeMenu()
 }
 
-watch(() => route.fullPath, closeMenu)
+watch(() => route.fullPath, dismissMenu)
 onMounted(() => {
   handleScroll()
   window.addEventListener('scroll', handleScroll, { passive: true })
-  wide?.addEventListener('change', closeMenu)
+  wide?.addEventListener('change', dismissMenu)
 })
 
-onUnmounted(() => {
+onBeforeUnmount(() => {
   if (scrollFrame !== null) cancelAnimationFrame(scrollFrame)
   window.removeEventListener('scroll', handleScroll)
-  wide?.removeEventListener('change', closeMenu)
-  closeMenu()
+  wide?.removeEventListener('change', dismissMenu)
+  dismissMenu()
 })
 </script>
 
 <template>
   <header class="header-container" :class="{ 'scrolled': isScrolled }">
     <div class="navbar">
-      <NuxtLink to="/" aria-label="TouHikari 首页" @click="closeMenu">
+      <NuxtLink to="/" aria-label="TouHikari 首页" @click="dismissMenu">
         <span class="nav-brand">
           <span>[</span><span class="navbar-brand-name">TouHikari</span><span class="navbar-brand-at">@</span><span class="navbar-brand-host">localhost</span><span>&nbsp;~]$</span>
         </span>
@@ -77,7 +106,7 @@ onUnmounted(() => {
           <span class="nav-button" :class="{ active: current(entry.path) }">{{ entry.label }}</span>
         </NuxtLink>
       </nav>
-      <SiteSearch @open="closeMenu" />
+      <SiteSearch @open="dismissMenu" />
       <button
         class="art-toggle" type="button" :aria-pressed="artwork"
         :title="artwork ? '关闭装饰' : '开启装饰'" aria-label="艺术装饰" @click="artwork = !artwork"
@@ -109,18 +138,18 @@ onUnmounted(() => {
       </div>
       <dialog
         id="mobile-nav-menu" ref="menu" class="mobile-nav-items" aria-label="全站导航"
-        @close="isMenuOpen = false" @click="backdrop"
+        @cancel.prevent="closeMenu()" @click="backdrop"
       >
         <div class="menu-title">
           全站导航<small>Index</small>
-          <button type="button" aria-label="关闭菜单" @click="closeMenu">
+          <button type="button" aria-label="关闭菜单" @click="closeMenu()">
             <Icon name="mdi:close" size="20" />
           </button>
         </div>
         <nav aria-label="主导航">
           <NuxtLink
             v-for="entry in sections" :key="entry.path" :to="entry.path"
-            :class="{ active: current(entry.path) }" @click="closeMenu"
+            :class="{ active: current(entry.path) }" @click="closeMenu()"
           >
             <Icon :name="entry.icon" size="21" /> <strong>{{ entry.name }}</strong>
             <small>{{ entry.label }}</small>
@@ -190,8 +219,10 @@ onUnmounted(() => {
 
 .nav-items {
   display: flex;
+  gap: 4px;
   margin-left: auto;
-  height: 100%;
+  height: 44px;
+  > a { height: 44px; }
 }
 
 .art-toggle {
@@ -248,7 +279,6 @@ onUnmounted(() => {
   transform-origin: 94% 0;
 
   &::backdrop { background: rgba($black, .32); }
-  &[open] { animation: menu-enter .19s ease-out; }
   nav { padding-block: 8px; }
   a, button, .menu-title, .menu-tools { display: flex; align-items: center; gap: 10px; }
   button {
@@ -296,7 +326,7 @@ onUnmounted(() => {
 .nav-button {
   display: flex;
   align-items: center;
-  padding-inline: 13px;
+  padding-inline: 12px;
   font: 500 14px/1.5 $font-mono;
   color: $ink;
   height: 34px;
@@ -330,10 +360,6 @@ onUnmounted(() => {
   }
 }
 
-@keyframes menu-enter {
-  from { opacity: 0; transform: translateY(-8px) scale(.98); }
-}
-
 @media (max-width: #{$breakpoint-mobile - 1px}) {
   .header-container {
     height: $header-height-mobile;
@@ -361,7 +387,7 @@ onUnmounted(() => {
 
 @media (min-width: #{$breakpoint-mobile}) and (max-width: #{$breakpoint-tablet - 1px}) {
   .nav-button {
-    padding-inline: .5em;
+    padding-inline: 8px;
   }
 }
 
