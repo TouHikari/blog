@@ -26,12 +26,15 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 @use '~/styles/variables' as *;
+@use '~/styles/font-stacks' as *;
 @use '~/styles/page-heading' as *;
 
 .home-title-container {
   @include page-heading;
-  min-height: 200px;
-  padding-block: 30px 8px;
+  & {
+    min-height: 200px;
+    padding-block: 30px 8px;
+  }
 
   .title-container { width: 100%; }
   .title {

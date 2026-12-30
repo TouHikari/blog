@@ -6,6 +6,7 @@ const siteRuntimeDisplay = ref<string>("");
 const isPulse = ref(false);
 const currentYear = useState("copyright-year", () => new Date().getFullYear());
 let intervalId: ReturnType<typeof setInterval> | null = null;
+let pulseId: ReturnType<typeof setTimeout> | undefined;
 
 async function updateSiteRuntime() {
   const siteBirthday = new Date(SITE_BIRTHDAY);
@@ -14,7 +15,8 @@ async function updateSiteRuntime() {
 
   // 重置并触发动画
   isPulse.value = false;
-  setTimeout(() => {
+  clearTimeout(pulseId);
+  pulseId = setTimeout(() => {
     isPulse.value = true;
   }, 50);
 
@@ -49,7 +51,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  // 清理定时器
+  clearTimeout(pulseId);
   if (intervalId) {
     clearInterval(intervalId);
   }
@@ -93,13 +95,7 @@ onUnmounted(() => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img
-            src="/favicon.ico"
-            alt="Nuxt 4"
-            width="16"
-            height="16"
-            style="display: inline-block"
-          >
+          <Icon name="simple-icons:nuxt" size="16" aria-hidden="true" />
           Nuxt 4 </a
         >.
       </div>
@@ -262,11 +258,12 @@ onUnmounted(() => {
     display: inline-block;
     margin: 0;
     padding: 2.5px 15px;
+    word-break: break-all;
   }
 
   .runtime {
     color: $phosphor;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 }
 

@@ -16,12 +16,12 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: auto;
-  overflow-y: scroll;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
 
 html:has(dialog[open]) {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 body {

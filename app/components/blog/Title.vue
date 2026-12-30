@@ -44,7 +44,7 @@ onMounted(() => { isMounted.value = true })
 
 .blog-title-container {
   @include page-heading;
-  min-height: 179px;
+  & { min-height: 179px; }
   &.reading {
     min-height: 211px;
     padding-block: 34px 31px;

@@ -6,11 +6,8 @@ export default defineEventHandler(async (event) => {
   const sections = await queryCollectionSearchSections(event, 'blog')
   const articles = await queryCollection(event, 'blog').select('path', 'draft').all()
 
-  const visiblePaths = new Set(
-    articles
-      .filter((article) => import.meta.dev || article.draft !== true)
-      .map((article) => article.path)
-  )
+  const visible = import.meta.dev ? articles : articles.filter((article) => article.draft !== true)
+  const visiblePaths = new Set(visible.map((article) => article.path))
 
   const textByPath = new Map<string, string[]>()
   for (const section of sections) {
