@@ -6,7 +6,7 @@ export function useHeadingDepth() {
     if (!rear || !(front instanceof HTMLElement)) return
     if (CSS.supports('animation-timeline: scroll(root block)') && CSS.supports('animation-range: 0px 1px')) {
       const measure = () => {
-        const height = rear.offsetHeight
+        const height = rear.getBoundingClientRect().height
         for (const node of [rear, front]) {
           node.style.setProperty('--depth-range', height + 'px')
           node.classList.toggle('has-scroll-depth', height > 0)

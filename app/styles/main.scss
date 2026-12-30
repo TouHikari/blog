@@ -175,25 +175,13 @@ input[type="checkbox"] {
 }
 
 @keyframes heading-depth {
-  from {
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(0 -100vw 0 -100vw);
-  }
-  to {
-    transform: translate3d(0, 59%, 0);
-    clip-path: inset(0 -100vw 77% -100vw);
-  }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 59%, 0); }
 }
 
 @keyframes heading-edge {
-  from {
-    transform: translate3d(0, 0, 0);
-    clip-path: inset(-24px 0 var(--lead) 0);
-  }
-  to {
-    transform: translate3d(0, calc(-1 * var(--lead)), 0);
-    clip-path: inset(-24px 0 0 0);
-  }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, calc(-1 * var(--lead)), 0); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -220,10 +208,17 @@ input[type="checkbox"] {
     animation-timeline: scroll(root block);
     animation-range: 0px var(--depth-range);
   }
-  html:not(.no-art) .page-heading + :is(.content-container, .page-container).has-scroll-depth::before {
-    --lead: calc(var(--depth-range) * .18);
-    clip-path: inset(-24px 0 var(--lead) 0);
-    animation-name: heading-edge;
+  html:not(.no-art) .page-heading + :is(.content-container, .page-container).has-scroll-depth {
+    // 前层遮住头区，层级高于页脚，负层级前沿留在正文背景与文字之间。
+    z-index: 1;
+    background-color: $screen;
+    border-top-color: transparent;
+
+    &::before {
+      --lead: calc(var(--depth-range) * .18);
+      z-index: -1;
+      animation-name: heading-edge;
+    }
   }
 }
 
