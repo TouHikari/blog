@@ -67,7 +67,7 @@ export function useSearchDialog(announceOpen: () => void) {
   })
 
   function onResults() {
-    if (!opened.value || !results.value.length) return
+    if (!dialog.value?.open || !opened.value || !results.value.length) return
     if (!restore) {
       selected.value = current.value?.article.path ?? ''
       return
