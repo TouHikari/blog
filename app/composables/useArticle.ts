@@ -31,9 +31,17 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
     }
   })
 
+  const title = computed(() => article.value?.title || 'Blog Article')
+  const description = computed(() => article.value?.description || article.value?.title || undefined)
   useSeoMeta({
-    title: () => article.value?.title || 'Blog Article',
-    description: () => article.value?.description || 'Blog article content'
+    title,
+    description,
+    ogTitle: title,
+    ogDescription: description,
+    ogType: collection === 'blog' ? 'article' : 'website',
+    twitterTitle: title,
+    twitterDescription: description,
+    robots: () => collection === 'test' || !article.value || article.value.draft ? 'noindex' : 'index, follow'
   })
 
   useHead({
@@ -57,7 +65,7 @@ export const useArticle = (collection: 'blog' | 'test' = 'blog') => {
     }
   })
 
-  // CC 版权条显隐：文章不存在（含生产环境草稿）时隐藏，default 布局读取 route.meta.hideLicense
+  // 文章不存在或为生产草稿时，PageColumns 不显示许可信息。
   // 必须 flush: 'sync' —— SSR 下非 sync 的 watch 不建立 effect，异步数据 resolve 后不会触发；
   // sync 在 SSR 中注册的真实 effect 能在数据 resolve 时同步刷新 meta，保证预渲染 HTML 判定正确
   watch(article, (value) => {

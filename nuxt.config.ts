@@ -127,7 +127,6 @@ export default defineNuxtConfig({
           content:
             "TouHikari 的数字幽灵日志。穿梭于代码与现实的边界，记录那些隐藏在防火墙之后的故事、实验和顿悟。",
         },
-        { property: "og:url", content: siteUrl },
         // 专用分享封面图（1200×630）待设计置入后切换为 /og-cover.png
         { property: "og:image", content: `${siteUrl}/favicon.png` },
         { property: "og:locale", content: "zh_CN" },
@@ -150,7 +149,6 @@ export default defineNuxtConfig({
       link: [
         { rel: "icon", type: "image/png", href: "/favicon.png" },
         { rel: "apple-touch-icon", href: "/favicon.png" },
-        { rel: "canonical", href: siteUrl },
         {
           rel: "alternate",
           type: "application/rss+xml",

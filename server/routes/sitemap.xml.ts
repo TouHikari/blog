@@ -1,3 +1,5 @@
+import { queryCollection } from '@nuxt/content/nitro'
+
 // 构建时（prerender）生成的 sitemap.xml
 // - nuxt.config 的 nitro.prerender.routes 已包含 /sitemap.xml：构建时请求本路由并静态化输出到产物
 // - dev 环境可直接访问 /sitemap.xml 调试
