@@ -10,18 +10,25 @@ let observer: ResizeObserver | undefined;
 function measure() {
   const el = viewport.value;
   if (!el) return;
-  left.value = el.scrollLeft > 1;
-  right.value = el.scrollWidth - el.clientWidth - el.scrollLeft > 1;
+  const { scrollLeft, scrollWidth, clientWidth } = el;
+  left.value = scrollLeft > 1;
+  right.value = scrollWidth - clientWidth - scrollLeft > 1;
 }
 
 onMounted(() => {
   const el = viewport.value;
   if (!el?.closest('.reading-prose') || !table.value) return;
-  observer = new ResizeObserver(measure);
+  el.style.setProperty('--table-rows', String(table.value.rows.length));
+  // 等表格首次参与布局再读滚动范围，避免挂载时提前排版屏外内容。
+  let ready = false;
+  observer = new ResizeObserver(entries => {
+    if (!ready) ready = entries.some(entry => entry.target === table.value);
+    if (!ready) return;
+    measure();
+  });
   observer.observe(el);
   observer.observe(table.value);
   el.addEventListener('scroll', measure, { passive: true });
-  measure();
 });
 
 onBeforeUnmount(() => {
