@@ -90,7 +90,7 @@ withDefaults(defineProps<Props>(), {
     :deep(> :last-child) { margin-bottom: 0; }
     :deep(li::marker) { color: var(--note); }
     :deep(a[href]) {
-      color: var(--mint);
+      color: var(--note-link, var(--mint));
       text-decoration: underline;
       text-underline-offset: .2em;
       @include sweep-base;
@@ -190,11 +190,11 @@ html:not(.no-art) [data-article-body] .alert-box:not(:where(.alert-box *, .tabs-
 }
 
 .content-prose > .alert-box {
+  --note-link: var(--hot);
   padding: 14px 0 0;
   border: 0;
   border-top: 1px solid var(--line);
   background: none;
   .alert-content { color: var(--muted); font-size: 14px; padding: 0; }
-  .alert-content :deep(a[href]) { color: var(--hot); }
 }
 </style>
