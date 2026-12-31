@@ -106,6 +106,10 @@ onUnmounted(() => {
     small, span { font: 12px/1.5 var(--mono); color: var(--muted); }
     small { margin-left: auto; }
     &:is(:hover, :focus-visible, [aria-current]), &[aria-current] span { color: var(--mint); }
+    &:is(:hover, :focus-visible) {
+      background: var(--panel);
+      border-bottom-color: var(--mint);
+    }
   }
 }
 @media (max-width: 1023px) {
