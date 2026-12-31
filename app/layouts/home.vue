@@ -106,6 +106,9 @@ const activePath = useFeedProgress(feed)
   @media (min-width: $breakpoint-tablet) {
     position: sticky;
     top: calc(var(--header-height) + 24px);
+    @supports (width: 1cqi) {
+      container-type: inline-size;
+    }
   }
 }
 
@@ -121,6 +124,12 @@ const activePath = useFeedProgress(feed)
     scrollbar-width: thin;
     scrollbar-color: $rule transparent;
     > * { flex: none; }
+
+    @supports (width: 1cqi) {
+      // 让滚动条占用右侧留白，避免标签云展开时因列宽变化而重新换行。
+      margin-inline-end: -24px;
+      > * { max-inline-size: 100cqi; }
+    }
   }
 }
 
