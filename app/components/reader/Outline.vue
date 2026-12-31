@@ -55,9 +55,19 @@ function outside(event: Event) {
 }
 function jump(event: MouseEvent, hash: string) {
   if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return
+  const focusHeading = open.value && event.detail === 0
   close()
+  const heading = document.getElementById(hash.slice(1))
+  if (!heading) return
+  if (focusHeading) {
+    if (!heading.hasAttribute('tabindex')) {
+      heading.tabIndex = -1
+      heading.addEventListener('blur', () => heading.removeAttribute('tabindex'), { once: true })
+    }
+    heading.focus({ preventScroll: true })
+  }
   if (route.hash === hash) {
-    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    heading.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
 }
 function backToTop() {
