@@ -2,6 +2,7 @@
 import type { Article } from '~/types'
 import { toIsoDate } from '~/utils/date'
 import { articleTags } from '~/composables/useBlog'
+import BlogExcerpt from './Excerpt.vue'
 
 defineProps<{ articles: Article[] }>()
 </script>
@@ -20,10 +21,7 @@ defineProps<{ articles: Article[] }>()
           </NuxtLink>
         </div>
       </div>
-      <div class="blog-excerpt">
-        <ContentRenderer v-if="article.excerptContent" :value="article.excerptContent" />
-        <p v-else>{{ article.description || '暂无摘要' }}</p>
-      </div>
+      <BlogExcerpt :article="article" />
       <div v-if="articleTags(article).length" class="blog-tags">
         <UiTag v-for="tag in articleTags(article)" :key="tag" :to="{ path: '/tags', query: { tag } }">
           {{ tag }}
@@ -131,20 +129,6 @@ defineProps<{ articles: Article[] }>()
   }
 }
 
-.blog-excerpt {
-  --inline-underline: #{rgba($phosphor, .46)};
-  font: 400 16px/1.79 $font-sans;
-  color: $ink;
-
-  text-wrap: pretty;
-  text-align: justify;
-  text-justify: inter-ideograph;
-
-  :deep(p) {
-    margin: 0 0 .64em;
-  }
-}
-
 .blog-tags {
   display: flex;
   flex-direction: row;
@@ -161,7 +145,6 @@ defineProps<{ articles: Article[] }>()
     font-size: 23px;
     &::after { display: none; }
   }
-  .blog-excerpt { font-size: 15.5px; }
 }
 @media (max-height: 520px) {
   .blog-header { position: static; }

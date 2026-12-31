@@ -103,7 +103,7 @@ watch([block, () => props.code?.trim()], ([element, code], _, onCleanup) => {
   &.is-failed { border-top-color: var(--danger); }
 }
 
-[data-article-body] .mermaid-block {
+.reading-prose .mermaid-block {
   padding: 0;
   border: 0;
   border-block: 1px solid var(--rule);

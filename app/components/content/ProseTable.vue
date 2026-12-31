@@ -16,7 +16,7 @@ function measure() {
 
 onMounted(() => {
   const el = viewport.value;
-  if (!el?.closest('[data-article-body]') || !table.value) return;
+  if (!el?.closest('.reading-prose') || !table.value) return;
   observer = new ResizeObserver(measure);
   observer.observe(el);
   observer.observe(table.value);
@@ -101,7 +101,7 @@ export default {
   font: 13px/1.5 var(--mono);
 }
 
-[data-article-body] .prose-table-scroll {
+.reading-prose .prose-table-scroll {
   border: 0;
   border-radius: 0;
   scrollbar-width: thin;
@@ -146,7 +146,7 @@ export default {
 
 @media print {
   .table-direction { display: none; }
-  [data-article-body] .prose-table-scroll:is(.left, .right) { mask: none; }
-  [data-article-body] .prose-table-scroll table { width: 100%; }
+  .reading-prose .prose-table-scroll:is(.left, .right) { mask: none; }
+  .reading-prose .prose-table-scroll table { width: 100%; }
 }
 </style>

@@ -1,5 +1,5 @@
-const scope = '[data-article-body], .blog-excerpt, .query-post details, .page-home-slot, .identity, .content-prose article > .summary'
-const skip = 'pre, math, .katex, .mermaid-block, .alert-content, .slogan-container, [contenteditable=true]'
+const scope = '.reading-prose, .page-home-slot, .identity, .content-prose article > .summary'
+const skip = 'pre, math, .katex, .mermaid-block, .alert-content, .slogan-container, .session-log, .about-contacts, .identity h2, [contenteditable=true]'
 const candidate = 'p, a, strong, em, code, .summary'
 const term = /^(?:\p{Script=Han}{2,6}|\d{4}\s?年|\d+(?:\.\d+)?\s?(?:[KMGT]?i?B|[µmn]?s|[kMG]?Hz|px)|[A-Z][a-z]{2,10} [A-Z][a-z]{2,10}|(?:Vue|Node\.js|Cortex|Android|Nuxt) \d+(?:\.\d+)*)$/u
 

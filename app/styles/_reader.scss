@@ -1,12 +1,12 @@
 @use './variables' as *;
 @use './font-stacks' as *;
 
-.content-prose [data-article-body] {
+.main-content .reading-prose {
   counter-reset: chapter;
   font: 400 17px/1.9 var(--sans);
   color: var(--ink);
+  text-align: start;
   overflow-wrap: anywhere;
-  --inline-underline: color-mix(in srgb, var(--mint) 60%, var(--rule));
 
   :is(h1, h2, h3, h4, h5, h6) {
     scroll-margin-top: 14px;
@@ -61,60 +61,6 @@
   h6 { font-size: 16px; color: var(--hot); }
 
   p:not(:where(.alert-box *, .mermaid-block *, td *, th *)) { margin: 0 0 1em; }
-  p strong:not(:where(a *, .alert-box *)) {
-    font-weight: 700;
-    background: linear-gradient(0deg, color-mix(in srgb, var(--mint) 16%, transparent) 25%, transparent 25%);
-  }
-  :not(pre) > code:not(:where(a *, .alert-box *)), kbd {
-    padding: .1em .35em;
-    font: .88em/1.55 var(--mono);
-    color: color-mix(in srgb, var(--hot) 48%, var(--paper));
-    background: color-mix(in srgb, var(--hot) 13%, var(--panel));
-    border-radius: 2px;
-    overflow-wrap: anywhere;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  kbd {
-    padding: 1px 6px;
-    font-size: .8em;
-    border: 1px solid color-mix(in srgb, var(--hot) 20%, var(--rule));
-    border-bottom-width: 2px;
-    border-radius: 4px;
-    background: var(--panel);
-    color: var(--paper);
-  }
-  :is(sup, sub) { font-size: .71em; line-height: 0; }
-  del {
-    &::before, &::after { content: none; }
-
-    @media (forced-colors: none) {
-      html:not(.no-art) & {
-        text-decoration: line-through var(--danger) .105em;
-        &::before {
-          content: '';
-          width: 1.44em;
-          margin-inline: -.23em -1.21em;
-          vertical-align: .31em;
-          border-top: .095em solid var(--danger);
-          transform: rotate(-13deg);
-          pointer-events: none;
-        }
-        &::after {
-          content: '[deleted]' / '';
-          margin-inline: .42em .25em;
-          font: 600 .74em/1 var(--mono);
-          color: var(--danger);
-          vertical-align: .08em;
-          transform: rotate(-3deg);
-          white-space: nowrap;
-        }
-      }
-    }
-  }
-  mark { background: color-mix(in srgb, var(--mint) 69%, transparent); color: var(--screen); }
-  u { text-underline-offset: .24em; }
-  rt { color: var(--hot); font-size: .6em; }
 
   blockquote {
     position: relative;

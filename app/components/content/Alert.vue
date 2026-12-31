@@ -106,7 +106,7 @@ withDefaults(defineProps<Props>(), {
 
 }
 
-html:not(.no-art) [data-article-body] .alert-box:not(:where(.alert-box *, .tabs-content *)) {
+html:not(.no-art) .reading-prose .alert-box:not(:where(.alert-box *, .tabs-content *)) {
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
   .note-print { display: block; }
 

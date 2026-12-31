@@ -29,7 +29,7 @@ function show() {
   button.style.height = button.offsetHeight + 'px'
   dialog.value?.showModal()
   open.value = true
-  if (!box?.width || !box.height || !button.closest('[data-article-body]')) return
+  if (!box?.width || !box.height || !button.closest('.reading-prose')) return
 
   const { clientWidth: width, clientHeight: height } = stage.value
   const fit = Math.min(width / box.width, height / box.height)
@@ -139,7 +139,7 @@ onBeforeUnmount(() => dialog.value?.close())
 
 .diagram-label { display: none; }
 
-[data-article-body] .thumbnail {
+.reading-prose .thumbnail {
   .zoom-hint {
     width: auto;
     margin: 0;

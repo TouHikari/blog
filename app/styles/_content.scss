@@ -26,7 +26,7 @@ strong {
   font-weight: 600;
 }
 
-$reading-scope: ':is([data-article-body], .blog-excerpt, .query-post details, .page-home-slot, .identity)';
+$reading-scope: ':is(.reading-prose, .page-home-slot, .identity)';
 
 #{$reading-scope} {
   :is(p, li, blockquote, figcaption) {
@@ -61,20 +61,24 @@ $reading-scope: ':is([data-article-body], .blog-excerpt, .query-post details, .p
 }
 
 .main-content :is(.blog-title, .article-title, .catalog-title, .neighbors strong, .neighbors .pair a,
-  .content-prose h2, .content-prose h3, .content-prose h4, .content-prose h5) {
+  :is(.content-prose, .reading-prose) :is(h2, h3, h4, h5)) {
   line-break: strict;
   word-break: normal;
   overflow-wrap: anywhere;
   @supports (word-break: auto-phrase) { word-break: auto-phrase; }
 }
 
-.content-prose :is(h2, h3, h4, h5) {
+:is(.content-prose, .reading-prose) :is(h2, h3, h4, h5) {
   text-wrap: balance;
 }
 
 .content-prose {
   line-height: 1.9;
+}
+
+:is(.content-prose, .reading-prose) {
   min-width: 0;
+  max-width: 100%;
 
   .prose-table-scroll {
     table {
@@ -160,9 +164,65 @@ code {
   }
 }
 
-.content-prose {
-  max-width: 100%;
+.main-content #{$reading-scope} {
+  --inline-underline: color-mix(in srgb, var(--mint) 60%, var(--rule));
 
+  p strong:not(:where(a *, .alert-box *, .page-home-slot *)) {
+    font-weight: 700;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--mint) 16%, transparent) 25%, transparent 25%);
+  }
+  :not(pre) > code:not(:where(a *, .alert-box *)), kbd {
+    padding: .1em .35em;
+    font: .88em/1.55 var(--mono);
+    color: color-mix(in srgb, var(--hot) 48%, var(--paper));
+    background: color-mix(in srgb, var(--hot) 13%, var(--panel));
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  kbd {
+    padding: 1px 6px;
+    font-size: .8em;
+    border: 1px solid color-mix(in srgb, var(--hot) 20%, var(--rule));
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--paper);
+  }
+  :is(sup, sub) { font-size: .71em; line-height: 0; }
+  del {
+    @media (forced-colors: none) {
+      html:not(.no-art) & {
+        text-decoration: line-through var(--danger) .105em;
+        &::before, &::after { display: inline-block; }
+        &::before {
+          content: '';
+          width: 1.44em;
+          margin-inline: -.23em -1.21em;
+          vertical-align: .31em;
+          border-top: .095em solid var(--danger);
+          transform: rotate(-13deg);
+          pointer-events: none;
+        }
+        &::after {
+          content: '[deleted]' / '';
+          margin-inline: .42em .25em;
+          font: 600 .74em/1 var(--mono);
+          color: var(--danger);
+          vertical-align: .08em;
+          transform: rotate(-3deg);
+          white-space: nowrap;
+        }
+      }
+    }
+  }
+  mark { background: color-mix(in srgb, var(--mint) 69%, transparent); color: var(--screen); }
+  u { text-underline-offset: .24em; }
+  rt { color: var(--hot); font-size: .6em; }
+}
+
+:is(.content-prose, .reading-prose) {
   :is(h1, h2, h3, h4, h5, h6) > a {
     color: inherit;
 
@@ -278,24 +338,6 @@ img {
 del {
   text-decoration: line-through;
   color: $muted;
-
-  &::before {
-    content: '[';
-    font-feature-settings: "liga" 1, "calt" 1;
-    font-style: italic;
-    text-decoration: none;
-    display: inline-block;
-    font-family: $font-mono;
-  }
-
-  &::after {
-    content: '](deleted)';
-    font-feature-settings: "liga" 1, "calt" 1;
-    font-style: italic;
-    text-decoration: none;
-    display: inline-block;
-    font-family: $font-mono;
-  }
 }
 
 u {

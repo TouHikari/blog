@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// 仅文章页需要 KaTeX 样式（从全局 css 拆出，减小其他页面的 CSS 体积）
-import 'katex/dist/katex.min.css'
 import '~/styles/_reader.scss'
 import { articleTags } from '~/composables/useBlog'
+import BlogMathContent from './blog/MathContent.vue'
 
 const props = defineProps<{
   collection?: 'blog' | 'test'
@@ -31,8 +30,8 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
         <strong>摘要</strong>
         <span>{{ article.description }}</span>
       </div>
-      <div ref="body" :data-article-body="article.path">
-        <ContentRenderer :value="article" />
+      <div ref="body" class="reading-prose" :data-article-body="article.path">
+        <BlogMathContent :value="article" />
       </div>
     </article>
     <template v-if="readable" #aside>

@@ -4,6 +4,7 @@ import type { Article } from '~/types'
 import type { CatalogModel } from '~/composables/useCatalog'
 import { articleTags } from '~/composables/useBlog'
 import { toIsoDate } from '~/utils/date'
+import BlogExcerpt from './Excerpt.vue'
 
 const { model } = defineProps<{
   model: CatalogModel
@@ -33,8 +34,7 @@ function toggle(event: Event, path: string) {
       <h3><NuxtLink :to="post.path" class="catalog-title">{{ post.title }}</NuxtLink></h3>
       <details :open="expanded.includes(keyFor(post.path))" @toggle="toggle($event, post.path)">
         <summary>摘要</summary>
-        <ContentRenderer v-if="post.excerptContent" :value="post.excerptContent" />
-        <p v-else>{{ post.description || '暂无摘要' }}</p>
+        <BlogExcerpt :article="post" />
       </details>
       <div class="catalog-chips">
         <UiTag
@@ -47,18 +47,23 @@ function toggle(event: Event, path: string) {
 </template>
 
 <style scoped lang="scss">
-@use '~/styles/variables' as *;
-@use '~/styles/font-stacks' as *;
+@use '~/styles/link-sweep' as *;
 
 .query-post {
   padding: 24px 0;
   border-bottom: 1px solid var(--line);
 
-  h3 { margin: 9px 0 14px; }
-  .catalog-title { font-size: clamp(21px, 2vw, 26px); }
-  &:first-child .catalog-title { color: var(--mint); }
-  details { margin-bottom: 15px; text-align: justify; }
-  summary {
+  > h3 { margin: 9px 0 14px; }
+  &:first-child > h3 > .catalog-title { color: var(--mint); }
+  > h3 > .catalog-title {
+    font-size: clamp(21px, 2vw, 26px);
+    @include sweep-base;
+    &:hover, &:focus-visible {
+      @include sweep-active;
+    }
+  }
+  > details { margin-bottom: 15px; }
+  > details > summary {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -71,6 +76,6 @@ function toggle(event: Event, path: string) {
     &::after { content: '⌄'; }
     &:hover { color: var(--mint); }
   }
-  details[open] summary::after { transform: rotate(180deg); }
+  > details[open] > summary::after { transform: rotate(180deg); }
 }
 </style>
