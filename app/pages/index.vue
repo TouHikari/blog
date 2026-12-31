@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useReadingRenderer } from '~/composables/useReadingRenderer'
+
 // 指定首页使用特定的layout
 definePageMeta({
   layout: 'home'
@@ -17,6 +19,7 @@ useHead({
 const { data: home } = await useAsyncData('home-content', async () => {
   return await queryCollection('content').path('/').first()
 })
+const renderer = useReadingRenderer(() => home.value?.body.value)
 
 usePageSeo(
   home.value?.title || '[TouHikari@localhost ~]$',
@@ -25,11 +28,8 @@ usePageSeo(
 </script>
 
 <template>
-  <div
-    data-lock-bg="#FF408020"
-    data-lock-border="1px solid #FF408040"
-  >
-    <ContentRenderer v-if="home" :value="home" />
+  <div>
+    <component :is="renderer" v-if="home" :value="home" />
     <div v-else>首页内容加载中...</div>
   </div>
 </template>

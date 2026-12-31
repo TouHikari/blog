@@ -26,7 +26,7 @@ strong {
   font-weight: 600;
 }
 
-$reading-scope: ':is(.reading-prose, .page-home-slot, .identity)';
+$reading-scope: ':is(.reading-prose, .identity)';
 
 #{$reading-scope} {
   :is(p, li, blockquote, figcaption) {
@@ -167,7 +167,7 @@ code {
 .main-content #{$reading-scope} {
   --inline-underline: color-mix(in srgb, var(--mint) 60%, var(--rule));
 
-  p strong:not(:where(a *, .alert-box *, .page-home-slot *)) {
+  p strong:not(:where(a *, .alert-box *)) {
     font-weight: 700;
     background: linear-gradient(0deg, color-mix(in srgb, var(--mint) 16%, transparent) 25%, transparent 25%);
   }

@@ -70,7 +70,7 @@
 | `Title.vue` | 直接渲染完整文章标题、日期和分类，栏目显示中文标题与 `usePageTitle` 提供的标识。插画使用 `ArtSectionPrint` |
 | `List.vue` | 首页列表要求传入 `articles`，由首页布局查询。标题、分类、标签和摘要内链接分别可点，日期及空白不跳转 |
 | `Excerpt.vue` | 首页、分类和标签结果共用的文章简介。优先渲染 `excerptContent`，其次使用描述，最后显示“暂无摘要”。复用正文的 `.reading-prose` 排版及阅读提示上下文 |
-| `MathContent.vue` | 用 `ContentRenderer` 渲染内容并引入 KaTeX 样式。正文直接使用，简介仅在 Minimark 节点包含公式时异步使用 |
+| `MathContent.vue` | 用 `ContentRenderer` 渲染内容并引入 KaTeX 样式。正文直接使用，首页自介与文章简介由 `useReadingRenderer` 按公式节点选择渲染组件 |
 | `QueryResult.vue` | 分类与标签选中后的结果列表。标题悬停或聚焦时沿用首页扫色。原生 `details` 包裹 `BlogExcerpt`，按筛选种类、条件和文章路径记住展开状态 |
 
 ## 4. 首页与其他功能组件

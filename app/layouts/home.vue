@@ -25,7 +25,7 @@ const activePath = useFeedProgress(feed)
       <div class="page-container">
         <div class="inner">
           <div ref="feed" class="page-content">
-            <div class="page-home-slot">
+            <div class="page-home-slot reading-prose">
               <slot />
             </div>
             <div class="page-blog">
@@ -121,27 +121,6 @@ const activePath = useFeedProgress(feed)
     scrollbar-width: thin;
     scrollbar-color: $rule transparent;
     > * { flex: none; }
-  }
-}
-
-.page-home-slot {
-  font-size: .95rem;
-
-  :deep(p) {
-    margin: 0 0 .55em;
-    line-height: 1.8;
-    color: $paper;
-  }
-
-  :deep(strong) {
-    font: 700 1rem/1.5 $font-mono;
-    &::before { content: '> '; color: $home-accent; }
-  }
-
-  :deep(em) {
-    font: .825rem $font-mono;
-    margin-inline-start: .65em;
-    color: $muted;
   }
 }
 
