@@ -58,7 +58,7 @@
 | --- | --- |
 | `AppHeader.vue` | 固定顶栏、栏目导航、全站搜索和“减少效果”开关。移动导航使用原生 `dialog`，打开搜索、切页或进入宽屏时关闭。默认显示完整效果，开启“减少效果”时 `artwork` 为 `false`，通过 `useState` 和 `html.no-art` 在站内同步 |
 | `AppFooter.vue` | 欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 防止水合不一致）和备案号 |
-| `TypewriterSlogan.client.vue` | 调用 `useTypewriter`，随机选取 `SLOGANS` 且一轮内不重复。为标语预留高度，偏好减少动态时显示静态文字，配置见 `app/utils/constants.ts` |
+| `TypewriterSlogan.client.vue` | 调用 `useTypewriter`，随机选取 `SLOGANS` 且一轮内不重复。默认逐字打印。手动开启“减少效果”立即补全当前句，随后按 `TYPEWRITER_CONFIG.sentenceInterval` 每 7 秒整句切换。系统减少动态优先，保持一句静止 |
 | `PageColumns.vue` | 统一内页标题、主列和版权提示。默认插槽承载正文，`#after` 放文末导航，`#aside` 放目录或索引工具 |
 | `ArticlePage.vue` | `collection` 默认为 `blog`，测试页传 `test`。文章描述非空才显示摘要，`ContentRenderer` 渲染正文。测试页不展示博客标签和邻文推荐。错误分流见 [页面与布局](pages-and-layouts.md#7-错误页apperrorvue) |
 | `SiteEmpty.vue` | 用 `title`、`note` 描述空态。`action` 配 `to` 渲染链接，否则派发 `reset`。可用 `search` 增加搜索按钮 |
@@ -89,7 +89,7 @@
 
 | 目录 | 分工 |
 | --- | --- |
-| `reader/` | `Outline` 读取章节与进度，键盘展开目录时聚焦当前项，Esc 返回按钮。`Neighbors` 先显示邻文再显示相关阅读。`Diagram` 按图形和视口计算打开倍率，支持拖动、键盘移动、还原与关闭回焦 |
+| `reader/` | `Outline` 读取章节与进度。窄屏键盘展开目录时聚焦当前项，选章后聚焦正文标题，Esc 返回目录按钮。临时 `tabindex` 在失焦后移除。`Neighbors` 先显示邻文再显示相关阅读。`Diagram` 按图形和视口计算打开倍率，支持拖动、键盘移动、还原与关闭回焦 |
 | `catalog/` | `Shell` 统一查询标题、排序、标签查找及错误和空态，`Rail` 展示相关导航，`Cover` 为可见的分类卡片绘制静态封面。数据和 URL 同步由 `useCatalog` 负责 |
 | `about/` | `pages/about.vue` 从 Markdown 的 minimark 结构提取标题、连接记录与联系入口。`Outline` 使用原始标题 ID 追踪当前位置，`Contacts` 展示完整或紧凑联系链接 |
 | `search/` | `SearchFeedback`、`SearchPreview`、`SearchHighlight` 和 `SearchArt` 分别负责状态反馈、正文预览、文字高亮和搜索插画。正文匹配使用构建时的 `search-index.json` |
