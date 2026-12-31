@@ -25,7 +25,7 @@
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
 | `ssr` | `true`（服务端渲染 + 静态生成） |
 | `vite.optimizeDeps.include` | `["mermaid"]`：mermaid 为客户端动态加载，预构建避免首次渲染的编译延迟 |
-| `css` | `~/styles/main.scss`（KaTeX 样式在 `ArticlePage` 内按需引入） |
+| `css` | 全局加载 `~/styles/main.scss`，KaTeX 样式由文章页和含公式的富文本摘要引入 |
 
 ## 3. 静态生成与 prerender
 

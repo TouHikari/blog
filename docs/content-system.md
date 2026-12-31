@@ -29,8 +29,8 @@
 
 首页文章列表的摘要由 `<!--more-->` 标记截断：
 
-- `useBlog` 读取 `article.meta.excerpt` 并映射为 `excerptContent`；
-- `BlogList` 用 `ContentRenderer` 渲染该富文本摘要；
+- `useBlog` 读取 `article.meta.excerpt` 并映射为 `excerptContent`。
+- 首页、分类和标签页通过 `BlogExcerpt` 用 `ContentRenderer` 渲染同一份富文本摘要。正文与摘要共享 `.reading-prose`，仅正文使用 `data-article-body` 参与全文定位。
 - 缺少 `excerptContent` 时回退显示 `description`，再回退显示“暂无摘要”。无标记文章以内容解析后的实际字段为准，不强制补写标记。
 
 ## 4. 草稿（draft）语义

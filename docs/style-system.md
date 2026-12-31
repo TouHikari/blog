@@ -4,7 +4,7 @@
 
 ## 1. 加载链路
 
-- `nuxt.config.ts`：`css: ["~/styles/main.scss"]`；KaTeX 样式已拆出，仅在 `ArticlePage` 内按需引入（其他页面不加载）。
+- `nuxt.config.ts` 全局引入 `~/styles/main.scss`。正文由 `ArticlePage` 加载 KaTeX 样式，列表仅在摘要含公式时加载。
 - `main.scss` 加载 `variables`、`font-stacks`、`fonts`、`maple-mono-cn`、`alimama-shuheiti`、`content` 和 `scanlines`。其中 `fonts`、`maple-mono-cn` 与 `alimama-shuheiti` 是字体 CSS 的**唯一注入点**，只允许出现在这里。
 - `_content.scss` 引入 `variables` 和 `font-stacks`，处理 Markdown 共用排版。具体控件的状态样式由各自组件维护。
 - 组件内按需 `@use`（SCSS 模块系统，变量/字体栈/mixin 可在任意组件复用）：
@@ -29,8 +29,8 @@
 | `_fonts.scss` | 字体 CSS 唯一注入点：`@fontsource` 导入与本地 `@font-face`（Orbitron 自托管、FZG_CN），仅被 `main.scss` 引用 |
 | `_maple-mono-cn.scss` | Maple Mono CN 的 239 条 `@font-face` 分片声明（自托管 `public/fonts/maple-mono-cn/`，Git LFS），仅被 `main.scss` 引用 |
 | `_alimama-shuheiti.scss` | AlimamaShuHeiTi 的 34 条 `@font-face` 分片声明（自托管 `public/fonts/alimama-shuheiti/`，Git LFS），仅被 `main.scss` 引用 |
-| `_content.scss` | Markdown 标题层级、代码、链接、列表、引用、公式、表格与图片 |
-| `_reader.scss` | 由 `ArticlePage.vue` 引入，限定在 `[data-article-body]` 内的正文标题、引文、列表、行内元素、图片、公式和脚注样式 |
+| `_content.scss` | Markdown 基础排版。正文、文章简介、首页自介与关于页共享行内代码、加粗、删除标记和链接样式。首页终端提示符保留专属排版 |
+| `_reader.scss` | 由 `ArticlePage.vue` 和 `blog/Excerpt.vue` 引入。在 `.reading-prose` 内统一正文与简介的字号、行高、段距、标题、引文、列表、图片、公式和脚注 |
 | `terminal-glow.scss` | 发光/闪烁 mixin（`glow-text-*` / `flicker-effect`），零 CSS 输出 |
 | `_scanlines.scss` | 全屏扫描线（`body::before`）与全局关键帧（`flicker`、`blink`） |
 | `main.scss` | 全局基础、根节点自定义属性、选区与焦点、`.inner` 版心、分层滚动及减少动态规则 |
