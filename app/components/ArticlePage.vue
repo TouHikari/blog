@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 仅文章页需要 KaTeX 样式（从全局 css 拆出，减小其他页面的 CSS 体积）
 import 'katex/dist/katex.min.css'
+import '~/styles/_reader.scss'
 import { articleTags } from '~/composables/useBlog'
 
 const props = defineProps<{
@@ -26,7 +27,7 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
       </nav>
       <div v-if="article.description" class="summary">
         <strong>摘要</strong>
-        {{ article.description }}
+        <span>{{ article.description }}</span>
       </div>
       <div ref="body" :data-article-body="article.path">
         <ContentRenderer :value="article" />
@@ -55,87 +56,66 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
 .byline {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 21px;
+  gap: 7px 14px;
+  margin-bottom: 22px;
+  font: 500 14px/1.6 var(--sans);
+
+  .blog-tag.link {
+    font: inherit;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    min-height: 0;
+    gap: 4px;
+    background: transparent;
+    color: color-mix(in srgb, var(--ink) 70%, var(--hot));
+    transition: background-color .16s, color .16s;
+
+    &::before {
+      content: '#' / '';
+      color: var(--hot);
+      font: 13px var(--mono);
+      transition: color .16s;
+    }
+
+    &:is(:hover, :focus-visible) {
+      background-color: var(--mint);
+      color: var(--screen);
+      &::before { color: var(--screen); }
+    }
+  }
 }
 
 .summary {
-  position: relative;
-  padding: 16px 20px;
-  margin-bottom: 24px;
-  text-align: start;
-  font: 400 16px/1.85 var(--sans);
-  background: linear-gradient(110deg, color-mix(in srgb, var(--mint) 6%, var(--screen)), var(--panel));
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px;
   border-block: 1px solid var(--rule);
-  border-left: 3px solid var(--mint);
+  padding: 18px 0;
+  margin-bottom: 24px;
+  color: color-mix(in srgb, var(--ink) 60%, var(--paper));
+  font: 550 18px/1.86 var(--news);
 
+  span { white-space: pre-line; }
   strong {
-    display: block;
-    color: var(--mint);
-    margin-bottom: 4px;
-    font: 650 14px/1.6 var(--sans);
-    padding-left: 26px;
-    background: repeating-linear-gradient(114deg, currentColor 0 3px, transparent 3px 5px) no-repeat 1px 55% / 17px 12px;
-  }
-
-  html:not(.no-art) &::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto auto;
-    width: 68px;
-    height: 25px;
-    color: var(--mint);
-    background: radial-gradient(currentColor 1px, transparent 1.3px) 0 0 / 5px 5px;
-    mask-image: linear-gradient(135deg, transparent, black);
-    opacity: .32;
-  }
-
-  @media (max-width: 767px) {
-    padding: 14px 15px;
-    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--hot);
+    font: 650 14px/1.8 var(--sans);
+    letter-spacing: .08em;
+    &::after { content: ''; width: 13px; height: 1px; background: currentColor; }
   }
 }
 
-[data-article-body] {
-  counter-reset: chapter;
-  font: 400 17px/1.9 var(--sans);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-
-  :deep(:is(h2, h3)[id]) {
-    text-wrap: pretty;
-    scroll-margin-top: 14px;
-    letter-spacing: .015em;
-    color: var(--paper);
+@media (max-width: #{$breakpoint-mobile - 1px}) {
+  .byline { column-gap: 11px; margin-bottom: 16px; font-size: 13px; }
+  .summary {
+    display: block;
+    font-size: 16px;
+    padding: 13px 0;
+    strong { float: left; margin-right: 9px; font-size: 13px; line-height: 29px; }
   }
-  :deep(h2[id]) {
-    counter-increment: chapter;
-    font: 800 clamp(22px, 2.6vw, 27px)/1.48 var(--news);
-    margin-block: 1.8em .7em;
-
-    &::before {
-      display: inline-block;
-      content: counter(chapter, decimal-leading-zero);
-      background: var(--mint);
-      color: var(--screen);
-      font: 700 15px/1.45 var(--mono);
-      clip-path: polygon(0 0, 100% 0, 81% 100%, 0 100%);
-      padding: 2px 13px 2px 7px;
-      margin-right: 12px;
-      vertical-align: .14em;
-    }
-  }
-  :deep(h3[id]) {
-    font: 700 clamp(18px, 2vw, 21px)/1.56 var(--sans);
-    &::before {
-      content: '';
-      display: inline-block;
-      width: 13px;
-      height: 13px;
-      margin-right: 10px;
-      background: repeating-linear-gradient(112deg, var(--hot) 0 2px, transparent 2px 4px);
-    }
-  }
-  @media (max-width: 767px) { font-size: 16px; }
 }
 </style>

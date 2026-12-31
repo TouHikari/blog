@@ -44,6 +44,7 @@ onMounted(() => { isMounted.value = true })
 
 <style lang="scss" scoped>
 @use '~/styles/page-heading' as *;
+@use '~/styles/variables' as *;
 
 .blog-title-container {
   @include page-heading;
@@ -84,6 +85,16 @@ onMounted(() => { isMounted.value = true })
   font: 13px/1.6 var(--mono);
   margin-bottom: 12px;
   color: var(--muted);
+  .category-stamp {
+    clip-path: none;
+    text-transform: none;
+    padding: 0;
+    font: 600 12px/1.6 var(--sans);
+    letter-spacing: .08em;
+    background: transparent;
+    color: var(--hot);
+    &:is(:hover, :focus-visible) { background: $sweep-bg; color: $sweep-ink; }
+  }
   a:first-child:not(.category-stamp) {
     color: var(--paper);
     &:hover { color: var(--mint); }
