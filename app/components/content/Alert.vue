@@ -43,6 +43,8 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <style scoped lang="scss">
+@use '~/styles/link-sweep' as *;
+
 .alert-box {
   position: relative;
   --note: var(--loading);
@@ -91,7 +93,8 @@ withDefaults(defineProps<Props>(), {
       color: var(--mint);
       text-decoration: underline;
       text-underline-offset: .2em;
-      &:is(:hover, :focus-visible) { color: var(--paper); }
+      @include sweep-base;
+      &:is(:hover, :focus-visible) { @include sweep-active; }
     }
   }
 

@@ -93,7 +93,7 @@ onMounted(() => {
     <nav v-if="chapters.length" :id="id" ref="outline" aria-label="本文目录">
       <NuxtLink
         v-for="(item, index) in chapters" :key="item.id" v-slot="{ href, navigate }"
-        custom :to="{ path: route.path, hash: '#' + item.id }">
+        custom :to="{ path: route.path, query: route.query, hash: '#' + item.id }">
         <a
           :href="href" :class="{ sub: !item.number }"
           :aria-current="active === index ? 'location' : undefined"
