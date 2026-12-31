@@ -2,6 +2,8 @@
 import { SITE_TITLE } from '~/utils/constants'
 import { normalizeRoutePath } from '~/utils/routePath'
 
+if (import.meta.client) void import('~/styles/noto.css')
+
 const route = useRoute()
 const { public: { siteUrl } } = useRuntimeConfig()
 const canonical = computed(() => siteUrl + (route.path === '/' ? '' : normalizeRoutePath(route.path)))

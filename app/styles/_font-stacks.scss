@@ -2,8 +2,8 @@
 // 字体栈变量（纯变量文件，零 CSS 输出）
 // 组件通过 @use '~/styles/font-stacks' as * 取用字体栈变量。
 //
-// 注意：@font-face 声明位于 _fonts.scss —— 它是字体 CSS 的唯一注入点，
-// 仅允许被 main.scss @use。组件禁止 @use _fonts.scss，
+// 注意：_fonts.scss 仅允许被 main.scss @use，Noto Sans SC 由 app.vue 异步加载。
+// 组件禁止 @use _fonts.scss，
 // 否则全套字体声明会被复制进每个组件的 CSS chunk（P0-1 问题根因）。
 // ============================================================
 

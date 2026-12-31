@@ -26,7 +26,8 @@
 | `_sidebar.scss` | 侧栏标题共用的字号、前缀、边线与间距 |
 | `_page-heading.scss` | 标题区、标语、心跳图标与头图定位。绘图逻辑在 `app/art/`，标题与链接保持真实 HTML |
 | `_catalog.scss` | 归档、分类、标签的栏目布局和列表样式 |
-| `_fonts.scss` | 字体 CSS 唯一注入点：`@fontsource` 导入与本地 `@font-face`（Orbitron 自托管、FZG_CN），仅被 `main.scss` 引用 |
+| `_fonts.scss` | 首屏字体的 `@fontsource` 导入与本地 `@font-face`（Orbitron 自托管、FZG_CN），仅被 `main.scss` 引用 |
+| `noto.css` | 正文回退字体 Noto Sans SC 的 400 与 700 全量声明，由 `app.vue` 在客户端异步加载。静态生成时从客户端清单取文件名，给禁用脚本的页面补入 `noscript` 样式链接 |
 | `_maple-mono-cn.scss` | Maple Mono CN 的 239 条 `@font-face` 分片声明（自托管 `public/fonts/maple-mono-cn/`，Git LFS），仅被 `main.scss` 引用 |
 | `_alimama-shuheiti.scss` | AlimamaShuHeiTi 的 34 条 `@font-face` 分片声明（自托管 `public/fonts/alimama-shuheiti/`，Git LFS），仅被 `main.scss` 引用 |
 | `_content.scss` | Markdown 基础排版。正文、文章简介、首页自介与关于页共享行内代码、加粗、删除标记和链接样式 |

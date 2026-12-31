@@ -4,12 +4,20 @@ import { SITE_TITLE } from "./app/utils/constants";
 
 // 站点地址唯一来源：canonical / og / JSON-LD / sitemap 均由此派生
 const siteUrl = "https://touhikari.top";
+let notoSheet = ""
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: false },
 
   modules: ["@nuxt/content", "@nuxt/eslint", "@nuxt/icon"],
+
+  hooks: {
+    "build:manifest"(manifest) {
+      // CSS 的客户端构建哈希与 SSR 构建不同，无脚本静态页也要引用真正发布的文件。
+      notoSheet = Object.values(manifest).find(asset => asset.src === "styles/noto.css")?.file ?? ""
+    },
+  },
 
   icon: {
     clientBundle: {
@@ -32,6 +40,11 @@ export default defineNuxtConfig({
   },
 
   vite: {
+    build: {
+      assetsInlineLimit(file) {
+        if (/\.woff2?$/i.test(file)) return false
+      },
+    },
     optimizeDeps: {
       include: [
         "@vue/devtools-core",
@@ -96,7 +109,11 @@ export default defineNuxtConfig({
     hooks: {
       // 静态回退页没有对应的服务端页面组件，避免索引空壳。
       "prerender:generate"(page) {
-        if (!page.contents || (page.route !== "/404.html" && page.route !== "/200.html")) return
+        if (!page.fileName?.endsWith(".html") || !page.contents) return
+        if (!notoSheet) throw new Error("未在客户端构建清单中找到 Noto Sans SC 样式")
+        const fallback = `<noscript><link rel="stylesheet" href="/_nuxt/${notoSheet}"></noscript>`
+        page.contents = page.contents.replace("</head>", fallback + "</head>")
+        if (page.route !== "/404.html" && page.route !== "/200.html") return
         page.contents = page.contents.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">')
         if (page.route === "/404.html") {
           page.contents = page.contents.replaceAll(SITE_TITLE, "404 | TouHikari.top")
