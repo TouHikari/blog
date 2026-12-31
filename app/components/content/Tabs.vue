@@ -18,9 +18,9 @@
         @click="move(1)">›</button>
     </div>
     <div
-      :id="panelId(activeIndex)" :key="activeTab" class="tabs-content" role="tabpanel"
-      :aria-labelledby="tabId(activeIndex)" tabindex="0">
-      <component :is="slots[activeTab]" v-if="activeTab && slots[activeTab]" />
+      v-for="(tab, index) in tabNames" :id="panelId(index)" :key="tab" class="tabs-content" role="tabpanel"
+      :aria-labelledby="tabId(index)" :hidden="activeTab !== tab" tabindex="0">
+      <component :is="slots[tab]" v-if="activeTab === tab && slots[tab]" />
     </div>
   </div>
 </template>
@@ -183,6 +183,7 @@ const onTabKeydown = (event: KeyboardEvent, index: number) => {
 
   .tabs-content {
     display: flow-root;
+    &[hidden] { display: none; }
     padding-block: 16px;
     min-width: 0;
     outline-offset: -2px;
