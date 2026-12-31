@@ -1,12 +1,34 @@
 <script setup lang="ts">
 import type { PropType, StyleValue } from 'vue';
 
-/**
- * Markdown 表格渲染组件（覆盖 @nuxtjs/mdc 默认 ProseTable）。
- *
- * 表格外层包裹横向滚动容器：列多或内容宽时表格在容器内部滚动，
- * 不再把页面宽度撑开；容器内滚动条沿用站点的风格。
- */
+const viewport = ref<HTMLElement>();
+const table = ref<HTMLTableElement>();
+const left = ref(false);
+const right = ref(false);
+let observer: ResizeObserver | undefined;
+
+function measure() {
+  const el = viewport.value;
+  if (!el) return;
+  left.value = el.scrollLeft > 1;
+  right.value = el.scrollWidth - el.clientWidth - el.scrollLeft > 1;
+}
+
+onMounted(() => {
+  const el = viewport.value;
+  if (!el?.closest('[data-article-body]') || !table.value) return;
+  observer = new ResizeObserver(measure);
+  observer.observe(el);
+  observer.observe(table.value);
+  el.addEventListener('scroll', measure, { passive: true });
+  measure();
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  viewport.value?.removeEventListener('scroll', measure);
+});
+
 defineProps({
   class: {
     type: [String, Object, Array] as PropType<string | Record<string, unknown> | unknown[]>,
@@ -26,8 +48,13 @@ export default {
 </script>
 
 <template>
-  <div class="prose-table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0">
-    <table :class="$props.class" :style="$props.style">
+  <div v-if="left || right" class="table-direction" aria-hidden="true">
+    {{ left ? '← ' : '' }}横向滚动{{ right ? ' →' : '' }}
+  </div>
+  <div
+    ref="viewport" class="prose-table-scroll" :class="{ left, right }"
+    role="region" :aria-label="left || right ? '表格，可横向滚动' : '表格'" tabindex="0">
+    <table ref="table" :class="$props.class" :style="$props.style">
       <slot />
     </table>
   </div>
@@ -65,5 +92,61 @@ export default {
   &::-webkit-scrollbar-thumb:hover {
     background: var(--mint);
   }
+}
+
+.table-direction {
+  margin: 1rem 0 8px;
+  color: var(--mint);
+  text-align: end;
+  font: 13px/1.5 var(--mono);
+}
+
+[data-article-body] .prose-table-scroll {
+  border: 0;
+  border-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) var(--screen);
+
+  &.left { --fade-left: transparent; }
+  &.right { --fade-right: transparent; }
+  &:is(.left, .right) {
+    mask-image: linear-gradient(to right, var(--fade-left, currentColor), currentColor 26px,
+      currentColor calc(100% - 26px), var(--fade-right, currentColor));
+  }
+
+  table {
+    background: var(--panel);
+    min-width: 100%;
+    width: max-content;
+    font: 14px/1.5 var(--mono);
+  }
+  :deep(:is(td, th)) {
+    min-width: 0;
+    max-width: min(36em, 76vw);
+    overflow-wrap: anywhere;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  :deep(:is(td, th):not([align], [style*="text-align"], :first-child)) { text-align: right; }
+  :deep(:is(td, th):first-child:not([align], [style*="text-align"])) { text-align: start; }
+  :deep(thead th) {
+    font: 600 15px/1.5 var(--sans);
+    color: var(--screen);
+    background: var(--mint);
+    border: 0;
+  }
+  :deep(tbody tr > :first-child) {
+    color: var(--mint);
+    font: 600 15px/1.5 var(--sans);
+  }
+  :deep(tbody tr:nth-child(even):not(:hover)) { background: transparent; }
+}
+
+.table-direction + .prose-table-scroll { margin-top: 0; }
+
+@media print {
+  .table-direction { display: none; }
+  [data-article-body] .prose-table-scroll:is(.left, .right) { mask: none; }
+  [data-article-body] .prose-table-scroll table { width: 100%; }
 }
 </style>

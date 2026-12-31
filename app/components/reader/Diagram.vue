@@ -4,24 +4,41 @@ const dialog = ref<HTMLDialogElement>()
 const trigger = ref<HTMLButtonElement>()
 const stage = ref<HTMLElement>()
 const scale = ref(1)
+const maxScale = ref(6)
 const x = ref(0)
 const y = ref(0)
 const open = ref(false)
 let drag: { pointer: number; x: number; y: number } | undefined
 
 function zoom(delta: number) {
-  scale.value = Math.max(1, Math.min(6, scale.value + delta))
-  if (scale.value === 1) x.value = y.value = 0
+  const next = Math.max(1, Math.min(maxScale.value, scale.value + delta))
+  x.value *= next / scale.value
+  y.value *= next / scale.value
+  scale.value = next
+  if (next === 1) x.value = y.value = 0
 }
 function reset() {
-  zoom(-6)
+  zoom(-maxScale.value)
   drag = undefined
 }
 function show() {
   reset()
-  if (trigger.value) trigger.value.style.height = trigger.value.offsetHeight + 'px'
+  const button = trigger.value
+  if (!button || !stage.value) return
+  const box = button.querySelector('.drawing svg')?.viewBox.baseVal
+  button.style.height = button.offsetHeight + 'px'
   dialog.value?.showModal()
   open.value = true
+  if (!box?.width || !box.height || !button.closest('[data-article-body]')) return
+
+  const { clientWidth: width, clientHeight: height } = stage.value
+  const fit = Math.min(width / box.width, height / box.height)
+  if (!fit) return
+  // 以 SVG 自身字号为基准，长图从顶端、宽图从左端开始阅读。
+  scale.value = Math.max(1, Math.ceil(4 / fit) / 4)
+  maxScale.value = Math.max(6, scale.value * 2)
+  x.value = Math.max(0, (box.width * fit * scale.value - width) / 2)
+  y.value = Math.max(0, (box.height * fit * scale.value - height) / 2)
 }
 async function restore() {
   open.value = false
@@ -62,6 +79,7 @@ onBeforeUnmount(() => dialog.value?.close())
     ref="trigger" type="button" class="thumbnail" :aria-label="'放大图表 ' + props.title"
     aria-haspopup="dialog" @click="show">
     <span class="zoom-hint" aria-hidden="true">
+      <span class="diagram-label">{{ props.title }}</span>
       <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
         <circle cx="8" cy="8" r="6" />
         <path d="M8 5.5v5M5.5 8h5M13 13l5 5" />
@@ -80,7 +98,7 @@ onBeforeUnmount(() => dialog.value?.close())
       <span>{{ props.title }}</span>
       <button type="button" aria-label="缩小" :disabled="scale <= 1" @click="zoom(-.5)">−</button>
       <button type="button" title="还原" :aria-label="'还原缩放，当前 ' + scale * 100 + '%'" @click="reset">{{ scale * 100 }}%</button>
-      <button type="button" aria-label="放大" :disabled="scale >= 6" @click="zoom(.5)">+</button>
+      <button type="button" aria-label="放大" :disabled="scale >= maxScale" @click="zoom(.5)">+</button>
       <button type="button" autofocus @click="dialog?.close()">关闭</button>
     </div>
     <div
@@ -116,6 +134,42 @@ onBeforeUnmount(() => dialog.value?.close())
   &:is(:hover, :focus-visible) .zoom-hint {
     background: var(--mint);
     color: var(--screen);
+  }
+}
+
+.diagram-label { display: none; }
+
+[data-article-body] .thumbnail {
+  .zoom-hint {
+    width: auto;
+    margin: 0;
+    border: 0;
+    padding: 0 12px 0 0;
+    white-space: nowrap;
+    font: 600 15px/1.5 var(--sans);
+    color: var(--mint);
+    background: transparent;
+    svg { flex: none; }
+  }
+  &:is(:hover, :focus-visible) .zoom-hint { color: var(--paper); }
+  .diagram-label {
+    display: block;
+    margin-right: auto;
+    padding: 6px 23px 6px 10px;
+    background: var(--mint);
+    color: var(--screen);
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    html:not(.no-art) & { clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); }
+  }
+  .drawing {
+    padding-block: 16px;
+    html:not(.no-art) & {
+      background: radial-gradient(circle, color-mix(in srgb, var(--muted) 21%, transparent) 1px, transparent 1.2px) 0 0 / 7px 7px;
+    }
+    :deep(svg) { max-width: min(100%, 552px) !important; }
   }
 }
 
