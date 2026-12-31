@@ -8,6 +8,8 @@ const props = defineProps<{
   collection?: 'blog' | 'test'
 }>()
 
+provide('articleNotes', true)
+
 const { article, status, error } = useArticle(props.collection ?? 'blog')
 const body = ref<HTMLElement>()
 const tags = computed(() => article.value ? articleTags(article.value) : [])

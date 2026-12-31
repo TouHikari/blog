@@ -1,31 +1,40 @@
 <template>
   <div class="alert-box" :class="[`type-${type}`]">
-    <div class="alert-content">
+    <div v-if="!license" class="alert-label">
       <svg
-        class="alert-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor"
-        stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+        class="alert-icon" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+        stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round">
         <template v-if="type === 'warning'">
-          <path d="M11.8 10.2 3.1 25.4Q2.6 27 4.5 27h23q2 0 1-1.8L17.4 5.4q-1.3-2.1-2.7 0l-1.3 2.3" />
-          <path d="M16 12v5.7M16 22v.1" stroke-width="2.8" />
+          <path d="M8.7 3.6q1.3-2.3 2.6 0l6.9 12q.8 1.5-1 1.5H2.8q-1.8 0-1-1.5l5.4-9.4" />
+          <path d="M10 8v3.3m0 2.6v.1" stroke-width="2.1" />
         </template>
         <template v-else-if="type === 'danger'">
-          <path d="M16 3.8h5.2l7 7v10.4l-7 7H10.8l-7-7V10.8l7-7h2" />
-          <path d="m11.7 11.7 8.6 8.6m0-8.6-8.6 8.6" stroke-width="2.65" />
+          <path d="M10 2h3.3L18 6.7v6.6L13.3 18H6.7L2 13.3V6.7L6.7 2h.6" />
+          <path stroke-width="2" d="m7.5 7.5 5 5m0-5-5 5" />
         </template>
         <template v-else>
-          <path d="M23.5 7.1A11.6 11.6 0 1 0 27.5 14M26.7 11.3l-1.1-1.8" />
-          <path d="M4 21 1 22M31 10l-3 1" stroke-width="1.25" />
-          <path d="M13.5 15h3l-1.7 7h3M16.9 10h.1" stroke-width="2.7" />
+          <path d="M14.2 3.4a7.3 7.3 0 1 0 2.9 6.3M16.1 5.6l.4.7" />
+          <path stroke-width="2" d="M10.6 6.3h.1M8.8 9.5h1.5l-.9 4.2h1.7" />
         </template>
       </svg>
+      {{ labels[type] }}
+    </div>
+    <ArtNotePrint v-if="articleNotes && !license && !nested" :type="type" />
+    <div class="alert-content">
       <slot />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+const labels = { info: '信息', warning: '注意', danger: '危险' }
+const articleNotes = inject<boolean>('articleNotes', false)
+const nested = inject<boolean>('insideNoteOrTabs', false)
+provide('insideNoteOrTabs', true)
+
 interface Props {
-  type?: 'info' | 'warning' | 'danger';
+  type?: keyof typeof labels;
+  license?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
@@ -37,104 +46,152 @@ withDefaults(defineProps<Props>(), {
 .alert-box {
   position: relative;
   --note: var(--loading);
-  --inset: 19px;
-  --gutter: 58px;
-  --glimmer: color-mix(in srgb, var(--note) 22%, transparent);
-  isolation: isolate;
+  --note-stock: color-mix(in srgb, var(--panel) 58%, var(--screen));
+  display: flow-root;
   margin: 1.22em 0;
-  padding: var(--inset) 28px var(--inset) var(--gutter);
-  background:
-    radial-gradient(ellipse 150px 90px at 0 0, var(--glimmer), transparent 72%),
-    linear-gradient(102deg, color-mix(in srgb, var(--note) 8%, var(--screen)), color-mix(in srgb, var(--panel) 30%, var(--screen)) 92%);
-  box-shadow: inset 0 1px color-mix(in srgb, var(--note) 26%, var(--panel)), inset 0 -1px var(--rule);
-  overflow: hidden;
+  padding: 14px 18px 0;
+  background: var(--note-stock);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 400 16px/1.78 var(--sans);
+  text-align: start;
+  overflow-wrap: anywhere;
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: linear-gradient(var(--note), color-mix(in srgb, var(--note) 66%, var(--screen)));
-    box-shadow: 0 0 12px var(--glimmer);
+  &:is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--note) 26%, var(--note-stock));
   }
 
-  html:not(.no-art) &::after {
-    content: '';
-    position: absolute;
-    inset: 1px 0 auto auto;
-    width: 76px;
-    height: 14px;
+  .note-print { display: none; }
+
+  .alert-label {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    gap: 7px;
+    margin-bottom: 5px;
     color: var(--note);
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(116deg, transparent 0 4px, currentColor 4px 6px) right -1px top / 20px 10px no-repeat,
-      radial-gradient(circle, currentColor .8px, transparent 1.15px) right 22px top / 4px 4px;
-    mask-image: linear-gradient(113deg, transparent 10%, rgba(black,.25) 65%, black 85%);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 45% 100%);
-    opacity: .62;
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      transition: opacity .2s;
-    }
+    font: 700 14px/1.5 var(--sans);
+    letter-spacing: .09em;
   }
-  html:not(.no-art) &:hover::after { opacity: .95; }
+
+  .alert-icon { width: 16px; height: 16px; }
 
   .alert-content {
-    color: var(--ink);
-    font-size: .95em;
-    text-align: start;
-    line-height: 1.82;
-    overflow-wrap: anywhere;
-    :deep(strong) { color: color-mix(in srgb, var(--note) 65%, var(--paper)); }
-    :deep(li::marker), :deep(a[href]), :deep(:not(pre) > code) { color: var(--note); }
-    :deep(a[href]:hover) { color: var(--paper); }
-
-    :deep(p) {
-      margin: 0;
-
-      &:not(:last-child) {
-        margin-bottom: .65em;
-      }
+    min-width: 0;
+    padding-bottom: 15px;
+    :deep(p) { margin: 0; font: inherit; text-align: start; }
+    :deep(> :is(ul, ol)) { margin: 0; padding-left: 1.23em; }
+    :deep(> :not(p)) { clear: both; }
+    :deep(> * + :is(p, ul, ol)) { margin-top: .68em; }
+    :deep(> .alert-box) { margin-block: 0; }
+    :deep(> * + .alert-box), :deep(> .alert-box + *) { margin-top: 13px; }
+    :deep(> :last-child) { margin-bottom: 0; }
+    :deep(li::marker) { color: var(--note); }
+    :deep(a[href]) {
+      color: var(--mint);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+      &:is(:hover, :focus-visible) { color: var(--paper); }
     }
   }
 
-  .alert-icon {
-    position: absolute;
-    top: calc(var(--inset) + 1px);
-    left: calc((var(--gutter) - 26px) / 2 + 1px);
-    width: 26px;
-    height: 26px;
-    color: var(--note);
-    filter: drop-shadow(0 0 5px var(--glimmer));
-    pointer-events: none;
-  }
+  @media (max-width: 599px) { padding: 13px 14px 0; }
+  @media (max-width: 365px) { font-size: 15px; }
 
   &.type-warning { --note: var(--warning); }
   &.type-danger { --note: var(--danger); }
 
-  @media (max-width: 600px) {
-    --inset: 15px;
-    --gutter: 43px;
-    padding-right: 15px;
-    .alert-icon { width: 23px; height: 23px; left: 11px; top: calc(var(--inset) + 2px); }
-    html:not(.no-art) &::after { width: 54px; height: 10px; }
-    .tabs-content & {
-      --inset: 12px;
-      --gutter: 37px;
-      padding-right: 11px;
-      .alert-icon { width: 21px; height: 21px; left: 9px; }
+}
+
+html:not(.no-art) [data-article-body] .alert-box:not(:where(.alert-box *, .tabs-content *)) {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%);
+  .note-print { display: block; }
+
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    background: var(--note);
+    pointer-events: none;
+  }
+  &::before { inset: -1px auto auto -1px; width: 38px; height: 2px; }
+  &::after {
+    inset: auto -1px -1px auto;
+    width: 16px;
+    height: 16px;
+    clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  }
+
+  @media (min-width: 600px) {
+    > .alert-content::before {
+      content: '';
+      float: right;
+      width: 108px;
+      height: 41px;
+      pointer-events: none;
     }
   }
 }
 
+:is(.tabs-content, .alert-box) .alert-box {
+  clear: both;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 7px 22px;
+  padding: 15px 22px 15px 14px;
+  background: var(--panel);
+  border-inline: 0;
+  font-size: 15px;
+
+  > .alert-label {
+    margin: 2px 0 0;
+    padding: 3px 17px 3px 8px;
+    background: var(--note);
+    color: var(--screen);
+    font: 800 13px/19px var(--sans);
+    letter-spacing: .04em;
+    gap: 5px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+    .alert-icon { width: 15px; height: 15px; }
+  }
+
+  > .alert-content { padding-bottom: 0; }
+
+  html:not(.no-art) &::before, html:not(.no-art) &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    background: var(--note);
+  }
+  &::before {
+    inset: 17px auto auto 89px;
+    width: 3px;
+    height: 25px;
+    transform: skewX(-20deg);
+    opacity: .55;
+  }
+  &::after {
+    inset: -1px 0 auto auto;
+    width: 6px;
+    height: 6px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    opacity: .8;
+  }
+  @media (max-width: 599px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 14px 13px;
+    > .alert-label { margin: 0; }
+    &::before { top: 12px; }
+  }
+  @media (max-width: 365px) { font-size: 14px; }
+}
+
 .content-prose > .alert-box {
   padding: 14px 0 0;
+  border: 0;
   border-top: 1px solid var(--line);
   background: none;
-  box-shadow: none;
-  .alert-content { color: var(--muted); font-size: 14px; }
-  .alert-icon, &::before, html:not(.no-art) &::after { display: none; }
-  :deep(a[href]) { color: var(--hot); }
+  .alert-content { color: var(--muted); font-size: 14px; padding: 0; }
+  .alert-content :deep(a[href]) { color: var(--hot); }
 }
 </style>

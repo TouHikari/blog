@@ -31,6 +31,7 @@ import type { ComponentPublicInstance } from 'vue';
 import { useReadTransition } from '~/composables/useReadTransition';
 
 const slots = useSlots();
+provide('insideNoteOrTabs', true);
 const tabNames = computed(() => {
   return Object.keys(slots).filter(name => name !== 'default' && !name.startsWith('_'));
 });
@@ -52,8 +53,8 @@ function measure() {
   const row = strip.value;
   if (!row) return;
   const available = row.parentElement!.clientWidth;
-  const full = tabRefs.value.reduce((total, tab) => total + (tab?.offsetWidth ?? 0), 0);
-  overflow.value = full > available;
+  const full = tabRefs.value.reduce((total, tab) => total + (tab?.getBoundingClientRect().width ?? 0), 0);
+  overflow.value = Math.round(full) > available;
   left.value = row.scrollLeft > 1;
   right.value = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
 }
@@ -121,13 +122,8 @@ const onTabKeydown = (event: KeyboardEvent, index: number) => {
 </script>
 
 <style scoped lang="scss">
-@use "@/styles/variables" as *;
-@use "@/styles/font-stacks" as *;
-
 .tabs-container {
   margin: 1.5em 0;
-  border: 1px solid var(--line);
-  border-radius: 4px;
   background: var(--screen);
   overflow: hidden;
   overflow-anchor: none;
@@ -135,7 +131,6 @@ const onTabKeydown = (event: KeyboardEvent, index: number) => {
   .tab-strip {
     display: flex;
     background: var(--panel);
-    border-bottom: 1px solid var(--line);
   }
 
   .step {
@@ -145,6 +140,7 @@ const onTabKeydown = (event: KeyboardEvent, index: number) => {
     background: var(--panel);
     color: var(--mint);
     font: 20px var(--mono);
+    outline-offset: -3px;
     &:disabled { color: var(--muted); cursor: default; }
   }
 
@@ -162,36 +158,38 @@ const onTabKeydown = (event: KeyboardEvent, index: number) => {
   }
 
   .tab-button {
-    flex: none;
-    padding: 10px 18px 10px 13px;
-    min-height: 44px;
+    flex: 0 1 130px;
+    min-width: max-content;
+    padding: 10px clamp(10px, 3vw, 18px);
+    min-height: 46px;
     background: transparent;
     border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--ink);
-    font-family: var(--mono);
-    font-feature-settings: "liga" 1, "calt" 1;
-    font-size: 0.85em;
+    color: var(--muted);
+    font: 600 clamp(13px, 3.7vw, 15px)/1.4 var(--sans);
     cursor: pointer;
     outline-offset: -3px;
     white-space: nowrap;
 
-    &:hover {
-      color: var(--mint);
-      border-color: currentColor;
-    }
+    &:hover { color: var(--paper); }
+    &:focus-visible { outline: 2px solid currentColor; }
 
     &.active {
       color: var(--screen);
       background: var(--mint);
-      clip-path: polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);
-      &:focus-visible { outline: 2px solid var(--screen); }
+      &:focus-visible { outline-color: var(--screen); }
+      clip-path: polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%);
     }
   }
 
   .tabs-content {
-    padding: 0 clamp(8px, 2vw, 16px);
+    display: flow-root;
+    padding-block: 16px;
     min-width: 0;
+    outline-offset: -2px;
+    :deep(> :first-child) { margin-top: 0; }
+    :deep(> :last-child) { margin-bottom: 0; }
+    :deep(> .alert-box) { margin-block: 0; }
+    :deep(> * + .alert-box), :deep(> .alert-box + *) { margin-top: 1rem; }
   }
 }
 
