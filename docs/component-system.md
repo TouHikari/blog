@@ -55,7 +55,7 @@
 
 | 组件 | 职责 |
 | --- | --- |
-| `AppHeader.vue` | 固定顶栏、栏目导航、全站搜索和装饰开关。移动导航使用原生 `dialog`，打开搜索、切页或进入宽屏时关闭。装饰状态通过 `useState` 和 `html.no-art` 在站内同步 |
+| `AppHeader.vue` | 固定顶栏、栏目导航、全站搜索和“减少效果”开关。移动导航使用原生 `dialog`，打开搜索、切页或进入宽屏时关闭。默认显示完整效果，开启“减少效果”时 `artwork` 为 `false`，通过 `useState` 和 `html.no-art` 在站内同步 |
 | `AppFooter.vue` | 欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 防止水合不一致）和备案号 |
 | `TypewriterSlogan.client.vue` | 调用 `useTypewriter`，随机选取 `SLOGANS` 且一轮内不重复。为标语预留高度，偏好减少动态时显示静态文字，配置见 `app/utils/constants.ts` |
 | `PageColumns.vue` | 统一内页标题、主列和版权提示。默认插槽承载正文，`#after` 放文末导航，`#aside` 放目录或索引工具 |
@@ -90,7 +90,7 @@
 | `catalog/` | `Shell` 统一查询标题、排序、标签查找及错误和空态，`Rail` 展示相关导航，`Cover` 为可见的分类卡片绘制静态封面。数据和 URL 同步由 `useCatalog` 负责 |
 | `about/` | `pages/about.vue` 从 Markdown 的 minimark 结构提取标题、连接记录与联系入口。`Outline` 使用原始标题 ID 追踪当前位置，`Contacts` 展示完整或紧凑联系链接 |
 | `search/` | `SearchFeedback`、`SearchPreview`、`SearchHighlight` 和 `SearchArt` 分别负责状态反馈、正文预览、文字高亮和搜索插画。正文匹配使用构建时的 `search-index.json` |
-| `art/` | `SolarEye` 绘制首页头图，`FeedPrint` 绘制首页装饰，`SectionPrint` 按需加载栏目或文章绘图模块。动画跟随可见性、减少动态和装饰开关 |
+| `art/` | `SolarEye` 绘制首页头图，`FeedPrint` 绘制首页装饰，`SectionPrint` 按需加载栏目或文章绘图模块。动画跟随可见性、系统减少动态偏好和“减少效果”开关 |
 
 ## 5. ui/
 
@@ -104,7 +104,7 @@
 
 实际命中范围以 `app/plugins/mouse-follower.client.ts` 的 `MARKED_SELECTOR` 为准。当前包括顶栏导航链接和按钮、首页“全部归档”及阅读工具按钮。单独添加 `data-lock-marked` 不会扩大吸附范围。
 
-插件仅在支持悬停的精细指针设备上运行。减少动态、关闭装饰、打开对话框、拖动或选中文字时避免吸附。正文、标签、文章列表和摘要仍应支持原生选择、复制与点击。
+插件仅在支持悬停的精细指针设备上运行。减少动态、开启“减少效果”、打开对话框、拖动或选中文字时避免吸附。正文、标签、文章列表和摘要仍应支持原生选择、复制与点击。
 
 ## 7. 组件编写约定
 

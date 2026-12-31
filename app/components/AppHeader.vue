@@ -110,8 +110,8 @@ onBeforeUnmount(() => {
       </nav>
       <SiteSearch @open="dismissMenu" />
       <button
-        class="art-toggle" type="button" :aria-pressed="artwork"
-        :title="artwork ? '关闭装饰' : '开启装饰'" aria-label="艺术装饰" @click="artwork = !artwork"
+        class="art-toggle" type="button" :aria-pressed="!artwork"
+        :title="artwork ? '减少效果' : '恢复完整效果'" aria-label="减少效果" @click="artwork = !artwork"
       >
         <Icon :name="artwork ? 'mdi:creation-outline' : 'mdi:eye-off-outline'" size="21" />
       </button>
@@ -159,8 +159,8 @@ onBeforeUnmount(() => {
         </nav>
         <div class="menu-tools">
           <button type="button" @click="searchFromMenu"><Icon name="mdi:magnify" size="20" /> 搜索</button>
-          <button type="button" :aria-pressed="artwork" @click="artwork = !artwork">
-            装饰 <span class="switch" />
+          <button type="button" :aria-pressed="!artwork" @click="artwork = !artwork">
+            减少效果 <span class="switch" />
           </button>
         </div>
       </dialog>
@@ -297,7 +297,7 @@ onBeforeUnmount(() => {
   small { font: 11px $font-mono; text-transform: uppercase; color: $muted; letter-spacing: .08em; }
   .menu-title { border-bottom: 1px solid $rule; padding: 0 0 4px 12px; }
   .menu-title small { color: $amber; }
-  .menu-tools { border-top: 1px solid $rule; padding: 5px 6px 0; }
+  .menu-tools { flex-wrap: wrap; border-top: 1px solid $rule; padding: 5px 6px 0; }
   .active, a:hover { background: rgba($phosphor, .11); color: $phosphor; }
   .active :is(strong, small, .iconify) { color: inherit; }
   .switch {
