@@ -86,8 +86,31 @@
   }
   :is(sup, sub) { font-size: .71em; line-height: 0; }
   del {
-    text-decoration-color: var(--danger);
     &::before, &::after { content: none; }
+
+    @media (forced-colors: none) {
+      html:not(.no-art) & {
+        text-decoration: line-through var(--danger) .105em;
+        &::before {
+          content: '';
+          width: 1.44em;
+          margin-inline: -.23em -1.21em;
+          vertical-align: .31em;
+          border-top: .095em solid var(--danger);
+          transform: rotate(-13deg);
+          pointer-events: none;
+        }
+        &::after {
+          content: '[deleted]' / '';
+          margin-inline: .42em .25em;
+          font: 600 .74em/1 var(--mono);
+          color: var(--danger);
+          vertical-align: .08em;
+          transform: rotate(-3deg);
+          white-space: nowrap;
+        }
+      }
+    }
   }
   mark { background: color-mix(in srgb, var(--mint) 69%, transparent); color: var(--screen); }
   u { text-underline-offset: .24em; }
@@ -131,6 +154,7 @@
   :is(ul, ol) { padding-left: 1.55em; }
   ul { list-style-type: disc; }
   ol { list-style-type: decimal-leading-zero; }
+  ol > li:not(:where(.task-list-item, .footnotes *)) { margin-inline-start: 1.15em; }
   ol ol { margin-block: .3em; }
   li {
     padding-left: .32em;
