@@ -1,8 +1,9 @@
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { SLOGANS, TYPEWRITER_CONFIG } from '~/utils/constants'
 
 export function useTypewriter() {
   const currentText = ref('')
+  const artwork = useState('artwork-enabled', () => true)
   let motion: MediaQueryList | undefined
 
   let availableSlogans: string[] = []
@@ -60,8 +61,14 @@ export function useTypewriter() {
   function updateMotion() {
     if (timeoutId) clearTimeout(timeoutId)
     if (!currentSloganFull) currentSloganFull = getNextSlogan()
-    if (motion?.matches) {
+    if (motion?.matches || !artwork.value) {
       currentText.value = currentSloganFull
+      if (!motion?.matches) {
+        timeoutId = setTimeout(() => {
+          currentSloganFull = getNextSlogan()
+          updateMotion()
+        }, TYPEWRITER_CONFIG.sentenceInterval)
+      }
       return
     }
     charIndex = 0
@@ -72,6 +79,7 @@ export function useTypewriter() {
   onMounted(() => {
     motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     motion.addEventListener('change', updateMotion)
+    watch(artwork, updateMotion)
     updateMotion()
   })
 

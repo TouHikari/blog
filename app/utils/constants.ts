@@ -33,6 +33,7 @@ export const TYPEWRITER_CONFIG = {
   deletingSpeed: 35,
   delayBeforeDeleting: 1500,
   delayBeforeTypingNew: 500,
+  sentenceInterval: 7000,
 };
 
 export const SITE_BIRTHDAY = "2025-05-02T01:37:13";
