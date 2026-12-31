@@ -25,7 +25,8 @@
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
 | `ssr` | `true`（服务端渲染 + 静态生成） |
 | `vite.optimizeDeps.include` | `["mermaid"]`：mermaid 为客户端动态加载，预构建避免首次渲染的编译延迟 |
-| `css` | 全局加载 `~/styles/main.scss`。文章页加载 KaTeX 样式，首页自介和文章简介按公式内容加载 |
+| `css` | 全局加载 `~/styles/main.scss`，字体文件独立输出。文章页加载 KaTeX 样式，首页自介和文章简介按公式内容加载 |
+| `build:manifest` 与 `prerender:generate` | 用客户端清单中的 `styles/noto.css` 文件名生成无脚本回退链接。改动样式入口或部署路径时，核对每个 HTML 中的 `noscript` 链接与实际发布文件相符 |
 
 ## 3. 静态生成与 prerender
 

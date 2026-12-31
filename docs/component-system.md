@@ -11,7 +11,7 @@
 | `Alert.vue` | `::alert` | `type: 'info' \| 'warning' \| 'danger'`（默认 `info`） | 独立提示在右上角显示网印。提示或选项卡内使用斜标。嵌套由组件上下文识别，无需增加 Markdown 参数 |
 | `Tabs.vue` | `::tabs` | 命名插槽即标签页 | 默认选中第一项，横向溢出时可滚动。支持左右键、Home、End 切换 |
 | `ProsePre.vue` | 覆盖默认 `pre` | `code/language/filename/highlights/meta/class/style` | 行号逻辑见下；`mermaid` 语言拦截交给 `Mermaid.vue` |
-| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域。文章中按真实溢出和当前位置更新方向提示，监听表格和容器两者的尺寸 |
+| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域。行数用于估算屏外高度，首次收到表格本身的尺寸通知后才读取滚动范围。继续监听容器和表格，按真实溢出和当前位置更新方向提示 |
 | `Mermaid.vue` | 由 ProsePre 内部使用 | `code?: string` | 服务端输出源码，图表距视口上下 480px 内开始渲染，成功后交给 `ReaderDiagram`，失败时提示并保留源码。打印前触发剩余图表，未完成时打印源码 |
 
 ### ProsePre 行号与折叠
@@ -21,6 +21,7 @@
 - 元信息、文件名或类名含 `no-lines` 时隐藏行号。带有 Shiki 增删标记的行显示加减符号，删除行不递增计数。
 - 超过 24 行的普通代码块默认预览 12 行，底部按钮提供展开与收起。挂载后按渲染的 `.line` 校正可见行数。复制使用完整源码，权限受限时展开并选中原文。
 - 搜索定位依赖 `.prose-pre-container > pre.folded` 及 `reader:expand` 事件。不要把行号写入代码文本。
+- 正文中的屏外代码使用 `content-visibility: auto`。占位按行数、行高及内边距计算，折叠时按 12 行。调整 `ProsePre` 的预览行数或内边距时，同时检查 `_reader.scss` 的占位。无脚本和打印使用正常排版。
 - 行高亮 / 聚焦行 / 诊断色 / diff 的写作语法见 `.qoder/skills/touhikari-blog-dev/references/mdc-authoring.md`。
 
 ### Markdown 组件语法
@@ -115,4 +116,5 @@
 - 客户端副作用（事件监听、定时器）必须在 `onUnmounted` 中清理（参考 `AppHeader.vue`、`AppFooter.vue`、`blog/Title.vue`）。
 - 仅客户端渲染的组件使用 `.client.vue` 后缀（`TypewriterSlogan.client.vue`）。
 - 涉及 SSR 水合差异的 UI（如随机图标、时间显示）用 `onMounted` 置位（`isMounted` 模式）或 `ClientOnly` 包裹，避免水合警告。
-- 正文排版由 `plugins/typography.client.ts` 在挂载后标记原有元素，配合 `styles/_content.scss` 控制断行。保留原始文本节点，以免影响 Vue 更新、复制和搜索高亮的 `Range`。
+- 正文排版由 `plugins/typography.client.ts` 在挂载后标记原有元素，配合 `styles/_content.scss` 控制断行。相同主栏复用观察器，新内容按变化范围处理。保留原始文本节点，以免影响 Vue 更新、复制和搜索高亮的 `Range`。
+- `useReadProgress` 将章节信息与位置分开维护。标题节点变化时重查列表，尺寸变化时按文章起点测量位置。目录跳转、折叠代码、切换选项卡和跨断点后都要核对当前章与进度。
