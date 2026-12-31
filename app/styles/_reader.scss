@@ -1,6 +1,28 @@
 @use './variables' as *;
 @use './font-stacks' as *;
 
+@media screen and (scripting: enabled) {
+  [data-article-body] .prose-pre {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(var(--code-lines) * 1lh + 30px);
+    &.folded { contain-intrinsic-block-size: auto calc(12lh + 15px); }
+  }
+
+  [data-article-body] .prose-table-scroll:not([data-laid-out]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto calc(var(--table-rows, 6) * 44px);
+    // 窄屏宽表首次排版后才知道是否溢出，先为方向提示预留一行。
+    @media (max-width: #{$breakpoint-mobile - 1px}) {
+      contain-intrinsic-block-size: auto calc(var(--table-rows, 6) * 44px + 27.5px);
+    }
+  }
+
+  [data-article-body] .katex-display:not([data-laid-out]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 2.25em;
+  }
+}
+
 .main-content .reading-prose {
   counter-reset: chapter;
   font: 400 17px/1.9 var(--sans);

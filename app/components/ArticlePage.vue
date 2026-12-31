@@ -13,6 +13,20 @@ const { article, status, error } = useArticle(props.collection ?? 'blog')
 const body = ref<HTMLElement>()
 const tags = computed(() => article.value ? articleTags(article.value) : [])
 const readable = computed(() => status.value === 'success' && !error.value && article.value)
+
+// 表格换行和公式高度只能由浏览器确定。首屏后逐帧恢复自然布局，让目录和回退使用实测位置。
+watch(body, (element, _, onCleanup) => {
+  if (!element || !CSS.supports('content-visibility', 'auto')) return
+  const pending = element.querySelectorAll<HTMLElement>('.prose-table-scroll, .katex-display')
+  let index = 0
+  let frame = 0
+  function reveal() {
+    pending[index++]?.setAttribute('data-laid-out', '')
+    if (index < pending.length) frame = requestAnimationFrame(reveal)
+  }
+  if (pending.length) frame = requestAnimationFrame(reveal)
+  onCleanup(() => cancelAnimationFrame(frame))
+}, { flush: 'post' })
 </script>
 
 <template>

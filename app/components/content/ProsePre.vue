@@ -69,9 +69,16 @@ const source = computed(() => props.code || fallback.value);
 const renderedCount = ref(0);
 const count = computed(() => {
   if (renderedCount.value) return renderedCount.value;
-  const lines = source.value.replace(/\r?\n$/, '').split(/\r?\n/);
+  const text = source.value;
+  if (!/\bhas-(?:highlighted|focused|diff)\b/.test(String(props.class))) {
+    let total = 1;
+    for (let i = text.indexOf('\n'); i !== -1 && i < text.length - 1; i = text.indexOf('\n', i + 1)) {
+      total++;
+    }
+    return total;
+  }
   // Shiki 会移除独占一行的指令，服务端先扣除它们，挂载后以真实行数为准。
-  if (!/\bhas-(?:highlighted|focused|diff)\b/.test(String(props.class))) return lines.length;
+  const lines = text.replace(/\r?\n$/, '').split(/\r?\n/);
   return lines.filter(line => !/^\s*\/\/\s*\[!code (?:highlight|focus|warning|error|\+\+|--)(?::\d+)?\]\s*$/.test(line)).length;
 });
 const long = computed(() => count.value > 24);
@@ -145,7 +152,8 @@ export default {
       </button>
     </div>
     <pre
-      :id="codeId" ref="pre" :class="['prose-pre', $props.class, { folded }]" :style="$props.style"
+      :id="codeId" ref="pre" :class="['prose-pre', $props.class, { folded }]"
+      :style="[$props.style, { '--code-lines': count }]"
       tabindex="0" @reader:expand="expanded = true" @blur="manual = false"><code v-if="manual">{{ source }}<span aria-hidden="true">&#8203;</span></code><slot v-else /></pre>
     <button
       v-if="long" class="more" type="button" :aria-expanded="expanded" :aria-controls="codeId"
