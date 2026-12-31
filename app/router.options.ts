@@ -12,7 +12,13 @@ function restoreReading(path: string, hash: string, saved: Position | null) {
   const { signal } = controller
   let frame = 0
   const observer = new ResizeObserver(schedule)
-  const timeout = window.setTimeout(stop, 5000)
+  let timeout = 0
+  function onVisibility() {
+    clearTimeout(timeout)
+    if (document.hidden) return
+    timeout = window.setTimeout(stop, 5000)
+    schedule()
+  }
   function stop() {
     controller.abort()
     cancelAnimationFrame(frame)
@@ -24,6 +30,8 @@ function restoreReading(path: string, hash: string, saved: Position | null) {
     frame = 0
     const body = document.querySelector<HTMLElement>('[data-article-body]')
     if (body?.dataset.articleBody !== path) return
+    // 历史导航不一定匹配 :target。先恢复可变高度的排版，再读取或还原坐标。
+    if (hash || saved?.top) body.toggleAttribute('data-positioned', true)
     let top = saved?.top
     if (top === undefined) {
       const el = document.getElementById(hash.slice(1))
@@ -45,8 +53,9 @@ function restoreReading(path: string, hash: string, saved: Position | null) {
   }
   cancelRestore = stop
   observer.observe(document.body)
+  document.addEventListener('visibilitychange', onVisibility, { signal })
   document.fonts.ready.then(schedule)
-  schedule()
+  onVisibility()
 }
 
 export default {

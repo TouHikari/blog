@@ -8,7 +8,7 @@
     &.folded { contain-intrinsic-block-size: auto calc(12lh + 15px); }
   }
 
-  [data-article-body] .prose-table-scroll:not([data-laid-out]) {
+  [data-article-body]:not([data-positioned]) .prose-table-scroll {
     content-visibility: auto;
     contain-intrinsic-block-size: auto calc(var(--table-rows, 6) * 44px);
     // 窄屏宽表首次排版后才知道是否溢出，先为方向提示预留一行。
@@ -17,7 +17,7 @@
     }
   }
 
-  [data-article-body] .katex-display:not([data-laid-out]) {
+  [data-article-body]:not([data-positioned]) .katex-display {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 2.25em;
   }
