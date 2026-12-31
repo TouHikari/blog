@@ -7,7 +7,7 @@ interface Chapter {
   top: number
 }
 
-export function useReadProgress(body: Ref<HTMLElement | undefined>, enabled: Ref<boolean>) {
+export function useReadProgress(body: Ref<HTMLElement | undefined>, enabled: Ref<boolean>, rail: Ref<HTMLElement | undefined>) {
   const chapters = shallowRef<Chapter[]>([])
   const active = ref(-1)
   const percent = ref(0)
@@ -26,12 +26,15 @@ export function useReadProgress(body: Ref<HTMLElement | undefined>, enabled: Ref
         const headings = showToc ? article.querySelectorAll<HTMLElement>('h2[id],h3[id]') : []
         chapters.value = Array.from(headings)
           .filter(h => h.getClientRects().length && !h.closest('[hidden], [inert]'))
-          .map(h => ({
-            id: h.id,
-            title: h.textContent?.trim() || h.id,
-            number: h.tagName === 'H2' ? String(++counter).padStart(2, '0') : '',
-            top: h.getBoundingClientRect().top + window.scrollY,
-          }))
+          .map(h => {
+            const footnotes = h.matches('section.footnotes > h2#footnote-label')
+            return {
+              id: h.id,
+              title: footnotes ? '脚注' : h.textContent?.trim() || h.id,
+              number: footnotes ? '↳' : h.tagName === 'H2' ? String(++counter).padStart(2, '0') : '',
+              top: h.getBoundingClientRect().top + window.scrollY,
+            }
+          })
         dirty = false
       }
 
@@ -40,7 +43,7 @@ export function useReadProgress(body: Ref<HTMLElement | undefined>, enabled: Ref
         if (dirty) measure()
         const box = article.getBoundingClientRect()
         const start = header?.offsetHeight || (innerWidth < 768 ? 56 : 64)
-        const bottom = innerHeight - (wide.matches ? 0 : 44)
+        const bottom = innerHeight - (wide.matches ? 0 : rail.value?.offsetHeight ?? 45)
         const end = box.bottom <= bottom + 1
         const fraction = (start - box.top) / Math.max(1, box.height - bottom + start)
         percent.value = end ? 100 : Math.floor(Math.max(0, Math.min(1, fraction)) * 100)

@@ -2,9 +2,9 @@
 import { useReadProgress } from '~/composables/useReadProgress'
 
 const props = defineProps<{ body?: HTMLElement; toc: boolean }>()
-const { chapters, active, percent } = useReadProgress(toRef(props, 'body'), toRef(props, 'toc'))
 const open = ref(false)
 const rail = ref<HTMLElement>()
+const { chapters, active, percent } = useReadProgress(toRef(props, 'body'), toRef(props, 'toc'), rail)
 const outline = ref<HTMLElement>()
 const toggle = ref<HTMLButtonElement>()
 const id = useId()
@@ -20,14 +20,29 @@ function reveal() {
   }
   const rect = list.getBoundingClientRect()
   const item = link.getBoundingClientRect()
-  if (item.top < rect.top || item.bottom > rect.bottom) {
+  const inset = parseFloat(getComputedStyle(list).paddingTop)
+  if (item.top < rect.top + inset || item.bottom > rect.bottom - inset) {
     list.scrollTop += item.top - rect.top - rect.height * .36
   }
 }
 
 watch([active, open, chapters], reveal, { flush: 'post' })
+watch(chapters, items => {
+  if (!items.length) close()
+})
 function close() {
   open.value = false
+}
+async function toggleOutline(event: MouseEvent) {
+  open.value = !open.value
+  if (!open.value || event.detail !== 0) return
+  await nextTick()
+  const list = outline.value
+  if (!list) return
+  await Promise.allSettled(list.getAnimations().map(animation => animation.finished))
+  if (!open.value || document.activeElement !== toggle.value) return
+  const link = list.querySelector<HTMLElement>('[aria-current]') ?? list.querySelector('a')
+  link?.focus({ preventScroll: true })
 }
 function onKey(event: KeyboardEvent) {
   if (open.value && event.key === 'Escape') {
@@ -70,7 +85,7 @@ onMounted(() => {
       <span aria-label="阅读进度" role="progressbar" :aria-valuenow="percent">{{ percent }}%</span>
       <button
         v-if="chapters.length" ref="toggle" data-lock-marked type="button" class="toggle"
-        :aria-expanded="open" :aria-controls="id" @click="open = !open">
+        :aria-expanded="open" :aria-controls="id" @click="toggleOutline">
         ☰ {{ open ? '收起' : '目录' }}
       </button>
       <button type="button" aria-label="返回顶部" data-lock-marked class="back" @click="backToTop">↑</button>
@@ -133,6 +148,9 @@ onMounted(() => {
 }
 
 nav {
+  box-sizing: border-box;
+  padding-block: 8px;
+  scroll-padding-block: 14px;
   overflow: auto;
   overscroll-behavior: contain;
   max-height: calc(100dvh - var(--header-height) - 105px);
@@ -140,33 +158,22 @@ nav {
   scrollbar-color: var(--line) transparent;
 
   a {
-    display: block;
-    position: relative;
-    padding: 9px 6px 9px 42px;
-    font-weight: 650;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 8px;
+    font: 750 16px/1.6 var(--news);
     color: var(--paper);
     overflow-wrap: anywhere;
-    border-top: 1px solid var(--rule);
     text-decoration: none;
 
-    &:first-child { border-top: 0; }
-    span { position: absolute; left: 5px; color: var(--mint); font: 500 12px/1.85 var(--mono); }
-    &::after {
-      content: '';
-      position: absolute;
-      top: 14px;
-      left: 28px;
-      width: 2px;
-      height: 12px;
-      background: var(--hot);
-      transform: skewX(-24deg);
-    }
+    span { flex: 0 0 20px; color: var(--hot); font: 500 12px var(--mono); }
     &.sub {
-      border: 0;
-      padding: 6px 6px 6px 55px;
+      padding: 6px 8px 6px 40px;
+      gap: 9px;
       color: var(--muted);
-      font-weight: 400;
-      &::after { left: 42px; top: 17px; width: 6px; height: 1px; background: currentColor; }
+      font: 400 14px/1.6 var(--sans);
+      &::before { content: ''; flex: 0 0 9px; border-top: 1px solid var(--hot); }
     }
     &:hover, &:focus-visible {
       color: var(--paper);
@@ -175,13 +182,29 @@ nav {
     }
     &[aria-current] {
       color: var(--mint);
-      background: linear-gradient(100deg, color-mix(in srgb, var(--mint) 13%, transparent), transparent);
-      &::after { background: currentColor; box-shadow: 2px 0 currentColor; }
+      span { color: inherit; }
+      &::before { border-color: currentColor; }
+      &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, color-mix(in srgb, currentColor 40%, transparent), transparent);
+      }
     }
   }
 }
 
+@media (min-width: 1024px) {
+  nav {
+    padding-block: 14px;
+    mask-image: linear-gradient(transparent, currentColor 14px, currentColor calc(100% - 14px), transparent);
+  }
+}
+
 @media (max-width: 1023.98px) {
+  :global(.main-content:has(.reader) + .footer-container) {
+    padding-bottom: calc(2rem + 45px + env(safe-area-inset-bottom));
+  }
   .reader {
     position: fixed;
     z-index: 35;
@@ -214,9 +237,7 @@ nav {
     a, a.sub {
       box-sizing: border-box;
       min-height: 44px;
-      padding-block: 12px;
-      &::after { top: 17px; }
-      &.sub::after { top: 23px; }
+      padding-block: 9px;
     }
   }
   .open nav { opacity: 1; visibility: visible; transform: none; }
