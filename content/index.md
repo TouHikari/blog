@@ -5,5 +5,4 @@ description: 欢迎来到 TouHikari 的个人数字空间
 
 **Welcome to TouHikari.top**
 
-这里是 `TouHikari` 的思考碎片、技术探索和在二进制海洋中航行日志的汇集地。  
-_连接建立。传输开始。_
+本来想搭个博客写写自己平时都在折腾些什么，结果折腾得最多的就是这个博客。
