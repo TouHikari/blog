@@ -4,6 +4,9 @@ import { SITE_TITLE } from "./app/utils/constants";
 
 // 站点地址唯一来源：canonical / og / JSON-LD / sitemap 均由此派生
 const siteUrl = "https://touhikari.top";
+const shareImageUrl = `${siteUrl}/og-cover.png`;
+const shareImageAlt =
+  "黑色背景上，银紫色星环环绕着一只荧光绿竖瞳眼睛，下方是 TouHikari.top 字样和终端提示符 [TouHikari@localhost ~]$。";
 let notoSheet = ""
 
 export default defineNuxtConfig({
@@ -160,8 +163,11 @@ export default defineNuxtConfig({
           content:
             "TouHikari 的数字幽灵日志。穿梭于代码与现实的边界，记录那些隐藏在防火墙之后的故事、实验和顿悟。",
         },
-        // 专用分享封面图（1200×630）待设计置入后切换为 /og-cover.png
-        { property: "og:image", content: `${siteUrl}/favicon.png` },
+        { property: "og:image", content: shareImageUrl },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: shareImageAlt },
         { property: "og:locale", content: "zh_CN" },
 
         // Twitter Card
@@ -172,7 +178,8 @@ export default defineNuxtConfig({
           content:
             "TouHikari 的数字幽灵日志。穿梭于代码与现实的边界，记录那些隐藏在防火墙之后的故事、实验和顿悟。",
         },
-        { name: "twitter:image", content: `${siteUrl}/favicon.png` },
+        { name: "twitter:image", content: shareImageUrl },
+        { name: "twitter:image:alt", content: shareImageAlt },
 
         // 其他元数据
         { name: "format-detection", content: "telephone=no" },

@@ -89,6 +89,7 @@
 ## 6. SEO
 
 - `nuxt.config.ts` 的 `app.head` 提供站名、默认描述、分享图片、Person 结构化数据和 `/rss.xml` 订阅入口。
+- 全站 Open Graph 和 Twitter Card 共用 `public/og-cover.png`（1200 × 630），保留页面各自的标题与摘要。分享封面与浏览器图标分开维护。更换封面时同步核对实际尺寸、媒体类型、绝对网址及两处图片替代文字，图片由 Git LFS 跟踪。
 - 文章描述、分享卡片、BlogPosting 和 RSS 复用 `shared/utils/articleSummary.ts`。优先使用 Markdown 的非空 `description`，缺省时依次读取富文本摘要或正文的首个普通段落，截取最多 160 个字符，最后回退到标题。首页的富文本摘要展示规则保持独立。
 - `app/app.vue` 从 `siteUrl` 和当前路径生成 canonical 与 `og:url`，去掉末尾斜杠、查询参数与锚点。页面通过 `useSeoMeta` 覆盖标题和描述。
 - `useArticle` 仅为查询到的 blog 文章输出 BlogPosting。test、无文章及开发模式下的草稿使用 `noindex`。正式验收以生成 HTML 的唯一 canonical、分享元数据、爬虫指令和结构化数据为准。
