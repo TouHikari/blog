@@ -57,7 +57,7 @@
 | 组件 | 职责 |
 | --- | --- |
 | `AppHeader.vue` | 固定顶栏、栏目导航、全站搜索和“减少效果”开关。移动导航使用原生 `dialog`，打开搜索、切页或进入宽屏时关闭。默认显示完整效果，开启“减少效果”时 `artwork` 为 `false`，通过 `useState` 和 `html.no-art` 在站内同步 |
-| `AppFooter.vue` | 欢迎语、版权、Powered by、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 防止水合不一致）和备案号 |
+| `AppFooter.vue` | 欢迎语、版权、Powered by、RSS 订阅入口、站点运行时长（基于 `SITE_BIRTHDAY`，`ClientOnly` 防止水合不一致）和备案号 |
 | `TypewriterSlogan.client.vue` | 调用 `useTypewriter`，随机选取 `SLOGANS` 且一轮内不重复。默认逐字打印。手动开启“减少效果”立即补全当前句，随后按 `TYPEWRITER_CONFIG.sentenceInterval` 每 7 秒整句切换。系统减少动态优先，保持一句静止 |
 | `PageColumns.vue` | 统一内页标题、主列和版权提示。默认插槽承载正文，`#after` 放文末导航，`#aside` 放目录或索引工具 |
 | `ArticlePage.vue` | `collection` 默认为 `blog`，测试页传 `test`。文章描述非空才显示摘要，`ContentRenderer` 渲染正文。测试页不展示博客标签和邻文推荐。错误分流见 [页面与布局](pages-and-layouts.md#7-错误页apperrorvue) |
@@ -83,7 +83,7 @@
 | `Title.vue` | 首页英文主标题、`bootup` 动画、标语和 `ArtSolarEye` 头图 |
 | `RecentPosts.vue` | 展示 `recentArticles` 前五篇，按 `activePath` 标出当前阅读位置 |
 | `TagsCloud.vue` | 默认显示九个标签，可展开其余标签。通过 Vue Router 的 `query` 跳转 `/tags?tag=<名字>` |
-| `Links.vue` | 相关链接，包括 GitHub、哔哩哔哩、网易云音乐和友链 |
+| `Links.vue` | 相关链接，包括 GitHub、哔哩哔哩、网易云音乐、RSS 订阅和友链 |
 
 ### 阅读、栏目与装饰组件
 

@@ -19,7 +19,7 @@ export default defineNuxtPlugin(() => {
   const resolveInternalHref = (target: EventTarget | null): { link: HTMLAnchorElement; href: string } | null => {
     const link = target instanceof Element ? target.closest<HTMLAnchorElement>('a') : null
     const href = link?.getAttribute('href')
-    if (!link || !href || !href.startsWith('/') || href.startsWith('#')) {
+    if (!link || !href || !href.startsWith('/') || link.type === 'application/rss+xml') {
       return null
     }
     return { link, href }

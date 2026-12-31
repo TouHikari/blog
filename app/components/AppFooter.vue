@@ -44,6 +44,13 @@ const currentYear = useState("copyright-year", () => new Date().getFullYear());
         >.
       </div>
     </div>
+    <a
+      class="rss-link"
+      href="/rss.xml"
+      type="application/rss+xml"
+      target="_blank"
+      rel="noopener noreferrer"
+    ><Icon name="mdi:rss" size="16" aria-hidden="true" />RSS 订阅</a>
     <div id="site-runtime-display">
       <ClientOnly fallback="ONLINE / LOGGED_IN_FOR">
         <SiteUptime />
@@ -122,7 +129,21 @@ const currentYear = useState("copyright-year", () => new Date().getFullYear());
   display: flex;
   flex-direction: column;
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 4px;
+}
+
+.rss-link {
+  --footer-link: #{$home-link};
+  align-self: center;
+  padding: 5px 8px;
+  margin-bottom: 11px;
+
+  .iconify {
+    margin-right: 5px;
+    vertical-align: -3px;
+  }
+
+  &:not(:hover, :focus-visible) .iconify { color: $brand-glow; }
 }
 
 .nuxt-link {

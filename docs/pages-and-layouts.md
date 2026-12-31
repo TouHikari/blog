@@ -64,7 +64,9 @@
 
 ## 5. 预加载（plugins/prefetch.client.ts）
 
-按指针类型收敛的预取策略（不做视口批量预取，避免抢占首屏带宽），只针对站内链接（`/` 开头且非 `#`）：
+首页相关链接和全站页脚用原生链接打开 `/rss.xml`，保留 `type="application/rss+xml"`。预取插件按类型跳过订阅源，避免为 XML 请求不存在的 Nuxt 页面数据。
+
+其余以 `/` 开头的站内链接按指针类型预取，避免在进入视口时批量抢占首屏带宽。
 
 1. **普通 `<a>` 链接**（本插件）：桌面端 `mouseover` 后 50ms 防抖触发 `preloadRouteComponents` + `preloadPayload`（`Set` 去重；`mouseout` 取消，同一链接内部子元素间移动不重置）；触屏设备（`pointer: coarse`）无 hover 语义，改为 `pointerdown` 后 60ms 预取，期间滚动（`touchmove`）或手势取消（`pointercancel`）则放弃，避免滑动误预取。
 2. **`NuxtLink`**：由 `nuxt.config.ts` 的 `experimental.defaults.nuxtLink.prefetchOn = { visibility: false, interaction: true }` 控制——关闭「进入视口即预取」，仅保留 hover / focus 交互预取。
