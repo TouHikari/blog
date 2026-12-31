@@ -8,18 +8,19 @@
 
 | 组件 | MDC 名称 | Props | 说明 |
 | --- | --- | --- | --- |
-| `Alert.vue` | `::alert` | `type: 'info' \| 'warning' \| 'danger'`（默认 `info`） | 用内联 SVG 和语义色区分说明、注意及错误。正文摘要单独渲染 |
+| `Alert.vue` | `::alert` | `type: 'info' \| 'warning' \| 'danger'`（默认 `info`） | 独立提示在右上角显示网印。提示或选项卡内使用斜标。嵌套由组件上下文识别，无需增加 Markdown 参数 |
 | `Tabs.vue` | `::tabs` | 命名插槽即标签页 | 默认选中第一项，横向溢出时可滚动。支持左右键、Home、End 切换 |
 | `ProsePre.vue` | 覆盖默认 `pre` | `code/language/filename/highlights/meta/class/style` | 行号逻辑见下；`mermaid` 语言拦截交给 `Mermaid.vue` |
-| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域，宽表格不撑开页面 |
+| `ProseTable.vue` | 覆盖默认 `table` | 透传 `class/style` | `.prose-table-scroll` 提供可聚焦的横向滚动区域。文章中按真实溢出和当前位置更新方向提示，监听表格和容器两者的尺寸 |
 | `Mermaid.vue` | 由 ProsePre 内部使用 | `code?: string` | 服务端输出源码，图表距视口上下 480px 内开始渲染，成功后交给 `ReaderDiagram`，失败时提示并保留源码。打印前触发剩余图表，未完成时打印源码 |
 
 ### ProsePre 行号与折叠
 
 - 默认**显示**行号；
 - 语言为 `diff`（或类名含 `language-diff`）时**不显示**；
-- 文件名或类名含 `no-lines` 时**不显示**；
-- 超过 24 行的普通代码块默认预览 12 行。复制使用完整源码。搜索命中折叠部分时可向 `pre` 派发 `reader:expand` 展开；
+- 元信息、文件名或类名含 `no-lines` 时隐藏行号。带有 Shiki 增删标记的行显示加减符号，删除行不递增计数。
+- 超过 24 行的普通代码块默认预览 12 行，底部按钮提供展开与收起。挂载后按渲染的 `.line` 校正可见行数。复制使用完整源码，权限受限时展开并选中原文。
+- 搜索定位依赖 `.prose-pre-container > pre.folded` 及 `reader:expand` 事件。不要把行号写入代码文本。
 - 行高亮 / 聚焦行 / 诊断色 / diff 的写作语法见 `.qoder/skills/touhikari-blog-dev/references/mdc-authoring.md`。
 
 ### Markdown 组件语法
@@ -85,7 +86,7 @@
 
 | 目录 | 分工 |
 | --- | --- |
-| `reader/` | `Outline` 消费 `useReadProgress` 提供的章节、当前项和百分比，窄屏可展开目录。`Neighbors` 生成邻文及关联推荐。`Diagram` 提供放大、拖动、键盘移动与还原 |
+| `reader/` | `Outline` 读取章节与进度，键盘展开目录时聚焦当前项，Esc 返回按钮。`Neighbors` 先显示邻文再显示相关阅读。`Diagram` 按图形和视口计算打开倍率，支持拖动、键盘移动、还原与关闭回焦 |
 | `catalog/` | `Shell` 统一查询标题、排序、标签查找及错误和空态，`Rail` 展示相关导航，`Cover` 为可见的分类卡片绘制静态封面。数据和 URL 同步由 `useCatalog` 负责 |
 | `about/` | `pages/about.vue` 从 Markdown 的 minimark 结构提取标题、连接记录与联系入口。`Outline` 使用原始标题 ID 追踪当前位置，`Contacts` 展示完整或紧凑联系链接 |
 | `search/` | `SearchFeedback`、`SearchPreview`、`SearchHighlight` 和 `SearchArt` 分别负责状态反馈、正文预览、文字高亮和搜索插画。正文匹配使用构建时的 `search-index.json` |

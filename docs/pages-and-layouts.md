@@ -30,6 +30,10 @@
 
 `PageColumns` 先渲染 `BlogTitle`，再将默认插槽置于 `.content-prose` 内。`#after` 在正文及版权提示下方，`#aside` 用于目录或栏目工具列。未设置 `hideLicense` 时，正文末尾显示 CC BY-SA 4.0 版权提示。
 
+文章目录保留可见的二、三级标题和原始锚点。自动生成的脚注标题使用独立标识，不增加章节序号。窄屏进度扣除实际阅读栏高度，页脚为固定栏和设备安全区预留空间。
+
+版权提示使用 `ContentAlert` 的 `license` 模式，不绘制阅读插画。其后先显示上下篇卡片，再显示去重后的相关阅读。双卡在 768px 以下转为单列，只有一篇时占满主栏。
+
 文章页（`/blog/*`、`/test/*`）通过 `useArticle` 写入 `route.meta.hideLicense`，文章不存在或为生产环境草稿时隐藏版权提示。此处保留 `immediate: true` 和 `flush: 'sync'`，以便 SSR 既能处理 payload 缓存命中，又能跟随异步查询结果更新。避免在导航守卫查询内容，以免提前触发客户端 WASM SQLite 初始化。
 
 页脚贴底：`default` 与 `home` 布局的根容器均为纵向 flex（`min-height: 100dvh`）且 `main` 占满剩余高度——页面内容不足一屏时页脚保持贴住视口底部。

@@ -30,6 +30,7 @@
 | `_maple-mono-cn.scss` | Maple Mono CN 的 239 条 `@font-face` 分片声明（自托管 `public/fonts/maple-mono-cn/`，Git LFS），仅被 `main.scss` 引用 |
 | `_alimama-shuheiti.scss` | AlimamaShuHeiTi 的 34 条 `@font-face` 分片声明（自托管 `public/fonts/alimama-shuheiti/`，Git LFS），仅被 `main.scss` 引用 |
 | `_content.scss` | Markdown 标题层级、代码、链接、列表、引用、公式、表格与图片 |
+| `_reader.scss` | 由 `ArticlePage.vue` 引入，限定在 `[data-article-body]` 内的正文标题、引文、列表、行内元素、图片、公式和脚注样式 |
 | `terminal-glow.scss` | 发光/闪烁 mixin（`glow-text-*` / `flicker-effect`），零 CSS 输出 |
 | `_scanlines.scss` | 全屏扫描线（`body::before`）与全局关键帧（`flicker`、`blink`） |
 | `main.scss` | 全局基础、根节点自定义属性、选区与焦点、`.inner` 版心、分层滚动及减少动态规则 |
@@ -63,10 +64,12 @@
 
 ## 5. 排版与交互规范（修改时必须保持）
 
-- **正文断行**由 `_content.scss` 控制。`[data-article-body]` 内正文段落两端对齐，末行靠起始侧。提示、列表、引用、表格及图注内的段落靠起始侧。文章正文默认 17px，窄屏 16px，斜切节号见 `ArticlePage.vue`。
+- **正文断行**沿用 `_content.scss` 的两端对齐和短行规则。文章正文默认 17px，窄屏 16px。365px 及以下段落靠起始侧。标题自然换行，二级节号见 `_reader.scss`。
+- **文章标签**只由链接绘制悬停背景。`#` 伪元素保持透明，文字和前缀的前景色使用相同的进入和退出过渡。
 - **长 URL 和行内代码**允许在必要时断开。保持主栏 `min-width: 0`，独立公式由 `.katex-display` 局部横滚，避免页面整体横滚。
 - **宽表格**：由 `ProseTable` 组件的外层滚动容器承载横向滚动，不要另加容器。
-- **阅读提示**按类型显示图形、侧光与网点。正文摘要与页尾许可独立排版。标签切换和长代码展开使用 `useReadTransition`，反向时以当前可见高度衔接。
+- **阅读提示**独立使用 `art/NotePrint.vue`，图画固定在右上角，桌面只为相交的文字行留位。嵌套提示与相邻段落之间保留 13px 间隔，首尾不额外叠加外边距。正文摘要与页尾许可独立排版。选项卡切换和代码展开复用 `useReadTransition`。
+- **代码状态**行号或增删符号与整行共用不透明的 `--row` 底色，保证横滚时不透字。状态侧线与行盒同高。
 - **Mermaid** 主节点使用酸黄绿，连线使用银紫。检查甘特图任务条和文字对比度。放大视图通过 `Teleport` 移动已有 SVG，窄屏工具栏优先保证控制按钮，标题可省略。
 
 ## 6. 响应式
