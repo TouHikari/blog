@@ -1,13 +1,15 @@
 import type { RouterConfig } from 'nuxt/schema'
 import { START_LOCATION } from 'vue-router'
 import { useNuxtApp } from '#app'
+import { readingBookmark } from '~/composables/useReadingHistory'
 import { normalizeRoutePath } from '~/utils/routePath'
 
 type Position = { left: number, top: number }
 let cancelRestore: (() => void) | undefined
 
 // 数据和图表可能在 Nuxt 的页面加载事件之后才撑开长文。
-function restoreReading(path: string, hash: string, saved: Position | null) {
+function restoreReading(path: string, hash: string, saved: Position | null, fullPath: string) {
+  const bookmarkedTop = saved && readingBookmark(fullPath)
   const controller = new AbortController()
   const { signal } = controller
   let frame = 0
@@ -32,7 +34,7 @@ function restoreReading(path: string, hash: string, saved: Position | null) {
     if (body?.dataset.articleBody !== path) return
     // 历史导航不一定匹配 :target。先恢复可变高度的排版，再读取或还原坐标。
     if (hash || saved?.top) body.toggleAttribute('data-positioned', true)
-    let top = saved?.top
+    let top = bookmarkedTop?.(body) ?? saved?.top
     if (top === undefined) {
       const el = document.getElementById(hash.slice(1))
       if (!el) return
@@ -71,7 +73,7 @@ export default {
     const reading = blogArticle || path.startsWith('/test/')
     if (reading && (to.hash || savedPosition)) {
       const initialAnchor = from === START_LOCATION && !!to.hash
-      restoreReading(path, to.hash, initialAnchor ? null : savedPosition)
+      restoreReading(path, to.hash, initialAnchor ? null : savedPosition, to.fullPath)
       return false
     }
 

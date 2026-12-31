@@ -11,6 +11,7 @@ provide('articleNotes', true)
 
 const { article, status, error } = useArticle(props.collection ?? 'blog')
 const body = ref<HTMLElement>()
+useReadingHistory(body)
 const tags = computed(() => article.value ? articleTags(article.value) : [])
 const readable = computed(() => status.value === 'success' && !error.value && article.value)
 </script>
