@@ -18,7 +18,7 @@ export default defineContentConfig({
         draft: z.boolean().optional(),
         tags: z.array(z.string()).optional(),
         category: z.string().optional(),
-        toc: z.boolean().optional()
+        toc: z.boolean().default(true)
       }).passthrough()
     }),
     test: defineCollection({
@@ -27,7 +27,7 @@ export default defineContentConfig({
       schema: z.object({
         date: z.string().or(z.date()).optional(),
         draft: z.boolean().optional(),
-        toc: z.boolean().optional()
+        toc: z.boolean().default(true)
       }).passthrough()
     })
   }
