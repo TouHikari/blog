@@ -27,17 +27,16 @@
 
 ## 3. 摘要截断标记
 
-首页文章列表的摘要由 `<!--more-->` 标记截断：
+首页、分类和标签页的文章摘要由 `<!--more-->` 标记截断。
 
-- `useBlog` 读取 `article.meta.excerpt` 并映射为 `excerptContent`。
-- 首页、分类和标签页通过 `BlogExcerpt` 用 `ContentRenderer` 渲染同一份富文本摘要。正文与摘要共享 `.reading-prose`，仅正文使用 `data-article-body` 参与全文定位。
+- `BlogExcerpt` 通过 `useReadingRenderer` 渲染 `excerptContent`。正文与摘要共享 `.reading-prose`，仅正文使用 `data-article-body` 参与全文定位。
 - 缺少 `excerptContent` 时回退显示 `description`，再回退显示“暂无摘要”。无标记文章以内容解析后的实际字段为准，不强制补写标记。
 
 ## 4. 草稿（draft）语义
 
 | 场景 | 行为 |
 | --- | --- |
-| `useBlog` 列表 | dev 环境显示全部；生产构建过滤掉 `draft === true` |
+| 文章列表和富文本摘要 | dev 环境包含全部文章，生产构建均排除 `draft === true` 的文章 |
 | `useArticle` 详情 | 生产环境将草稿视为不存在，进入 404 流程，隐藏许可条 |
 | 全文检索 | 开发模式索引含 blog 草稿，生产模式按可见路径过滤 |
 | 站点地图 | 只列出固定页面与非草稿 blog 文章，不含 test、筛选和搜索临时地址 |
@@ -52,8 +51,15 @@
 
 - `useAsyncData('blog-articles', …)` 在列表、侧栏、栏目、阅读推荐与搜索间共享数据。读取 `status` 和 `error` 区分加载、失败与成功空列表，查询失败可调用 `refresh()`。
 - `articles` 按日期倒序，同日以路径升序打破平局。`recentArticles` 取前五篇。`tags` 和 `categories` 按文章数量降序，分别提供 `articlesByTag` 和 `articlesByCategory` 筛选函数。
-- 列表查询通过 `.select()` 只取 `title`、`path`、`date`、`description`、`tags`、`category`、`draft`、`meta`。正文 AST 留给详情查询，`meta` 承载富文本摘要。
-- `articleTags` 兼容 `article.tags` 与 `article.meta.tags`，排除空白值和非字符串，单篇内去重。
+- `blog-articles` 只返回 `title`、`path`、`date`、`description`、`tags` 和 `category`。查询时额外读取的 `draft` 和 `meta` 用于过滤草稿和兼容旧标签，均不进入列表数据。
+- `articleTags` 优先读取 `article.tags`，兼容旧文章的 `article.meta.tags`，排除空白值和非字符串，单篇内去重。
+
+### useBlogWithExcerpts（富文本摘要）
+
+- 仅首页、分类和标签页在 `setup` 中同步注册 `blog-excerpts` 查询。分类和标签页即使尚未选中筛选条件，预渲染时也会加载摘要。归档、阅读推荐和搜索使用轻量列表即可。
+- `useBlogWithExcerpts` 复用 `useBlog` 的可见文章，按 `path` 将 `meta.excerpt` 组合到对应文章的 `excerptContent`，保留列表顺序。页面通过统一的 `status`、`error` 和 `refresh()` 处理加载、失败和重试。
+
+静态站客户端缺少缓存或手动重试时，从 `/blog` 的预渲染数据读取列表，从 `/categories` 的预渲染数据读取摘要，避免为这两项查询下载整个内容库。
 
 ### useCatalog（栏目筛选）
 

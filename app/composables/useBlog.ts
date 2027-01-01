@@ -6,29 +6,44 @@ export const articleTags = (article: Article): string[] => {
   return Array.isArray(tags) ? [...new Set(tags.filter(tag => typeof tag === 'string' && tag.trim()))] : []
 }
 
+type Excerpts = Record<string, Record<string, unknown>>
+
+const visible = (article: { draft?: boolean }) => import.meta.dev || article.draft !== true
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+function validArticle(value: unknown): value is Article {
+  return isRecord(value) && typeof value.path === 'string' && value.path.startsWith('/blog/')
+    && typeof value.title === 'string' && typeof value.date === 'string'
+    && (value.description == null || typeof value.description === 'string')
+    && (value.category == null || typeof value.category === 'string')
+    && Array.isArray(value.tags) && value.tags.every(tag => typeof tag === 'string')
+    && !('meta' in value || 'body' in value || 'excerptContent' in value || 'draft' in value)
+}
+
+// 静态站缓存缺失或手动重试时复用预渲染页面，避免客户端查询下载整库。
+const staticClient = () => import.meta.client && !import.meta.dev && !!useNuxtApp().payload.prerenderedAt
+
 export const useBlog = () => {
-  const { data: articles, refresh, status, error } = useAsyncData('blog-articles', async () => {
-    // 字段投影：剔除 body（渲染 AST），避免列表数据把文章全文序列化进 payload
+  const { data: articles, refresh, status, error } = useAsyncData('blog-articles', async (): Promise<Article[]> => {
+    if (staticClient()) {
+      const data: unknown = (await loadPayload('/blog', { fresh: true }))?.data?.['blog-articles']
+      if (!Array.isArray(data) || !data.every(validArticle)) throw new Error('Invalid blog articles payload')
+      return data
+    }
+
     const allBlogArticles = await queryCollection('blog')
       .select('title', 'path', 'date', 'description', 'tags', 'category', 'draft', 'meta')
       .all()
 
-    if (!allBlogArticles || allBlogArticles.length === 0) {
-      return []
-    }
-
-    const visibleArticles = allBlogArticles.filter((article) => {
-      if (import.meta.dev) return true
-      return article.draft !== true
-    })
-
-    const processedArticles = visibleArticles.map((article) => {
-      const excerptContent = article.meta?.excerpt ?? null
-      return {
-        ...article,
-        excerptContent
-      } as Article
-    })
+    const processedArticles = allBlogArticles.filter(visible).map(article => ({
+      title: article.title,
+      path: article.path,
+      date: article.date,
+      description: article.description,
+      tags: articleTags(article as Article),
+      category: article.category
+    }))
 
     return processedArticles.sort((a, b) =>
       new Date(b.date).getTime() - new Date(a.date).getTime()
@@ -36,6 +51,53 @@ export const useBlog = () => {
     )
   })
 
+  return { ...articleViews(articles), refresh, status, error }
+}
+
+export const useBlogWithExcerpts = () => {
+  const blog = useBlog()
+  const excerpts = useAsyncData('blog-excerpts', async (): Promise<Excerpts> => {
+    if (staticClient()) {
+      const data: unknown = (await loadPayload('/categories', { fresh: true }))?.data?.['blog-excerpts']
+      if (!isRecord(data) || !Object.entries(data).every(([path, excerpt]) =>
+        path.startsWith('/blog/') && isRecord(excerpt) && Array.isArray(excerpt.value)
+      )) throw new Error('Invalid blog excerpts payload')
+      return data as Excerpts
+    }
+
+    const rows = await queryCollection('blog').select('path', 'meta', 'draft').all()
+    const result: Excerpts = {}
+    for (const row of rows.filter(visible)) {
+      const excerpt = row.meta?.excerpt
+      if (isRecord(excerpt)) result[row.path] = excerpt
+    }
+    return result
+  })
+
+  const status = computed(() => {
+    const states = [blog.status.value, excerpts.status.value]
+    if (states.includes('error')) return 'error'
+    return states.every(state => state === 'success') ? 'success' : 'pending'
+  })
+  const error = computed(() => blog.error.value ?? excerpts.error.value)
+  const articles = computed(() => {
+    const byPath = excerpts.data.value
+    // 页头搜索在 SSR 时会再次请求共享列表，已有数据仍可用于渲染首页。
+    if (!byPath) return
+    return blog.articles.value?.map(article => ({
+      ...article,
+      excerptContent: byPath[article.path] ?? null
+    }))
+  })
+  const refresh = async () => {
+    const queries = [blog, excerpts]
+    const failed = queries.filter(query => query.status.value === 'error')
+    await Promise.all((failed.length ? failed : queries).map(query => query.refresh()))
+  }
+  return { ...articleViews(articles), refresh, status, error }
+}
+
+function articleViews(articles: Readonly<Ref<Article[] | undefined>>) {
   const recentArticles = computed(() => {
     return articles.value ? articles.value.slice(0, 5) : []
   })
@@ -78,9 +140,6 @@ export const useBlog = () => {
     tags,
     categories,
     articlesByTag,
-    articlesByCategory,
-    refresh,
-    error,
-    status
+    articlesByCategory
   }
 }

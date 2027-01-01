@@ -2,9 +2,9 @@
 import { useFeedProgress } from '~/composables/useFeedProgress'
 import { useHeadingDepth } from '~/composables/useHeadingDepth'
 import { provideHomeTags } from '~/composables/useHomeTags'
-import { articleTags } from '~/composables/useBlog'
+import { articleTags, useBlogWithExcerpts } from '~/composables/useBlog'
 
-const { articles, recentArticles, status, error, refresh } = useBlog()
+const { articles, recentArticles, status, error, refresh } = useBlogWithExcerpts()
 const activeTag = provideHomeTags()
 const relatedPaths = computed(() => {
   const tag = activeTag.value

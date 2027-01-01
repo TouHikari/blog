@@ -1,6 +1,6 @@
 import type { Article } from '~/types'
 import type { LocationQuery } from 'vue-router'
-import { articleTags } from '~/composables/useBlog'
+import { articleTags, useBlogWithExcerpts } from '~/composables/useBlog'
 import { toIsoDate } from '~/utils/date'
 
 const routes = {
@@ -30,7 +30,7 @@ function groupBy(posts: Article[], kind: Kind): Group[] {
 export function useCatalog(kind: Kind) {
   const route = useRoute()
   const router = useRouter()
-  const { articles, status, error, refresh } = useBlog()
+  const { articles, status, error, refresh } = kind === 'year' ? useBlog() : useBlogWithExcerpts()
   const info = routes[kind]
   // 静态页首屏没有查询参数，水合完成后再同步筛选。
   const mounted = ref(false)
