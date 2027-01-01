@@ -27,7 +27,7 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
       <nav v-if="tags.length && collection !== 'test'" class="byline" aria-label="文章标签">
         <UiTag v-for="tag in tags" :key="tag" :to="{ path: '/tags', query: { tag } }">{{ tag }}</UiTag>
       </nav>
-      <div v-if="article.description" class="summary">
+      <div v-if="article.description?.trim()" class="summary">
         <strong>摘要</strong>
         <span>{{ article.description }}</span>
       </div>
