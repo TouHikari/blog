@@ -1,6 +1,27 @@
 import { locateSearchText } from '~/utils/searchLocation'
 import { normalizeRoutePath } from '~/utils/routePath'
 
+function revealCodeMatch(pre: HTMLElement, rects: DOMRectList) {
+  if (pre.scrollWidth <= pre.clientWidth) return
+  const line = pre.querySelector('code > .line')
+  const rail = line ? parseFloat(getComputedStyle(line, '::before').width) || 0 : 0
+  const edge = pre.getBoundingClientRect().left + pre.clientLeft
+  const left = edge + rail
+  const right = edge + pre.clientWidth
+  const first = rects[0]!
+  // 同一行的匹配可能跨多个高亮标签，跨行时优先显示起始行。
+  const middle = first.top + first.height / 2
+  let end = first.right
+  for (const rect of Array.from(rects)) {
+    if (rect.top <= middle && rect.bottom >= middle) end = Math.max(end, rect.right)
+  }
+  if (first.left >= left && end <= right) return
+  const delta = first.left < left || end - first.left > right - left
+    ? Math.floor(first.left - left)
+    : Math.ceil(end - right)
+  if (delta) pre.scrollBy({ left: delta, behavior: 'instant' })
+}
+
 export function useSearchLocation() {
   const router = useRouter()
   const missing = ref(false)
@@ -56,19 +77,23 @@ export function useSearchLocation() {
         block.classList.add('article-match')
       }
       if (!active) return
-      const folded = hit.range.startContainer.parentElement?.closest('.prose-pre-container > pre.folded')
+      const parent = hit.range.startContainer.parentElement
+      const pre = parent?.closest<HTMLElement>('pre.prose-pre')
+      const folded = parent?.closest('.prose-pre-container > pre.folded')
       if (folded) {
         folded.dispatchEvent(new CustomEvent('reader:expand'))
         await nextTick()
         if (!active || !block.isConnected) return
       }
       function place() {
-        const rect = hit?.range.getClientRects()[0]
-        if (active && rect) {
-          window.scrollBy({ top: rect.top - Math.max(104, innerHeight * 0.36), behavior: 'instant' })
-        }
+        if (!active || !hit) return
+        const rects = hit.range.getClientRects()
+        const rect = rects[0]
+        if (!rect) return
+        if (pre) revealCodeMatch(pre, rects)
+        window.scrollBy({ top: rect.top - Math.max(104, innerHeight * 0.36), behavior: 'instant' })
       }
-      hit.range.startContainer.parentElement?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
+      if (!pre) parent?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
       place()
       observer = new ResizeObserver(() => {
         cancelAnimationFrame(frame)
