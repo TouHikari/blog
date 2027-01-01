@@ -1,14 +1,63 @@
 <script setup lang="ts">
-import { labWorks } from '~/utils/labWorks'
+import LabGallery from '~/components/lab/Gallery.vue'
 
 usePageSeo('实验室', '探索 TouHikari 的五件交互作品。拖动《寻光》里的曲面与星云，给镜头对焦、为屏幕调谐、敲击键帽，或拨动唱臂。')
+
+const gallery = ref<InstanceType<typeof LabGallery>>()
+const guide = ref<HTMLDetailsElement>()
+const heading = ref<HTMLElement>()
+const artwork = useState('artwork-enabled', () => true)
+const motion = import.meta.client ? matchMedia('(prefers-reduced-motion: reduce)') : null
+const systemReduced = ref(motion?.matches ?? false)
+const reduced = computed(() => !artwork.value || systemReduced.value)
+const mounted = ref(false)
+
+function syncMotion() {
+  systemReduced.value = motion?.matches ?? false
+}
+
+function onEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+  if (document.querySelector('dialog[open]')) return
+  const help = guide.value
+  if (!(help?.open && help.contains(document.activeElement)) && gallery.value?.closeNote()) {
+    event.preventDefault()
+    return
+  }
+  if (help?.open) {
+    event.preventDefault()
+    help.open = false
+    help.querySelector('summary')?.focus()
+  }
+}
+
+function jump(id: string) {
+  if (guide.value) guide.value.open = false
+  gallery.value?.jump(id)
+}
+
+function toTop() {
+  heading.value?.focus({ preventScroll: true })
+  window.scrollTo({ top: 0, behavior: reduced.value ? 'instant' : 'smooth' })
+}
+
+onMounted(() => {
+  mounted.value = true
+  syncMotion()
+  motion?.addEventListener('change', syncMotion)
+  document.addEventListener('keydown', onEscape)
+})
+onBeforeUnmount(() => {
+  motion?.removeEventListener('change', syncMotion)
+  document.removeEventListener('keydown', onEscape)
+})
 </script>
 
 <template>
   <div id="lab" class="inner lab">
     <div class="mast">
       <div class="heading">
-        <h1 tabindex="-1">实验室</h1>
+        <h1 ref="heading" tabindex="-1">实验室</h1>
         <span class="labcode" aria-hidden="true">[ LAB ]</span>
         <svg class="glyph" viewBox="0 0 62 44" fill="none" aria-hidden="true">
           <g stroke="currentColor" stroke-width="1.45">
@@ -23,25 +72,26 @@ usePageSeo('实验室', '探索 TouHikari 的五件交互作品。拖动《寻�
       </div>
       <span class="leader" />
     </div>
-    <details class="guide">
-      <summary class="how">
+    <details ref="guide" class="guide">
+      <summary class="how" aria-controls="instructions">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
           <rect x="1.5" y="5" width="21" height="14" rx="2" />
           <path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8" />
         </svg>
         操作说明
       </summary>
-      <div id="instructions" class="help">
-        <p><b>鼠标与触屏</b>轻点或横拖画面。上下滑动可继续浏览，点「原理」查看每件作品的玩法。</p>
-        <p><b>键盘</b>Tab 选择画面，方向键微调或选键，空格或回车触发。Home 和 End 到两端，Esc 收起说明。</p>
-        <p><b>减少效果</b>点顶栏星芒暂停环境动画。此时「漫游」变为「切换」，五件作品仍可手动操作。</p>
+      <div id="instructions">
+        <div class="help">
+          <p><b>鼠标与触屏</b>轻点或横拖画面。上下滑动可继续浏览，点「原理」查看每件作品的玩法。</p>
+          <p><b>键盘</b>Tab 选择画面，方向键微调或选键，空格或回车触发。Home 和 End 到两端，Esc 收起说明。</p>
+          <p><b>减少效果</b><span class="desktop">点顶栏星芒</span><span class="mobile">在菜单中开启「减少效果」</span>暂停环境动画。此时「漫游」变为「切换」，五件作品仍可手动操作。</p>
+        </div>
+        <LabFinder v-if="mounted" @select="jump" />
       </div>
     </details>
-    <div class="gallery">
-      <LabWorkCard v-for="(work, index) in labWorks" :key="work.id" :work="work" :index="index" />
-    </div>
+    <LabGallery ref="gallery" :reduced="reduced" />
     <noscript>当前展示静态画面。启用 JavaScript 后可以拖动画面与漫游。</noscript>
-    <a href="#lab" class="to-top">
+    <a href="#lab" class="to-top" @click.prevent="toTop">
       回到顶部
       <svg width="15" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 21V3M4 11l8-8 8 8" />
@@ -104,20 +154,9 @@ h1 {
 .help { display: flex; gap: 24px; justify-content: space-between; }
 .help p { margin: 0; padding-bottom: 24px; font-size: 14px; flex: 1; }
 .help b { color: var(--hot); margin-right: 1em; }
-.gallery {
-  position: relative;
-  display: grid;
-  align-items: start;
-  isolation: isolate;
-  overflow-anchor: none;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(10px, 1.6vh, 27px) 26px;
-}
+.mobile { display: none; }
 noscript { font-size: 14px; color: var(--muted); }
 
-@media (max-width: 1023px) {
-  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-}
 @media (max-width: 767px) {
   .lab { --mast-top: 20px; --title-size: 32px; }
   .mast { padding: 20px 0 18px; }
@@ -129,10 +168,10 @@ noscript { font-size: 14px; color: var(--muted); }
   .how svg { width: 17px; }
   .help { flex-direction: column; gap: 9px; margin-bottom: 22px; }
   .help p { padding: 0; font-size: 13px; }
-  .gallery { gap: 14px; }
+  .desktop { display: none; }
+  .mobile { display: inline; }
 }
 @media (max-width: 365px) {
   .how svg, .labcode { display: none; }
-  .gallery { grid-template-columns: 100%; gap: 16px; }
 }
 </style>

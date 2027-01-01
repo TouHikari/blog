@@ -12,7 +12,7 @@ export const labWorks = [
   },
   {
     id: 'M4',
-    kind: 'instrument',
+    kind: 'instruments',
     title: '失焦',
     word: 'FOCUS',
     hint: '拖动对焦',
@@ -23,7 +23,7 @@ export const labWorks = [
   },
   {
     id: 'S3',
-    kind: 'instrument',
+    kind: 'instruments',
     title: '夜班',
     word: 'SIGNAL',
     hint: '滑动调谐',
@@ -34,7 +34,7 @@ export const labWorks = [
   },
   {
     id: 'S4',
-    kind: 'instrument',
+    kind: 'instruments',
     title: '回车',
     word: 'RETURN',
     hint: '点按键帽',
@@ -45,7 +45,7 @@ export const labWorks = [
   },
   {
     id: 'X1',
-    kind: 'instrument',
+    kind: 'instruments',
     title: '读盘',
     word: 'ORBIT',
     hint: '拨动唱臂',

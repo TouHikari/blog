@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import type { LabWork } from '~/utils/labWorks'
+import { mountLab } from '~/utils/labControls'
 
-const props = defineProps<{ work: LabWork; index: number }>()
+const props = defineProps<{ work: LabWork; index: number; reduced: boolean; expanded: boolean }>()
+const emit = defineEmits<{ toggle: [id: string] }>()
+const article = ref<HTMLElement>()
+const mounted = ref(false)
 const light = computed(() => props.work.kind === 'light')
 const still = computed(() => `/images/lab/still-${props.work.id}.webp`)
+let dispose: (() => void) | undefined
+
+onMounted(() => {
+  mounted.value = true
+  if (article.value) dispose = mountLab(article.value, toRef(() => props.reduced))
+})
+onBeforeUnmount(() => dispose?.())
 </script>
 
 <template>
-  <article :id="`piece-${work.id}`" class="work" :class="light ? 'glow' : 'object'" :data-id="work.id">
+  <article :id="`piece-${work.id}`" ref="article" class="work" :class="light ? 'glow' : 'object'" :data-id="work.id">
     <div class="picture" :style="{ '--still': `url('${still}')` }">
-      <div class="surface" role="img" :aria-label="`${work.title}，${work.alt}`">
+      <div class="surface" role="img" tabindex="-1" :aria-label="`${work.title}，${work.alt}`">
         <img
           class="still" :src="still" :alt="work.alt" draggable="false"
           :loading="light ? 'eager' : 'lazy'" :fetchpriority="light ? 'high' : 'auto'"
@@ -31,26 +42,32 @@ const still = computed(() => `/images/lab/still-${props.work.id}.webp`)
         </button>
       </div>
     </div>
-    <details>
-      <summary class="label">
-        <span class="caption">
-          <h2>{{ work.title }}</h2>
-          <span :id="`tip-${work.id}`" class="instruction">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path v-if="work.id === 'S4'" d="M3 3l7 18 3-8 8-3ZM13 13l7 7" />
-              <path v-else d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5" />
-            </svg>
-            {{ work.hint }}
-          </span>
-        </span>
-        <span class="gauge" aria-hidden="true"><i /><small class="readout">000</small></span>
-        <span class="note-toggle">原理
-          <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 12h16M12 4v16" />
+    <div class="label">
+      <div class="caption">
+        <h2>{{ work.title }}</h2>
+        <span :id="`tip-${work.id}`" class="instruction">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path v-if="work.id === 'S4'" d="M3 3l7 18 3-8 8-3ZM13 13l7 7" />
+            <path v-else d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5" />
           </svg>
+          {{ work.hint }}
         </span>
-      </summary>
-      <div class="study">
+      </div>
+      <span class="gauge" aria-hidden="true"><i /><small class="readout">000</small></span>
+      <button
+        v-if="mounted" class="note-toggle" type="button" :aria-expanded="expanded"
+        :aria-controls="`details-${work.id}`" :aria-label="`${work.title}的操作与原理`"
+        @click="emit('toggle', work.id)"
+      >
+        原理
+        <svg class="plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 12h16M12 4v16" />
+        </svg>
+      </button>
+    </div>
+    <details v-if="!mounted" class="fallback">
+      <summary class="note-toggle" :aria-label="`${work.title}的操作与原理`">原理 <span>＋</span></summary>
+      <div>
         <p>{{ work.gesture }}</p>
         <p>{{ work.story }}</p>
       </div>
@@ -113,10 +130,9 @@ const still = computed(() => `/images/lab/still-${props.work.id}.webp`)
 .index em { font: italic 700 11px/1 var(--mono); color: var(--accent); letter-spacing: 0; }
 .glow .index { top: 25px; left: 22px; color: #e4dfda; text-shadow: 0 1px 3px #000; }
 .glow .index em { font-size: 13px; font-style: normal; }
-.label, .caption, .note-toggle, .tour { display: flex; align-items: center; }
-.label { min-height: 56px; position: relative; gap: 10px; cursor: pointer; list-style: none; box-sizing: border-box; }
-.label::-webkit-details-marker { display: none; }
-.glow .label { min-height: 58px; }
+.label, .caption, .note-toggle { display: flex; align-items: center; }
+.label { --label-height: 56px; min-height: var(--label-height); position: relative; gap: 10px; box-sizing: border-box; }
+.glow .label { --label-height: 58px; }
 .caption { gap: 10px; flex: 1; flex-wrap: wrap; min-width: 0; }
 .glow .caption { gap: 13px; }
 h2 {
@@ -129,11 +145,28 @@ h2 {
 .glow h2 { font-size: 26px; }
 .instruction { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; font: 500 12px/1.5 var(--sans); }
 .instruction svg { width: 15px; height: 15px; color: var(--accent); }
-.note-toggle { color: var(--muted); font-size: 12px; gap: 5px; min-width: 44px; height: 42px; justify-content: flex-end; flex: none; }
+.note-toggle {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font: 500 12px/1.3 var(--sans);
+  gap: 5px;
+  min-width: 44px;
+  height: 42px;
+  justify-content: flex-end;
+  flex: none;
+}
 .plus { width: 16px; height: 16px; transition: transform .3s cubic-bezier(.18,.7,.28,1); color: var(--accent); }
-details[open] .plus { transform: rotate(45deg); }
-details[open] :is(h2, .note-toggle), .note-toggle:hover { color: var(--accent); }
-.study { border-block: 1px solid var(--rule); font-size: 14px; line-height: 1.85; }
+.note-toggle[aria-expanded=true] .plus { transform: rotate(45deg); }
+.label:has([aria-expanded=true]) h2, .note-toggle:is(:hover,[aria-expanded=true]) { color: var(--accent); }
+.fallback { position: relative; font-size: 14px; line-height: 1.85; }
+.fallback summary { position: absolute; top: -49px; right: 0; list-style: none; }
+.fallback summary::-webkit-details-marker { display: none; }
+.fallback span { color: var(--accent); }
+.fallback[open] span { transform: rotate(45deg); }
+.label:has(+ .fallback) { padding-right: 54px; }
 .instrument-status {
   position: absolute;
   right: 0;
@@ -163,6 +196,9 @@ details[open] :is(h2, .note-toggle), .note-toggle:hover { color: var(--accent); 
 .readout::after { content: '%'; }
 .optics { position: absolute; z-index: 2; top: 17px; right: 18px; }
 .tour {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
   cursor: pointer;
   padding: 0 12px;
   gap: 7px;
@@ -247,6 +283,7 @@ details[open] :is(h2, .note-toggle), .note-toggle:hover { color: var(--accent); 
   .object .index em { font-size: 9px; }
   .object .reticle { width: 9px; height: 9px; top: 8px; }
   .glow .label { min-height: 52px; }
+  .object .fallback summary { top: -57px; }
   .object .label { gap: 2px; min-height: 72px; padding: 5px 0; }
   .object h2 { font-size: 19px; }
   .object .caption { align-items: flex-start; flex-direction: column; gap: 3px; }
@@ -263,5 +300,6 @@ details[open] :is(h2, .note-toggle), .note-toggle:hover { color: var(--accent); 
   .object .picture { height: 166px; }
   .object .caption { flex-direction: row; align-items: center; gap: 10px; }
   .object .label { min-height: 52px; padding-block: 2px; }
+  .object .fallback summary { top: -47px; }
 }
 </style>
