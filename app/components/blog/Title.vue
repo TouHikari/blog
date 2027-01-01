@@ -11,9 +11,14 @@ const sections: Record<string, string> = {
   '/tags': '标签索引',
   '/about': '关于我'
 }
-const prints = { '/blog': 'archive', '/categories': 'category', '/tags': 'tags', '/about': 'about' } as const
+const prints: Partial<Record<string, 'archive' | 'category' | 'tags' | 'about'>> = {
+  '/blog': 'archive',
+  '/categories': 'category',
+  '/tags': 'tags',
+  '/about': 'about'
+}
 const path = computed(() => normalizeRoutePath(route.path))
-const kind = computed(() => prints[path.value as keyof typeof prints] ?? 'article')
+const kind = computed(() => prints[path.value] ?? 'article')
 const { title: pageTitle } = usePageTitle()
 
 const isMounted = ref(false)

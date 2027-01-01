@@ -25,7 +25,7 @@ function show() {
   reset()
   const button = trigger.value
   if (!button || !stage.value) return
-  const box = button.querySelector('.drawing svg')?.viewBox.baseVal
+  const box = button.querySelector<SVGSVGElement>('.drawing svg')?.viewBox.baseVal
   button.style.height = button.offsetHeight + 'px'
   dialog.value?.showModal()
   open.value = true
