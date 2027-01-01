@@ -8,6 +8,7 @@
 | --- | --- | --- | --- |
 | `/` | `pages/index.vue` | `home` | 已实现（内容来自 `content/index.md`） |
 | `/about` | `pages/about.vue` | `default` | 从 `content/about.md` 读取正文、连接记录和联系入口，保留原始标题锚点 |
+| `/lab` | `pages/lab.vue` | `default` | [实验室](lab.md)，在站点版心内展示横幅与四联画，支持作品锚点和就地展开原理 |
 | `/blog` | `pages/blog/index.vue` | `default` | 按年分组的月份日历和文章列表，可切换时间顺序，支持 `?year=2026&month=06` |
 | `/blog/[...slug]` | `pages/blog/[...slug].vue` | `default` | 已实现（文章页；渲染由 `ArticlePage` 承载，`useArticle('blog')`） |
 | `/test/[...slug]` | `pages/test/[...slug].vue` | `default` | 已实现（渲染测试页；渲染由 `ArticlePage` 承载，`collection="test"` → `useArticle('test')`） |
@@ -29,6 +30,8 @@
 正文区与首页共用 `--frame-width` 和 `--column-gap`。宽度达到 1024px 时主列占扣除间距后的 5/7，窄屏改为单列。顶栏的菜单断点独立为 768px。全站搜索由 `AppHeader` 提供，支持按钮及 Ctrl / Cmd + K。
 
 `PageColumns` 先渲染 `BlogTitle`，再将默认插槽置于 `.content-prose` 内。`#after` 在正文及版权提示下方，`#aside` 用于目录或栏目工具列。未设置 `hideLicense` 时，正文末尾显示 CC BY-SA 4.0 版权提示。
+
+实验室直接使用默认布局内的 `.inner`，让作品跨满版心。栏目标题与操作说明在 `pages/lab.vue` 内，使用 `usePageSeo` 登记标题与摘要。入口位于首页相关链接和关于页正文。顶栏搜索仍查文章，查找作品在实验室的「操作说明」内。
 
 文章目录保留可见的二、三级标题和原始锚点。自动生成的脚注标题使用独立标识，不增加章节序号。窄屏进度扣除实际阅读栏高度，页脚为固定栏和设备安全区预留空间。
 

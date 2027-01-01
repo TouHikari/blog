@@ -11,6 +11,9 @@
       <li data-lock-marked>
         <a class="links" href="https://music.163.com/#/user/home?id=436110203" target="_blank" rel="noopener noreferrer"><span class="link-name">NetEase Music | 网易云音乐 - HvnZ_Null</span></a>
       </li>
+      <li>
+        <NuxtLink class="links lab-link" to="/lab"><span class="link-name">实验室</span></NuxtLink>
+      </li>
       <li data-lock-marked>
         <a class="links rss-link" href="/rss.xml" type="application/rss+xml" target="_blank" rel="noopener noreferrer">
           <span class="link-name"><Icon name="mdi:rss" size="16" aria-hidden="true" />RSS 订阅</span>
@@ -79,6 +82,8 @@ h2 {
 
 .link-name { @include sweep-base; }
 
+.lab-link::after { content: '→'; }
+
 .rss-link {
   pointer-events: auto;
   padding-block: 4px;
@@ -98,6 +103,7 @@ h2 {
     &:is(:hover, :focus-visible) {
       transform: translateX(5px);
       &::after { transform: translate(2px, -2px); }
+      &.lab-link::after { transform: translateX(2px); }
     }
   }
 }

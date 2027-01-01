@@ -79,6 +79,7 @@ better_sqlite3_binary_host=https://registry.npmmirror.com/-/binary/better-sqlite
 - `.gitattributes` 将 `public/**` 交给 Git LFS 管理，不要绕过 LFS 直接提交二进制大文件。
 - 字体文件：`public/fonts/`（FZG_CN、Orbitron、`maple-mono-cn/` 239 个分片、`alimama-shuheiti/` 34 个分片）均由 LFS 管理；EdgeOne 云端构建可正常拉取（已实测验证）。
 - 新增图片建议放入 `public/images/<文章名>/` 目录（现有文章已按此组织）。
+- 实验室的五张静帧与标题字形位于 `public/images/lab/`、`public/fonts/lab/`。`build:manifest` 关闭 `art/lab/` 绘图模块的提前预取，进入视口后才动态导入。发布前确认 LFS 资源已经取回，`/lab` 由站内链接爬取生成，站点地图包含该栏目。按[实验室验收说明](lab.md)抽查绘图分包及无脚本回退。
 
 ## 8. 变更检查清单
 

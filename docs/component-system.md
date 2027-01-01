@@ -118,6 +118,7 @@ gantt
 | `reader/` | `Outline` 读取章节与进度。窄屏键盘展开目录时聚焦当前项，选章后聚焦正文标题，Esc 返回目录按钮。临时 `tabindex` 在失焦后移除。`Neighbors` 先显示邻文再显示相关阅读。`Diagram` 按图形和视口计算打开倍率，支持拖动、键盘移动、还原与关闭回焦 |
 | `catalog/` | `Shell` 统一查询标题、排序、标签查找及错误和空态，`Rail` 展示相关导航，`Cover` 为可见的分类卡片绘制静态封面。数据和 URL 同步由 `useCatalog` 负责 |
 | `about/` | `pages/about.vue` 从 Markdown 的 minimark 结构提取标题、连接记录与联系入口。`Outline` 使用原始标题 ID 追踪当前位置，`Contacts` 展示完整或紧凑联系链接 |
+| `lab/` | `Gallery` 按行协调说明和焦点，`WorkCard` 承载静帧与绘制器，`Note` 提供示意图和原理，`Finder` 定位本页作品。参见[实验室维护说明](lab.md) |
 | `search/` | `SearchFeedback`、`SearchPreview`、`SearchHighlight` 和 `SearchArt` 分别负责状态反馈、正文预览、文字高亮和搜索插画。正文匹配使用构建时的 `search-index.json` |
 | `art/` | `SolarEye` 绘制首页头图，`FeedPrint` 绘制首页装饰，`SectionPrint` 按需加载栏目或文章绘图模块。动画跟随可见性、系统减少动态偏好和“减少效果”开关 |
 

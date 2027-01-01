@@ -19,6 +19,10 @@ export default defineNuxtConfig({
     "build:manifest"(manifest) {
       // CSS 的客户端构建哈希与 SSR 构建不同，无脚本静态页也要引用真正发布的文件。
       notoSheet = Object.values(manifest).find(asset => asset.src === "styles/noto.css")?.file ?? ""
+      // 画布进入视口才加载绘图模块，避免静态 HTML 的预取与后续动态导入重复下载。
+      for (const asset of Object.values(manifest)) {
+        if (asset.src?.startsWith("art/lab/")) asset.prefetch = false
+      }
     },
   },
 
