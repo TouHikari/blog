@@ -126,7 +126,13 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       routes: ['/sitemap.xml', '/search-index.json', '/rss.xml'],
-      ignore: ['/preview', '/secret']
+      ignore: [
+        '/preview',
+        '/secret',
+        /^\/blog\?year=[0-9]{4}(?:&month=[0-9]{2})?$/,
+        /^\/categories\?category=[^&]+$/,
+        /^\/tags\?tag=[^&]+$/
+      ]
     },
   },
 

@@ -21,7 +21,7 @@
 | `modules` | `@nuxt/content`、`@nuxt/eslint`、`@nuxt/icon` |
 | `icon.clientBundle.scan` | 从 `app` 下的 Vue、TypeScript 和 `content` 下的 Markdown 收集图标。使用完整图标名，避免运行时拼接导致离线缺图 |
 | `content.build.markdown` | TOC 深度 3；Shiki 高亮主题 `houston` + 语言白名单；`remark-math` + `rehype-katex`（数学公式） |
-| `nitro.prerender` | `crawlLinks: true`，额外生成 `/sitemap.xml`、`/rss.xml` 和 `/search-index.json`，忽略 `/preview`、`/secret` |
+| `nitro.prerender` | `crawlLinks: true`，额外生成 `/sitemap.xml`、`/rss.xml` 和 `/search-index.json`，忽略 `/preview`、`/secret` 和第 3 节列出的客户端筛选链接 |
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
 | `ssr` | `true`（服务端渲染 + 静态生成） |
 | `vite.optimizeDeps.include` | `["mermaid"]`：mermaid 为客户端动态加载，预构建避免首次渲染的编译延迟 |
@@ -30,7 +30,8 @@
 
 ## 3. 静态生成与 prerender
 
-- `npm run generate` 会基于 `crawlLinks` 爬取站内链接并预渲染所有页面；`sitemap.xml` 由 `server/routes/sitemap.xml.ts` 在构建时生成（prerender 静态化输出，数据与页面查询一致、自动排除草稿），`robots.txt` 为 `public/` 下的静态文件直接提供。
+- `npm run generate` 会基于 `crawlLinks` 爬取站内链接并预渲染未排除的页面。`sitemap.xml` 由 `server/routes/sitemap.xml.ts` 在构建时生成（prerender 静态化输出，数据与页面查询一致、自动排除草稿），`robots.txt` 为 `public/` 下的静态文件直接提供。
+- `useCatalog` 在挂载后读取筛选条件，因此无需重复预渲染 `/blog?year=YYYY`、`/blog?year=YYYY&month=MM`、`/categories?category=非空值` 和 `/tags?tag=非空值`。这些规则保留无参数索引页及其 payload，也不排除带分页或其他额外参数的链接。
 - `server/routes/search-index.json.ts` 按路径聚合正文搜索段落。确认生成目录内的 `search-index.json` 可直接读取，仅含公开文章。
 - `rss.xml` 由 `server/routes/rss.xml.ts` 生成。部署后核对订阅源的链接集合与站点地图中的公开文章一致。爬虫应能访问 `/_nuxt/` 下的样式与脚本。
 - `200.html` 和 `404.html` 作为静态回退入口，均设为 `noindex`。部署后核实不存在的路径返回 HTTP 404 并使用缺页入口。
