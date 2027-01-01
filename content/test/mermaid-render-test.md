@@ -34,8 +34,9 @@ flowchart TB
 ```mermaid
 gantt
     title 固定优先级抢占式调度时序图 (H=3, M=2, L=1)
-    dateFormat X
-    axisFormat t%s
+    dateFormat x
+    axisFormat t%Q
+    tickInterval 1millisecond
 
     section Task_H
     运行 :active, h1, 2, 4

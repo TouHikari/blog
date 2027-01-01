@@ -52,6 +52,32 @@
 - `::tabs` 的 slot 标题必须以 **ASCII 字母开头**（`#C++` 可以，`#中文` 会导致 remark-mdc 解析失败）。
 - 嵌套在 `::tabs` 内的 alert 使用三冒号 `:::alert{type="warning"}`；更深层依次递增冒号数。
 
+#### Mermaid 甘特图的时间单位
+
+起止值都是整数时，用小写 `dateFormat x` 统一按毫秒解析。本站使用的 Mermaid 12.0.0 在大写 `dateFormat X` 下会把纯数字起点当作毫秒、终点当作秒，导致任务条挤在轴的左端。
+
+````md
+```mermaid
+gantt
+    dateFormat x
+    axisFormat t%Q
+    tickInterval 1millisecond
+
+    采集 :a, 0, 3
+    处理 :b, after a, 2ms
+```
+````
+
+上例中，采集从 t0 到 t3，处理在采集结束后开始，持续两格，到 t5 结束。写成 `3, 5` 也会在 t5 结束。写成 `3, 5ms` 则从 t3 起持续五格，到 t8 结束。
+
+| 时间含义 | 起止值写法 | 轴标签 |
+| --- | --- | --- |
+| 整数逻辑坐标 | 每格借用 1 毫秒，t3 到 t5 写 `3, 5` | `axisFormat t%Q`，只显示数字可用 `axisFormat %Q` |
+| 实际毫秒 | 3 ms 到 5 ms 写 `3, 5` | `axisFormat %Q ms` |
+| Unix 秒时间戳 | 起点和终点都乘以 1000，`1700000000, 1700000002` 写成 `1700000000000, 1700000002000` | `axisFormat %s` |
+
+`axisFormat` 只控制显示，`%Q` 显示自 Unix 纪元起的总毫秒数，`%s` 显示整秒数。上表的两秒示例配合 `tickInterval 1second`，可避免多个刻度显示同一秒。仅在需要逐格标注的短轴上用 `tickInterval 1millisecond`。跨度较大时可省略 `tickInterval`，让 Mermaid 自动选择刻度间隔。
+
 ## 2. 公共组件（根级）
 
 | 组件 | 职责 |

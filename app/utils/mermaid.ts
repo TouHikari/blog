@@ -77,6 +77,15 @@ function loadMermaid(): Promise<Mermaid> {
         securityLevel: "antiscript", // 允许 <br/> 等标签，同时过滤脚本
         theme: "base",
         themeVariables: THEME_VARIABLES,
+        themeCSS: `
+          text.taskTextOutsideLeft, text.taskTextOutsideRight {
+            fill: ${THEME_VARIABLES.taskTextOutsideColor} !important;
+            stroke: ${THEME_VARIABLES.taskTextDarkColor};
+            stroke-width: 2px;
+            paint-order: stroke;
+            stroke-linejoin: round;
+          }
+        `,
         flowchart: {
           useMaxWidth: true,
           htmlLabels: true,

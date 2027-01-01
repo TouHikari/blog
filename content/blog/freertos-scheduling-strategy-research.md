@@ -109,8 +109,9 @@ EDF 的调度利用率优于 RMS，但其动态优先级特性增加了运行时
 ```mermaid
 gantt
     title 优先级反转时序图
-    dateFormat X
-    axisFormat %s
+    dateFormat x
+    axisFormat %Q
+    tickInterval 1millisecond
 
     section Task_H（高）
     等待Mutex :crit, wait, 3, 12
@@ -305,8 +306,9 @@ FreeRTOS 的调度行为通过 `FreeRTOSConfig.h` 中的宏配置，支持三种
 ```mermaid
 gantt
     title 固定优先级抢占式调度时序图 (H=3, M=2, L=1)
-    dateFormat X
-    axisFormat t%s
+    dateFormat x
+    axisFormat t%Q
+    tickInterval 1millisecond
 
     section Task_H
     运行 :active, h1, 2, 4
@@ -333,8 +335,9 @@ gantt
 ```mermaid
 gantt
     title 同优先级时间片轮转调度时序图 (时间片 = 1 Tick = 1ms)
-    dateFormat X
-    axisFormat %s ms
+    dateFormat x
+    axisFormat %Q ms
+    tickInterval 1millisecond
 
     section Task_A
     运行 :active, a1, 0, 1
