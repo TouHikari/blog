@@ -15,6 +15,55 @@ type Entry = {
 }
 const entries = new Map<string, Entry>()
 let observer: ResizeObserver | undefined
+let listeners: AbortController | undefined
+let layout: { columns: number; width: number; landscape: boolean } | undefined
+let visibleFocus: HTMLElement | undefined
+let adjustment = 0
+let lastManualScroll = -Infinity
+
+function cancelAdjustment() {
+  if (adjustment) cancelAnimationFrame(adjustment)
+  adjustment = 0
+}
+
+function manualScroll() {
+  lastManualScroll = performance.now()
+  cancelAdjustment()
+}
+
+function forgetFocus() {
+  cancelAdjustment()
+  visibleFocus = undefined
+}
+
+function rememberFocus() {
+  forgetFocus()
+  const target = document.activeElement
+  if (!(target instanceof HTMLElement) || !gallery.value?.contains(target)
+    || !target.matches('.surface, .note-toggle')) return
+  const rect = target.getBoundingClientRect()
+  const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'))
+  if (rect.bottom > header && rect.top < window.innerHeight) visibleFocus = target
+}
+
+function keepVisible(target: HTMLElement) {
+  adjustment = 0
+  if (target !== document.activeElement || document.hidden || document.querySelector('dialog[open]')) return
+  const entry = entries.get(target.closest<HTMLElement>('.work')?.dataset.id ?? '')
+  if (!entry) return
+  const note = target === entry.button
+  if (note && !expanded.has(entry.id)) return
+  const top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 3
+  const bottom = window.innerHeight - 18
+  const rect = target.getBoundingClientRect()
+  const end = note ? entry.panel.getBoundingClientRect().bottom : rect.bottom
+  const limit = rect.top - top
+  // 超高画面保留已覆盖视口的部分，原理则优先保住按钮和说明开头。
+  const delta = !note && rect.height > bottom - top
+    ? Math.max(limit, Math.min(0, end - bottom))
+    : Math.min(limit, Math.max(0, end - bottom))
+  if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' })
+}
 
 function dismiss(entry: Entry) {
   entry.animation?.cancel()
@@ -28,6 +77,21 @@ function place() {
   const grid = gallery.value
   if (!grid) return
   const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length
+  const width = window.innerWidth
+  const landscape = width > window.innerHeight
+  const changed = layout && (layout.columns !== columns || (layout.width !== width && layout.landscape !== landscape))
+  layout = { columns, width, landscape }
+  if (changed) for (const entry of entries.values()) entry.scroll = undefined
+  if (changed || adjustment) {
+    cancelAdjustment()
+    const target = visibleFocus
+    if (target && performance.now() - lastManualScroll > 250) {
+      // 移动端可能分帧更新视口和卡片尺寸，等一帧没有新的尺寸变化再校正。
+      adjustment = requestAnimationFrame(() => {
+        adjustment = requestAnimationFrame(() => keepVisible(target))
+      })
+    }
+  }
   const left = grid.getBoundingClientRect().left
   let row = 0
   let column = 0
@@ -148,10 +212,26 @@ onMounted(async () => {
   // 断点切换时版心留白可能晚于窗口 resize 更新，按卡片最终尺寸定位标记。
   observer = new ResizeObserver(place)
   for (const { article } of entries.values()) observer.observe(article)
+  listeners = new AbortController()
+  const options = { signal: listeners.signal, passive: true, capture: true }
+  root.addEventListener('focusin', rememberFocus, options)
+  root.addEventListener('focusout', forgetFocus, options)
+  window.addEventListener('scroll', rememberFocus, options)
+  window.addEventListener('pointerdown', cancelAdjustment, options)
+  window.addEventListener('touchstart', cancelAdjustment, options)
+  window.addEventListener('wheel', manualScroll, options)
+  window.addEventListener('touchmove', manualScroll, options)
+  window.addEventListener('keydown', (event) => {
+    if (!event.defaultPrevented && ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+      manualScroll()
+    }
+  }, { signal: listeners.signal })
 })
 
 onBeforeUnmount(() => {
   observer?.disconnect()
+  listeners?.abort()
+  cancelAdjustment()
   for (const entry of entries.values()) entry.animation?.cancel()
   entries.clear()
 })
