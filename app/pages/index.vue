@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { useReadingRenderer } from '~/composables/useReadingRenderer'
 
-// 指定首页使用特定的layout
 definePageMeta({
   layout: 'home'
 })
 
-// Orbitron 是首页 h1 的 LCP 字体，仅在首页预加载：其他页面标题为打字机渲染、页脚在视口外，
-// 预加载会在判定窗口内被浏览器静默判定为未使用（preload 警告）
+// 仅首页的首屏主标题使用 Orbitron，其他页面可等到实际用字时再加载。
 useHead({
   link: [
     { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/orbitron-latin-400-normal.woff2', crossorigin: 'anonymous' },
@@ -15,7 +13,6 @@ useHead({
   ]
 })
 
-// 查询首页内容
 const { data: home } = await useAsyncData('home-content', async () => {
   return await queryCollection('content').path('/').first()
 })

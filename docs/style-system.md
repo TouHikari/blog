@@ -50,7 +50,7 @@
 
 ## 4. 字体系统
 
-组合规则：**纯西文 → 中文 → 系统回退**。
+常规字体栈按**西文 → 中文 → 系统回退**排列。`$font-news` 优先使用中文衬线字体。
 
 | 组合栈 | 用途 |
 | --- | --- |
@@ -58,7 +58,7 @@
 | `$font-mono` | 代码、导航、状态栏（JetBrains Mono + Maple Mono CN 自托管） |
 | `$font-cyber` | 终端标题与标识（Orbitron 自托管 + AlimamaShuHeiTi） |
 | `$font-news` | 文章标题、章节标题和相邻文章标题等衬线排版，对应 `--news` |
-| `$font-pixel` | 部分侧栏容器（Fusion Pixel + FZG_CN） |
+| `$font-pixel` | 预留像素字体栈（Fusion Pixel + FZG_CN），当前组件未使用 |
 | `$font-serif` | 衬线场景 |
 
 新增字体的步骤：引入字体文件（`@fontsource/*` 或 `public/fonts/`）→ 在 `_fonts.scss` 声明 `@font-face`/导入（CSS 层）→ 在 `_font-stacks.scss` 更新对应组合栈（变量层）。

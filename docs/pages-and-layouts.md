@@ -89,7 +89,7 @@
 - 不使用 `NuxtLayout`（布局渲染链不存在）；页面自行引用 `AppHeader` / `AppFooter`，保持全局导航与页脚信息（备案号、运行时长）完整；
 - `app.vue` 的 `titleTemplate` 不生效，错误页自带完整标题（`404 | TouHikari.top`）；
 - 错误页设置 `noindex`。`useArticle` 仅对当前路径的查询结果调用 `showError`，查询成功但无文章（含生产环境草稿）为 404，查询异常为 500。错误状态码缺省时按 500 处理。
-- 404 提供首页、站内搜索和归档。其他错误可重试，重试按钮暂时禁用，并调用 `clearNuxtData(route.path)` 和 `clearError()`，保留当前地址。重试仍可能失败。
+- 404 提供首页、站内搜索和归档。其他错误可重试，重试期间按钮暂时禁用。先调用 `clearNuxtData(normalizeRoutePath(route.path))` 清除对应文章缓存，再调用 `clearError()`，保留当前地址。重试仍可能失败。
 - 恢复导航使用 `clearError({ redirect: '/' })`：成功导航后错误态会被 Nuxt 自动清除（`pages/runtime/plugins/router.js` 的 `afterEach`）；当前 URL 已是 `/` 的重复导航场景（如首页运行时错误）由 `clearError` 自身兜底恢复——这也是恢复入口用 `<button>` 而非 `NuxtLink` 的原因；
 - 错误页内的 `NuxtLink`（`AppHeader` / `AppFooter`）可直接使用，导航成功后自动恢复；
 - 静态部署时，客户端导航或运行时错误由 Nuxt 处理。浏览器直达不存在的路径由 EdgeOne 的静态文件和 404 规则决定。需另验生产响应状态码与 HTML，不能从客户端错误页推断平台行为。

@@ -2,7 +2,7 @@
 
 ## 1. 常用命令
 
-智能体可自行启动、构建、静态生成和预览。依赖的安装与更新仍由用户执行。
+本地和云端构建均需 Node.js 22.12.0 或更高版本，以满足 Mermaid 12 的要求。智能体可自行启动、构建、静态生成和预览。依赖的安装与更新仍由用户执行。
 
 | 命令 | 作用 |
 | --- | --- |
@@ -24,7 +24,7 @@
 | `nitro.prerender` | `crawlLinks: true`，额外生成 `/sitemap.xml`、`/rss.xml` 和 `/search-index.json`，忽略 `/preview`、`/secret` 和第 3 节列出的客户端筛选链接 |
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
 | `ssr` | `true`（服务端渲染 + 静态生成） |
-| `vite.optimizeDeps.include` | `["mermaid"]`：mermaid 为客户端动态加载，预构建避免首次渲染的编译延迟 |
+| `vite.optimizeDeps.include` | Vite 在开发期预构建 `@vue/devtools-core`、`@vue/devtools-kit` 和 `mermaid`。生产页面可通过 `prefetch` 提前下载 Mermaid 脚本，首次绘图时才执行动态导入 |
 | `css` | 全局加载 `~/styles/main.scss`，字体文件独立输出。文章页加载 KaTeX 样式，首页自介和文章简介按公式内容加载 |
 | `build:manifest` 与 `prerender:generate` | 用客户端清单中的 `styles/noto.css` 文件名生成无脚本回退链接。改动样式入口或部署路径时，核对每个 HTML 中的 `noscript` 链接与实际发布文件相符 |
 

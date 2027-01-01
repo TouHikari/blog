@@ -34,7 +34,7 @@ TouHikari 的个人技术博客，采用「暗色终端 + 赛博朋克」视觉�
 
 ## 快速开始
 
-环境要求：Node.js 20 及以上（推荐 LTS）；包管理器使用 npm。
+使用 Node.js 22.12.0 或更高版本，包管理器使用 npm。
 
 ```bash
 npm install        # 安装依赖（自动执行 nuxt prepare）
@@ -72,7 +72,7 @@ nuxt.config.ts       Nuxt 配置（内容渲染、prerender、SEO、Vite）
 
 - 文章放在 `content/blog/`（正式）或 `content/test/`（测试页），首页与关于页为 `content/index.md`、`content/about.md`。
 - 文章 frontmatter 常用字段：`title`、`date`（必填）、`description`、`tags`、`draft`、`toc`。
-- 首页文章列表的摘要使用 `<!--more-->` 标记截断。
+- 在独立一行写 `<!--more-->` 或 `<!-- more -->`，此前的内容会作为首页、分类和标签列表的富文本摘要。省略标记时列表使用文章描述，详见[摘要规则](docs/content-system.md#3-摘要截断标记)。
 - `draft: true` 的文章只在本机开发环境渲染可见；生产环境不进入列表 / 详情 / sitemap（数据保留在客户端快照，属刻意设计，详见 [docs/content-system.md](docs/content-system.md)）。
 - Markdown 组件语法（`::alert`、`::tabs`、公式、Mermaid 等）见 [docs/component-system.md](docs/component-system.md)。
 

@@ -137,7 +137,7 @@ gantt
 
 ## 7. 组件编写约定
 
-- 组件样式使用 `<style scoped lang="scss">`，通过 `@use` 复用 `variables` / `font-stacks` / `terminal-glow`，不硬编码色值与字体。字体 CSS 统一由 `main.scss` 加载，勿在组件重复引入 `fonts`。
+- 组件样式使用 `<style scoped lang="scss">`，通过 `@use` 复用 `variables` / `font-stacks` / `terminal-glow`，不硬编码色值与字体。首屏字体由 `main.scss` 加载，勿在组件重复引入 `fonts`。Noto Sans SC 由 `app.vue` 异步加载，静态生成时另加 `noscript` 样式链接。
 - Props 使用 TS 接口 + `withDefaults`（参考 `Alert.vue`、`Button.vue`）。
 - 客户端副作用（事件监听、定时器）必须在 `onUnmounted` 中清理（参考 `AppHeader.vue`、`AppFooter.vue`、`blog/Title.vue`）。
 - 仅客户端渲染的组件使用 `.client.vue` 后缀（`TypewriterSlogan.client.vue`）。

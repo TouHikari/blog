@@ -27,10 +27,11 @@
 
 ## 3. 摘要截断标记
 
-首页、分类和标签页的文章摘要由 `<!--more-->` 标记截断。
+在独立一行写 `<!--more-->` 或 `<!-- more -->`。首页、分类和标签页会保留标记前的段落、行内格式、图片和代码块。
 
 - `BlogExcerpt` 通过 `useReadingRenderer` 渲染 `excerptContent`。正文与摘要共享 `.reading-prose`，仅正文使用 `data-article-body` 参与全文定位。
-- 缺少 `excerptContent` 时回退显示 `description`，再回退显示“暂无摘要”。无标记文章以内容解析后的实际字段为准，不强制补写标记。
+- 没有标记时，列表使用 `description`。省略该字段且以普通段落开篇时，Nuxt Content 会自动提取首段纯文本作为描述。以图片或代码块开篇时，描述可能为空，建议手写简短的纯文本描述。
+- 描述缺失或仅含空白时，详情页隐藏摘要栏，列表在没有富文本摘要时显示“暂无摘要”。
 
 ## 4. 草稿（draft）语义
 
@@ -67,7 +68,7 @@
 
 ### useArticle（详情）
 
-- `useAsyncData` key：`route.path`。
+- `useAsyncData` 与错误重试共用缓存键 `normalizeRoutePath(route.path)`，去除末尾斜杠，根路径保留 `/`。查询参数和锚点不参与缓存键。
 - slug 解析：`route.params.slug` 为数组时以 `/` 拼接，查询路径为 `/${collection}/${slug}`。
 - 详情查询成功但没有可见文章时调用 `showError` 进入 404，查询异常进入 500。仅当前路径仍有效时触发，避免晚到的旧请求覆盖新页面。
 - 标题与 `route.meta.hideLicense` 使用 `flush: 'sync'` 的监听，供 SSR 和 `PageColumns` 读取。摘要、正文和页尾许可分别渲染。正文根节点的 `data-article-body` 保存文章路径，供搜索定位。
@@ -85,7 +86,7 @@
 
 ### 搜索索引（search-index.json）
 
-- `server/routes/search-index.json.ts` 在构建时（prerender）生成 `search-index.json`（与 sitemap.xml 同模式）：数据源为 `queryCollectionSearchSections(event, 'blog')`（自动解压 body AST、按标题切分章节并提取纯文本），再按文章 `path` 聚合为 `{ entries: [{ path, text }] }`。
+- `server/routes/search-index.json.ts` 在预渲染时通过 `queryCollectionSearchSections` 按标题提取全文，忽略 `style` 和 `script` 节点，保留代码块正文。按文章 `path` 聚合为 `{ entries: [{ path, text }] }`，写入 `search-index.json`。
 - 服务端先按可见文章路径过滤，再合并各章节标题与正文，连续空白折为单个空格。索引只处理 blog。
 - 顶栏 `SiteSearch` 通过 `useSearchDialog` 在打开时调用 `useSearch.loadIndex()`。客户端用 `useState` 共享状态与条目，验证路径、唯一性及正文类型。请求超时 15 秒，失败由用户重试。列表查询失败时先重试列表。
 - 元数据匹配标题、描述、分类和带 `#` 的标签，按路径合并正文命中，元数据命中优先。索引加载中或失败时仍可用元数据搜索。只有全文索引就绪且无结果时才显示“没有匹配项”。空查询显示近期文章。
@@ -96,7 +97,8 @@
 
 - `nuxt.config.ts` 的 `app.head` 提供站名、默认描述、分享图片、Person 结构化数据和 `/rss.xml` 订阅入口。
 - 全站 Open Graph 和 Twitter Card 共用 `public/og-cover.png`（1200 × 630），保留页面各自的标题与摘要。分享封面与浏览器图标分开维护。更换封面时同步核对实际尺寸、媒体类型、绝对网址及两处图片替代文字，图片由 Git LFS 跟踪。
-- 文章描述、分享卡片、BlogPosting 和 RSS 复用 `shared/utils/articleSummary.ts`。优先使用 Markdown 的非空 `description`，缺省时依次读取富文本摘要或正文的首个普通段落，截取最多 160 个字符，最后回退到标题。首页的富文本摘要展示规则保持独立。
+- 文章 SEO 描述、分享卡片、BlogPosting 和 RSS 复用 `shared/utils/articleSummary.ts`。手写描述优先，省略时也可使用 Nuxt Content 自动生成的描述。两者均不截断。
+- 只有 `description` 缺失或仅含空白时，才依次从富文本摘要、完整正文中提取首个有文字的顶层普通段落，可越过摘要标记。仅此段落回退限制为 160 个字符（含省略号）。找不到段落时使用标题。
 - `app/app.vue` 从 `siteUrl` 和当前路径生成 canonical 与 `og:url`，去掉末尾斜杠、查询参数与锚点。页面通过 `useSeoMeta` 覆盖标题和描述。
 - `useArticle` 仅为查询到的 blog 文章输出 BlogPosting。test、无文章及开发模式下的草稿使用 `noindex`。正式验收以生成 HTML 的唯一 canonical、分享元数据、爬虫指令和结构化数据为准。
 
