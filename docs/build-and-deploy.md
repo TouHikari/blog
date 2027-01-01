@@ -24,7 +24,7 @@
 | `nitro.prerender` | `crawlLinks: true`，额外生成 `/sitemap.xml`、`/rss.xml` 和 `/search-index.json`，忽略 `/preview`、`/secret` 和第 3 节列出的客户端筛选链接 |
 | `app.head` | 全站默认标题、描述、关键词、分享卡片、结构化数据和 RSS 链接。页面另设独立的 `canonical` 和 `og:url` |
 | `ssr` | `true`（服务端渲染 + 静态生成） |
-| `vite.optimizeDeps.include` | Vite 在开发期预构建 `@vue/devtools-core`、`@vue/devtools-kit` 和 `mermaid`。生产页面可通过 `prefetch` 提前下载 Mermaid 脚本，首次绘图时才执行动态导入 |
+| `vite.optimizeDeps.include` | Vite 在开发期预构建 `@vue/devtools-core`、`@vue/devtools-kit` 和 `mermaid`。生产页面首次绘图时才执行动态导入 |
 | `css` | 全局加载 `~/styles/main.scss`，字体文件独立输出。文章页加载 KaTeX 样式，首页自介和文章简介按公式内容加载 |
 | `build:manifest` 与 `prerender:generate` | 用客户端清单中的 `styles/noto.css` 文件名生成无脚本回退链接。改动样式入口或部署路径时，核对每个 HTML 中的 `noscript` 链接与实际发布文件相符 |
 
@@ -37,6 +37,7 @@
 - `200.html` 和 `404.html` 作为静态回退入口，均设为 `noindex`。部署后核实不存在的路径返回 HTTP 404 并使用缺页入口。
 - 内容（`content/`）在构建期固化，修改文章后需要重新构建部署才会生效。
 - 文章页 `description` 等渲染细节见 `docs/content-system.md`。
+- 静态生成时，从客户端清单中查找 `ProsePre.vue` 动态导入的 `mermaid.core`。仅移除没有 `.mermaid-block` 容器的文章对该脚本的预取。升级依赖后，检查普通代码文章和含图文章的 HTML，确认前者没有该预取，后者仍保留。清单或链接格式无法识别时保留原链接。
 
 ## 4. 包管理器与 node_modules 卫生
 

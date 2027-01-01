@@ -8,6 +8,7 @@ const shareImageUrl = `${siteUrl}/og-cover.png`;
 const shareImageAlt =
   "黑色背景上，银紫色星环环绕着一只荧光绿竖瞳眼睛，下方是 TouHikari.top 字样和终端提示符 [TouHikari@localhost ~]$。";
 let notoSheet = ""
+let mermaidScript = ""
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
@@ -19,6 +20,9 @@ export default defineNuxtConfig({
     "build:manifest"(manifest) {
       // CSS 的客户端构建哈希与 SSR 构建不同，无脚本静态页也要引用真正发布的文件。
       notoSheet = Object.values(manifest).find(asset => asset.src === "styles/noto.css")?.file ?? ""
+      mermaidScript = manifest["components/content/ProsePre.vue"]?.dynamicImports
+        ?.map(key => manifest[key])
+        .find(asset => asset?.isDynamicEntry && asset.name === "mermaid.core")?.file ?? ""
       // 画布进入视口才加载绘图模块，避免静态 HTML 的预取与后续动态导入重复下载。
       for (const asset of Object.values(manifest)) {
         if (asset.src?.startsWith("art/lab/")) asset.prefetch = false
@@ -120,6 +124,10 @@ export default defineNuxtConfig({
         if (!notoSheet) throw new Error("未在客户端构建清单中找到 Noto Sans SC 样式")
         const fallback = `<noscript><link rel="stylesheet" href="/_nuxt/${notoSheet}"></noscript>`
         page.contents = page.contents.replace("</head>", fallback + "</head>")
+        if (mermaidScript && /^\/blog\/[^/?]+/.test(page.route) && !/<div class="mermaid-block[ "]/.test(page.contents)) {
+          const prefetch = `<link rel="prefetch" as="script" crossorigin href="/_nuxt/${mermaidScript}">`
+          page.contents = page.contents.replace(prefetch, "")
+        }
         if (page.route !== "/404.html" && page.route !== "/200.html") return
         page.contents = page.contents.replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex">')
         if (page.route === "/404.html") {
