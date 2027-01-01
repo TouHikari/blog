@@ -109,7 +109,7 @@ gantt
 | `Title.vue` | 首页英文主标题、`bootup` 动画、标语和 `ArtSolarEye` 头图 |
 | `RecentPosts.vue` | 展示 `recentArticles` 前五篇，按 `activePath` 标出当前阅读位置 |
 | `TagsCloud.vue` | 默认显示九个标签，可展开其余标签。通过 Vue Router 的 `query` 跳转 `/tags?tag=<名字>` |
-| `Links.vue` | 相关链接，包括 GitHub、哔哩哔哩、网易云音乐、RSS 订阅和友链 |
+| `Links.vue` | 相关链接，依次为 GitHub、哔哩哔哩、网易云音乐、友链、RSS 订阅和实验室 |
 
 ### 阅读、栏目与装饰组件
 
