@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="#f5f5ee">
+  <title>TouHikari</title>
+  <rect width="1024" height="1024" fill="#0c0d0e"/>
+  <g transform="translate(512 532) scale(7.6875) translate(-64 -64)">
+    <path fill-rule="evenodd" d="M17 53Q20 56 26 59C21 31 57 24 62 7C70 31 33 37 41 59C45 34 92 42 86 11C113 32 94 50 94 59Q107 50 110 40Q118 81 95 86L88 96L78 94L72 110L65 103L55 114L50 98L37 101L34 89Q12 86 17 53ZM29 64C28 84 48 86 56 77Q50 65 29 64ZM90 61C73 62 64 72 71 81Q88 83 90 61ZM63 79L55 92L70 89Z"/>
+    <path fill-rule="evenodd" fill="#d1ff39" d="M18 47Q11 29 38 23Q34 35 18 47Z"/>
+  </g>
+</svg>
