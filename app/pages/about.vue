@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { MinimarkElement, MinimarkNode } from '@nuxt/content'
+import avatar from '~/assets/author-avatar.svg?no-inline'
 
 const { data: about } = await useAsyncData('about-content', async () => {
   return await queryCollection('content').path('/about').first()
@@ -49,6 +50,12 @@ const documentParts = computed(() => {
       continue
     }
     const [tag, attrs, text] = node
+    const previous = target.at(-1)
+    if (section === 'user-identity' && tag === 'p' && Array.isArray(previous) && previous[1].class === 'greeting') {
+      const portrait: MinimarkElement = ['img', { src: avatar, alt: '', width: 84, height: 84, __ignoreMap: '' }]
+      target[target.length - 1] = ['div', { class: 'introduction' }, portrait, ['div', {}, previous, node]]
+      continue
+    }
     if (tag === 'h2' && typeof attrs.id === 'string' && typeof text === 'string' && node.length === 3) {
       section = attrs.id
       const title = text.replaceAll('::', '').trim()
@@ -102,6 +109,8 @@ const documentParts = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@use '~/styles/variables' as *;
+
 .identity {
   :deep(h2) {
     scroll-margin-top: 18px;
@@ -114,6 +123,25 @@ const documentParts = computed(() => {
   }
   :deep(.greeting) { font: 500 15px/1.6 var(--mono); color: var(--mint); }
   :deep(p) { margin: 1em 0; }
+  :deep(.introduction) {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    overflow-wrap: anywhere;
+
+    > img {
+      width: 100%;
+      height: auto;
+      border-radius: 50%;
+      outline: 1px solid var(--line);
+    }
+    p { margin: 6px 0 0; }
+    @media (max-width: #{$breakpoint-mobile - 1px}) {
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
   :deep(.session-log) {
     border-bottom: 1px solid var(--line);
     text-align: start;
