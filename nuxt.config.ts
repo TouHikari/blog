@@ -26,6 +26,8 @@ export default defineNuxtConfig({
       // 画布进入视口才加载绘图模块，避免静态 HTML 的预取与后续动态导入重复下载。
       for (const asset of Object.values(manifest)) {
         if (asset.src?.startsWith("art/lab/")) asset.prefetch = false
+        // 头像和署名交给页面里的 img 加载，避免预取隐藏菜单的署名。
+        if (/^author-(avatar|signature)\.[\w-]+\.svg$/.test(asset.file)) asset.prefetch = false
       }
     },
   },

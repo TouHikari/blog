@@ -37,6 +37,7 @@
 - `200.html` 和 `404.html` 作为静态回退入口，均设为 `noindex`。部署后核实不存在的路径返回 HTTP 404 并使用缺页入口。
 - 内容（`content/`）在构建期固化，修改文章后需要重新构建部署才会生效。
 - 文章页 `description` 等渲染细节见 `docs/content-system.md`。
+- `app/assets/author-avatar.svg` 和 `author-signature.svg` 以 `?no-inline` 导入，`build:manifest` 关闭这两份图片的预取。检查生成的首页时，头像应正常加载，关闭的手机菜单不应触发署名图片请求。打开菜单后再检查署名。
 - 静态生成时，从客户端清单中查找 `ProsePre.vue` 动态导入的 `mermaid.core`。仅移除没有 `.mermaid-block` 容器的文章对该脚本的预取。升级依赖后，检查普通代码文章和含图文章的 HTML，确认前者没有该预取，后者仍保留。清单或链接格式无法识别时保留原链接。
 
 ## 4. 包管理器与 node_modules 卫生

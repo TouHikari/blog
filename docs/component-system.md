@@ -90,6 +90,15 @@ gantt
 | `SiteEmpty.vue` | 用 `title`、`note` 描述空态。`action` 配 `to` 渲染链接，否则派发 `reset`。可用 `search` 增加搜索按钮 |
 | `SiteSearch.vue` | 按钮、Ctrl / Cmd + K 或 `touhikari:search` 事件唤起。使用 `useSearchDialog` 管理查询、输入法组合、键盘选项、预览、重试和焦点，`useSearchLocation` 处理结果落点 |
 
+### 个人头像和署名
+
+| 素材 | 使用位置 | 行为 |
+| --- | --- | --- |
+| `app/assets/author-avatar.svg` | 首页欢迎语、关于页自我介绍 | 首页头像链接到 `/about`，窄屏与首段并排，后续段落恢复全宽。关于页把头像放在 `user-identity` 中的问候语与姓名旁，作为装饰图片 |
+| `app/assets/author-signature.svg` | 公开文章末尾、手机菜单标题 | 文章中只有署名链接到 `/about`，点阵和斜线不响应点击。菜单中只作标识，保留原有关闭按钮与导航顺序 |
+
+两份素材均按原始比例显示。署名放在 `article` 之后、许可说明之前，避免增加 `useReadProgress` 测量的阅读高度。测试页和草稿不显示文末署名。
+
 ## 3. blog/
 
 | 组件 | 职责 |

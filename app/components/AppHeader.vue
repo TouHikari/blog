@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import signature from '~/assets/author-signature.svg?no-inline'
 import { normalizeRoutePath } from '~/utils/routePath'
 
 const isScrolled = ref(false)
@@ -143,7 +144,9 @@ onBeforeUnmount(() => {
         @cancel.prevent="closeMenu()" @click="backdrop"
       >
         <div class="menu-title">
-          全站导航<small>Index</small>
+          <img :src="signature" alt="TouHikari" width="96" height="52" loading="lazy">
+          <span aria-hidden="true">/</span>
+          全站导航
           <button type="button" aria-label="关闭菜单" @click="closeMenu()">
             <Icon name="mdi:close" size="20" />
           </button>
@@ -295,8 +298,13 @@ onBeforeUnmount(() => {
   a .iconify { color: $amber; }
   a small { margin-left: auto; }
   small { font: 11px $font-mono; text-transform: uppercase; color: $muted; letter-spacing: .08em; }
-  .menu-title { border-bottom: 1px solid $rule; padding: 0 0 4px 12px; }
-  .menu-title small { color: $amber; }
+  .menu-title {
+    gap: 7px;
+    border-bottom: 1px solid $rule;
+    padding: 0 0 4px 6px;
+    img { margin: 0; max-width: 38%; height: auto; }
+    > span { color: rgba($paper, .3); }
+  }
   .menu-tools { flex-wrap: wrap; border-top: 1px solid $rule; padding: 5px 6px 0; }
   .active, a:hover { background: rgba($phosphor, .11); color: $phosphor; }
   .active :is(strong, small, .iconify) { color: inherit; }

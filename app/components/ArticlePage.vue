@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/styles/_reader.scss'
+import signature from '~/assets/author-signature.svg?no-inline'
 import { articleTags } from '~/composables/useBlog'
 import BlogMathContent from './blog/MathContent.vue'
 
@@ -35,6 +36,11 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
         <BlogMathContent :value="article" />
       </div>
     </article>
+    <div v-if="readable && collection !== 'test' && !readable.draft" class="signature">
+      <NuxtLink to="/about" aria-label="关于 TouHikari">
+        <img :src="signature" alt="TouHikari" width="384" height="208" loading="lazy">
+      </NuxtLink>
+    </div>
     <template v-if="readable" #aside>
       <ReaderOutline :key="readable.path" :body="body" :toc="readable.toc !== false" />
     </template>
@@ -88,6 +94,31 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
   }
 }
 
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 22px;
+
+  &::before, &::after { content: ''; height: 11px; }
+  &::before {
+    width: 22px;
+    background: repeating-linear-gradient(110deg, var(--hot) 0 2px, transparent 2px 5px);
+  }
+  &::after {
+    flex: 1;
+    background: radial-gradient(circle, rgba($paper, .24) 1px, transparent 1px) 0 center / 4px 4px;
+    mask-image: linear-gradient(to right, $black, rgba($black, .5));
+  }
+  a {
+    order: 1;
+    width: 128px;
+    margin-right: -8px;
+    &:hover img { filter: drop-shadow(0 0 5px rgba($phosphor, .28)); }
+  }
+  img { width: 100%; height: auto; }
+}
+
 .summary {
   display: grid;
   grid-template-columns: 68px minmax(0, 1fr);
@@ -113,6 +144,7 @@ const readable = computed(() => status.value === 'success' && !error.value && ar
 
 @media (max-width: #{$breakpoint-mobile - 1px}) {
   .byline { column-gap: 11px; margin-bottom: 16px; font-size: 13px; }
+  .signature a { width: 111px; }
   .summary {
     display: block;
     font-size: 16px;
